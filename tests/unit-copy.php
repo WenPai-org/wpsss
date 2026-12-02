@@ -177,7 +177,7 @@ $r = Wpsss_Copy::copy_key(new BrokenSource(), ['bucket' => 'b1'], 'a.bin', $dst2
 wpsss_assert(is_wp_error($r) && $r->get_error_code() === 'wpsss_src_down', 'source failure propagates');
 
 // CLI 与访问器接线
-$cli_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-cli.php');
+$cli_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-cli.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/cli/trait-wpsss-cli-*.php') ?: []));
 wpsss_assert(strpos($cli_src, 'function copy(') !== false, 'cli has copy command');
 wpsss_assert(strpos($cli_src, 'Wpsss_Copy::copy_key') !== false, 'cli uses copy orchestrator');
 wpsss_assert(strpos($cli_src, '--update-keys') !== false, 'cli documents update-keys');

@@ -147,7 +147,7 @@ $r = $offload->put_local_file($woo_file, 'application/zip');
 wpsss_assert($r === true && $driver->calls === [['woocommerce_uploads/guide.zip', 'public-read']], 'off policy uploads woo file publicly');
 
 // 接线存在性
-$opts_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-options.php');
+$opts_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-options.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/options/trait-wpsss-options-*.php') ?: []));
 wpsss_assert(strpos($opts_src, "woo_policy") !== false, 'options know woo_policy');
 $lib_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-library.php');
 wpsss_assert(strpos($lib_src, 'META_LOCAL_ONLY') !== false, 'library tracks local-only attachments');

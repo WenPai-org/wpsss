@@ -195,7 +195,7 @@ wpsss_assert(strpos($src, 'set_main_only') !== false, 'main_only marking wired')
 $lib_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-library.php');
 wpsss_assert(strpos($lib_src, 'FAIL_BACKOFF_THRESHOLD') !== false, 'backoff threshold exists');
 wpsss_assert(strpos($lib_src, 'wpsss_stalled_notice') !== false, 'stall notice written');
-$cli_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-cli.php');
+$cli_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-cli.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/cli/trait-wpsss-cli-*.php') ?: []));
 wpsss_assert(strpos($cli_src, '--source=<which>') !== false, 'cli source flag documented');
 
 if ($failed > 0) {
