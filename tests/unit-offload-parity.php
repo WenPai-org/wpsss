@@ -116,7 +116,7 @@ $signed_full = 'https://bucket.oss.example.com/2026/09/a.png?x-oss-signature=abc
 $eaten = str_replace(basename($signed_full), 'a-150x150.png', $signed_full);
 wpsss_assert($eaten === 'https://bucket.oss.example.com/2026/09/a-150x150.png', 'wp basename strip drops signature');
 
-$offload_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-offload.php');
+$offload_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-offload.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/offload/trait-wpsss-offload-*.php') ?: []));
 $media_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-media.php');
 wpsss_assert((bool) preg_match('/wp_get_original_image_url/', $offload_src), 'original image hook in Offload');
 wpsss_assert((bool) preg_match('/wp_get_attachment_thumb_url/', $offload_src), 'thumb url hook in Offload');

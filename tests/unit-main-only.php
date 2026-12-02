@@ -188,7 +188,7 @@ $offload->mark_offloaded(203, '2026/09/ok.jpg');
 wpsss_assert(Wpsss_Library::fail_count(203) === 0, 'mark_offloaded resets counter');
 
 // ===== 接线断言 =====
-$src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-offload.php');
+$src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-offload.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/offload/trait-wpsss-offload-*.php') ?: []));
 wpsss_assert(strpos($src, 'unique_filename_in_bucket') !== false, 'bucket dedupe hooked');
 wpsss_assert(strpos($src, "add_filter('wp_unique_filename'") !== false, 'unique filename filter registered');
 wpsss_assert(strpos($src, 'set_main_only') !== false, 'main_only marking wired');

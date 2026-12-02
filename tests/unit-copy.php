@@ -181,7 +181,7 @@ $cli_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-
 wpsss_assert(strpos($cli_src, 'function copy(') !== false, 'cli has copy command');
 wpsss_assert(strpos($cli_src, 'Wpsss_Copy::copy_key') !== false, 'cli uses copy orchestrator');
 wpsss_assert(strpos($cli_src, '--update-keys') !== false, 'cli documents update-keys');
-$offload_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-offload.php');
+$offload_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-offload.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/offload/trait-wpsss-offload-*.php') ?: []));
 wpsss_assert(strpos($offload_src, 'attachment_object_keys') !== false, 'offload exposes attachment keys');
 wpsss_assert(strpos($offload_src, 'filter_attached_file') !== false, 'get_attached_file takeover present');
 

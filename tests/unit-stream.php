@@ -189,7 +189,7 @@ wpsss_assert(Wpsss_Stream::put_timeout(1024) === 60, 'small upload keeps base ti
 wpsss_assert(Wpsss_Stream::put_timeout(200 * 1048576) === 130, 'large upload scales timeout');
 
 // ===== 接线存在性 =====
-$offload_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-offload.php');
+$offload_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-offload.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/offload/trait-wpsss-offload-*.php') ?: []));
 wpsss_assert(strpos($offload_src, 'Wpsss_Stream::download') !== false, 'pull path streams via engine');
 foreach (['aliyun-oss', 's3-compat', 'qcloud-cos', 'huawei-obs', 'qiniu-kodo'] as $slug) {
     $src = (string) file_get_contents(dirname(__DIR__) . '/includes/drivers/class-wpsss-driver-' . $slug . '.php');
