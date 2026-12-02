@@ -86,7 +86,18 @@ final class Wpsss_Admin
             Wenpai_Admin_Loader::enqueue(array('full' => $this->is_screen()));
         }
         wp_enqueue_style('wpsss-admin', $base . 'assets/css/admin.css', array('wenpai-admin-ui'), (string) filemtime(WPSSS_DIR . 'assets/css/admin.css'));
-        wp_enqueue_script('wpsss-admin', $base . 'assets/js/admin.js', array('wenpai-admin-ui'), (string) filemtime(WPSSS_DIR . 'assets/js/admin.js'), true);
+        $admin_parts = [
+            'wpsss-admin-dom' => 'assets/js/admin-parts/01-dom-and-draft.js',
+            'wpsss-admin-vendor' => 'assets/js/admin-parts/02-vendor-settings.js',
+            'wpsss-admin-pull' => 'assets/js/admin-parts/03-pull-controls.js',
+            'wpsss-admin-queues' => 'assets/js/admin-parts/04-transfer-queues.js',
+        ];
+        $admin_deps = array('wenpai-admin-ui');
+        foreach ($admin_parts as $part_handle => $part_rel) {
+            wp_register_script($part_handle, $base . $part_rel, $admin_deps, (string) filemtime(WPSSS_DIR . $part_rel), true);
+            $admin_deps[] = $part_handle;
+        }
+        wp_enqueue_script('wpsss-admin', $base . 'assets/js/admin.js', $admin_deps, (string) filemtime(WPSSS_DIR . 'assets/js/admin.js'), true);
         $ui = [
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'inspectNonce' => wp_create_nonce('wpsss_inspect'),
