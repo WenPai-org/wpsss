@@ -171,7 +171,7 @@ wpsss_assert(strpos($url_src, "allowed_classes") !== false, 'serialized rewrite 
 
 wpsss_assert(strpos($js, '页面补传连续 5 轮失败') !== false, 'js failure circuit breaker');
 
-$cli = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-cli.php');
+$cli = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-cli.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/cli/trait-wpsss-cli-*.php') ?: []));
 wpsss_assert(strpos($cli, '删除远端须加 --yes') !== false, 'cli pull delete needs yes');
 wpsss_assert(strpos($cli, '删除对象须加 --yes') !== false, 'cli delete needs yes');
 wpsss_assert(strpos($cli, '--on-exist') !== false, 'cli pull on-exist');
