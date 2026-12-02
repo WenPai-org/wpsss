@@ -131,7 +131,7 @@ wpsss_assert(strpos($js, 'data.busy') !== false, 'js offload busy retry');
 wpsss_assert(strpos($js, 'js-wpsss-offload-bar') !== false, 'js offload progress bar');
 wpsss_assert(strpos($js, 'setBar') !== false, 'js offload bar percent math');
 
-$admin = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-admin.php');
+$admin = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-admin.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/admin/trait-wpsss-admin-*.php') ?: []));
 wpsss_assert(strpos($admin, '删除远端须再确认') !== false, 'admin rejects pull delete without second confirm');
 wpsss_assert(strpos($admin, 'function redirect_tools') !== false, 'admin returns to tools panel');
 wpsss_assert(strpos($admin, '删除桶内对象时不能选「只补缺失」') !== false, 'admin rejects delete+skip');
