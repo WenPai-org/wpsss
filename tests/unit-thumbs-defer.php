@@ -183,7 +183,7 @@ wpsss_assert(!isset($m['_wpsss_thumbs_pending']), 'keep_local=0 never defers');
 $GLOBALS['wpsss_options_store']['wpsss_options']['keep_local'] = '1';
 
 // ===== 接线断言 =====
-$lib_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-library.php');
+$lib_src = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-library.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/library/trait-wpsss-library-*.php') ?: []));
 wpsss_assert(strpos($lib_src, 'META_THUMBS_PENDING') !== false, 'library defines thumbs_pending');
 wpsss_assert(strpos($lib_src, 'thumbs_pending') !== false && strpos($lib_src, 'arm_offload_cron') !== false, 'cron gate counts deferred items');
 

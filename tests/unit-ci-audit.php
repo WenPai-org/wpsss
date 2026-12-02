@@ -47,7 +47,7 @@ wpsss_assert(strpos($settings, 'data-wpsss-disclose="site_mode"') !== false, 'se
 wpsss_assert(strpos($settings, 'data-wpsss-disclose="driver"') !== false, 'settings disclose driver');
 wpsss_assert(strpos($settings, '国内云') !== false && strpos($settings, '国际与兼容云') !== false, 'settings both vendor groups');
 
-$admin_js = (string) file_get_contents(dirname(__DIR__) . '/assets/js/admin.js');
+$admin_js = (string) file_get_contents(dirname(__DIR__) . '/assets/js/admin.js') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/assets/js/admin-parts/*.js') ?: []));
 wpsss_assert(strpos($admin_js, 'wpsss-fields') === false, 'admin.js no jump to 桶与密钥');
 wpsss_assert(strpos($admin_js, 'previewTo') === false, 'admin.js no previewTo reload');
 wpsss_assert(strpos($admin_js, 'function applyDriver') !== false, 'admin.js applyDriver in place');

@@ -118,7 +118,7 @@ wpsss_assert(strpos($css, '.wpsss-gate-extra[hidden]') !== false, 'css hides ext
 wpsss_assert(strpos($css, '.wpsss-caution') !== false, 'css caution panel');
 wpsss_assert(strpos($css, '.wpsss-backup-note') !== false, 'css backup note');
 
-$js = (string) file_get_contents(dirname(__DIR__) . '/assets/js/admin.js');
+$js = (string) file_get_contents(dirname(__DIR__) . '/assets/js/admin.js') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/assets/js/admin-parts/*.js') ?: []));
 wpsss_assert(strpos($js, 'confirmPullDelete') !== false || strpos($js, 'wpsss_pull_delete_confirm') !== false, 'js pull delete gate');
 wpsss_assert(strpos($js, 'js-wpsss-pull-exist') !== false, 'js pull exist mode');
 wpsss_assert(strpos($js, 'js-wpsss-pull-scope') !== false, 'js pull scope');
@@ -144,7 +144,7 @@ wpsss_assert(strpos($admin, 'handle_pull_tick') !== false, 'admin pull tick');
 wpsss_assert(strpos($admin, 'run_lock_acquire') !== false, 'admin shares run lock with cron');
 wpsss_assert(strpos($admin, 'arm_offload_cron') !== false, 'admin arms cron fallback');
 
-$lib = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-library.php');
+$lib = (string) file_get_contents(dirname(__DIR__) . '/includes/class-wpsss-library.php') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/includes/library/trait-wpsss-library-*.php') ?: []));
 wpsss_assert(strpos($lib, 'cron_offload_tick') !== false, 'library cron fallback');
 wpsss_assert(strpos($lib, 'offload_batch(2') !== false, 'cron drains at most two per minute');
 wpsss_assert(strpos($lib, "['suppress_filters'] = false") !== false, 'cursor queries opt out of suppression');
