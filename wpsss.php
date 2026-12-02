@@ -5,6 +5,7 @@
  * Description: 文派智储。媒体进桶，网页仍从自己的服务器打开。支持国内云、S3 兼容与自定义 CDN 域名。
  * Version: 0.9.3
  * Requires at least: 6.0
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  * Author: 文派
  * Author URI: https://wpcy.com/
@@ -81,10 +82,32 @@ require_once WPSSS_DIR . 'includes/class-wpsss-plugin.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-mime.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-wpfonts.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-cli.php';
+require_once WPSSS_DIR . 'includes/class-wpsss-updater.php';
 
 function wpsss(): Wpsss_Plugin
 {
     return Wpsss_Plugin::instance();
+}
+
+if (!function_exists('wpsss_is_available')) {
+    /**
+     * 公共只读互操作探针：判断文派智储（WPSSS）是否已加载且完成对象存储基础配置。
+     */
+    function wpsss_is_available(): bool
+    {
+        if (!defined('WPSSS_VERSION') || !class_exists('Wpsss_Plugin') || !class_exists('Wpsss_Options')) {
+            return false;
+        }
+        $opts = Wpsss_Options::get();
+        if (trim((string) ($opts['bucket'] ?? '')) === '') {
+            return false;
+        }
+        if (($opts['driver'] ?? '') === Wpsss_Options::DRIVER_ALIYUN && ($opts['oss_auth'] ?? 'ak') === 'ram') {
+            return trim((string) ($opts['oss_ram_role'] ?? '')) !== '';
+        }
+        return trim((string) ($opts['access_key_id'] ?? '')) !== ''
+            && trim((string) ($opts['access_key_secret'] ?? '')) !== '';
+    }
 }
 
 /**
@@ -99,6 +122,9 @@ function wpsss_file_upload(string $absolute_path, string $mime = '')
 
 add_action('plugins_loaded', static function () {
     wpsss()->boot();
+    if (function_exists('plugin_basename')) {
+        new WPSSS_Updater(plugin_basename(WPSSS_FILE), WPSSS_VERSION);
+    }
 });
 
 register_deactivation_hook(__FILE__, static function () {
