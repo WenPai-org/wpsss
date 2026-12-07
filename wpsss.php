@@ -81,6 +81,7 @@ require_once WPSSS_DIR . 'includes/class-wpsss-admin.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-plugin.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-mime.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-wpfonts.php';
+require_once WPSSS_DIR . 'includes/class-wpsss-abilities.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-cli.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-updater.php';
 

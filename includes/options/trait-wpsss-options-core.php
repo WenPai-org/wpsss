@@ -99,7 +99,21 @@ trait Wpsss_Options_Core
             'exclude_ext' => '',
             'skip_exist' => '0',
             'cache_control' => '',
+            'auto_offload' => '1',
+            'force_multisite_prefix' => '0',
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function get_local(): array
+    {
+        $stored = get_option(self::OPTION_KEY, []);
+        if (!is_array($stored)) {
+            $stored = [];
+        }
+        return array_merge(self::defaults(), $stored);
     }
 
     /**
@@ -111,6 +125,9 @@ trait Wpsss_Options_Core
         if (!is_array($stored)) {
             $stored = [];
         }
+        if (self::is_multisite_active()) {
+            return self::resolve_multisite_options($stored);
+        }
         return array_merge(self::defaults(), $stored);
     }
 
@@ -120,7 +137,7 @@ trait Wpsss_Options_Core
      */
     public static function sanitize($input): array
     {
-        $current = self::get();
+        $current = self::get_local();
         $input = is_array($input) ? $input : [];
 
         $secret = isset($input['access_key_secret']) ? (string) $input['access_key_secret'] : '';
@@ -236,6 +253,12 @@ trait Wpsss_Options_Core
                 ? (((string) $input['skip_exist'] === '1') ? '1' : '0')
                 : (((string) ($current['skip_exist'] ?? '0') === '1') ? '1' : '0'),
             'cache_control' => self::sanitize_cache_control($input['cache_control'] ?? $current['cache_control'] ?? ''),
+            'auto_offload' => array_key_exists('auto_offload', $input)
+                ? (((string) $input['auto_offload'] === '0' || $input['auto_offload'] === false) ? '0' : '1')
+                : (((string) ($current['auto_offload'] ?? '1') === '0') ? '0' : '1'),
+            'force_multisite_prefix' => array_key_exists('force_multisite_prefix', $input)
+                ? (((string) $input['force_multisite_prefix'] === '1' || $input['force_multisite_prefix'] === true) ? '1' : '0')
+                : (((string) ($current['force_multisite_prefix'] ?? '0') === '1') ? '1' : '0'),
         ];
 
         self::sync_upload_url_path($out['custom_domain']);
@@ -336,6 +359,9 @@ trait Wpsss_Options_Core
                     continue;
                 }
                 Wpsss_Site::with_blog($id, $clean);
+            }
+            if (function_exists('delete_site_option')) {
+                delete_site_option(self::NETWORK_OPTION_KEY);
             }
             return;
         }

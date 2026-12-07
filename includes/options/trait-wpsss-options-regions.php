@@ -124,13 +124,30 @@ trait Wpsss_Options_Regions
     public static function apply_object_prefix(string $key, array $opts = []): string
     {
         $opts = $opts !== [] ? $opts : self::get();
-        $prefix = trim((string) ($opts['object_prefix'] ?? ''), '/');
-        $key = ltrim($key, '/');
-        if ($prefix === '' || $key === '') {
+        $key = ltrim(str_replace('\\', '/', $key), '/');
+        if ($key === '') {
+            return '';
+        }
+        $blog_id = self::current_blog_id();
+        if (self::is_multisite_active() && self::requires_multisite_prefix($opts, $blog_id)) {
+            $key = self::collapse_duplicate_site_segments($key, $blog_id);
+        }
+        $prefix = self::effective_object_prefix($opts, $blog_id);
+        if ($prefix === '') {
             return $key;
         }
-        if (strpos($key, $prefix . '/') === 0) {
+        if ($key === $prefix || strpos($key, $prefix . '/') === 0) {
             return $key;
+        }
+        if (self::is_multisite_active() && self::requires_multisite_prefix($opts, $blog_id)) {
+            $raw_prefix = trim(str_replace('\\', '/', (string) ($opts['object_prefix'] ?? '')), '/');
+            $seg = 'sites/' . $blog_id;
+            if ($raw_prefix !== '' && !self::has_site_segment($raw_prefix, $blog_id) && ($key === $seg || strpos($key, $seg . '/') === 0)) {
+                return $raw_prefix . '/' . $key;
+            }
+            if ($raw_prefix === '' && self::has_site_segment($key, $blog_id)) {
+                return $key;
+            }
         }
         return $prefix . '/' . $key;
     }
