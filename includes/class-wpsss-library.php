@@ -50,6 +50,10 @@ final class Wpsss_Library
 
     public function on_add_attachment(int $post_id): void
     {
+        $opts = Wpsss_Options::get();
+        if (isset($opts['auto_offload']) && (string) $opts['auto_offload'] === '0') {
+            return;
+        }
         if (self::is_offloaded($post_id)) {
             return;
         }

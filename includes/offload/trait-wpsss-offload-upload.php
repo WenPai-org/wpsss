@@ -6,13 +6,22 @@ if (!defined('ABSPATH')) {
 
 trait Wpsss_Offload_Upload
 {
+    /** @var bool */
+    private $manual_offload_active = false;
+
+    private static function is_auto_offload_enabled(): bool
+    {
+        $opts = Wpsss_Options::get();
+        return !isset($opts['auto_offload']) || (string) $opts['auto_offload'] !== '0';
+    }
+
     /**
      * @param array<string, string> $upload
      * @return array<string, string>
      */
     public function on_handle_upload(array $upload): array
     {
-        if (!$this->should_offload() || empty($upload['file'])) {
+        if (!self::is_auto_offload_enabled() || !$this->should_offload() || empty($upload['file'])) {
             return $upload;
         }
         if (!$this->is_under_uploads((string) $upload['file'])) {
@@ -39,6 +48,9 @@ trait Wpsss_Offload_Upload
     public function on_generate_metadata($metadata, $attachment_id = 0)
     {
         if (!is_array($metadata) || empty($metadata['file']) || !$this->should_offload()) {
+            return $metadata;
+        }
+        if (!$this->manual_offload_active && !self::is_auto_offload_enabled()) {
             return $metadata;
         }
 
@@ -147,7 +159,12 @@ trait Wpsss_Offload_Upload
         if (is_array($meta) && !empty($meta['file'])) {
             // 队列重试轮才把「pending 仍在」当失败记退避；全新上传 defer 设标记是正常路径。
             $was_pending = get_post_meta($post_id, Wpsss_Library::META_THUMBS_PENDING, true) === '1';
-            $this->on_generate_metadata($meta, $post_id);
+            $this->manual_offload_active = true;
+            try {
+                $this->on_generate_metadata($meta, $post_id);
+            } finally {
+                $this->manual_offload_active = false;
+            }
             if ($was_pending && get_post_meta($post_id, Wpsss_Library::META_THUMBS_PENDING, true) === '1') {
                 return new WP_Error('wpsss_thumbs_failed', '尺寸文件进桶失败，稍后自动重试。');
             }

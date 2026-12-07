@@ -58,7 +58,9 @@ trait Wpsss_Offload_Pull
     public static function local_rel_from_object_key(string $key, array $opts = []): string
     {
         $key = ltrim(str_replace('\\', '/', $key), '/');
-        $prefix = trim((string) ($opts['object_prefix'] ?? ''), '/');
+        $prefix = class_exists('Wpsss_Options') && method_exists('Wpsss_Options', 'effective_object_prefix')
+            ? Wpsss_Options::effective_object_prefix($opts)
+            : trim((string) ($opts['object_prefix'] ?? ''), '/');
         if ($prefix !== '' && strpos($key, $prefix . '/') === 0) {
             return substr($key, strlen($prefix) + 1);
         }
@@ -102,7 +104,9 @@ trait Wpsss_Offload_Pull
 
     public static function key_fits_current_prefix(string $key, array $opts = []): bool
     {
-        $prefix = trim((string) ($opts['object_prefix'] ?? ''), '/');
+        $prefix = class_exists('Wpsss_Options') && method_exists('Wpsss_Options', 'effective_object_prefix')
+            ? Wpsss_Options::effective_object_prefix($opts)
+            : trim((string) ($opts['object_prefix'] ?? ''), '/');
         $key = ltrim(str_replace('\\', '/', $key), '/');
         if ($key === '' || $prefix === '') {
             return true;
