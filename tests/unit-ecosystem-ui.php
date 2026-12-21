@@ -211,7 +211,7 @@ wpsss_assert(strpos($card_blob, $secret_bucket) === false, 'diagnostics_card omi
 
 // 4. v0.15.0 UI upgrade invariants
 $root = dirname(__DIR__);
-wpsss_assert(trim((string) file_get_contents($root . '/lib/wenpai-admin-ui/VERSION')) === '0.15.0', 'vendored wenpai-admin-ui is 0.15.0');
+wpsss_assert(trim((string) file_get_contents($root . '/lib/wenpai-admin-ui/VERSION')) === '0.16.0', 'vendored wenpai-admin-ui is >= 0.16.0');
 
 $admin_php = (string) file_get_contents($root . '/includes/class-wpsss-admin.php');
 wpsss_assert(strpos($admin_php, "'row_icon_style' => 'bare'") !== false, 'Shell enables row_icon_style => bare');
