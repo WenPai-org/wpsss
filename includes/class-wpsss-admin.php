@@ -128,16 +128,16 @@ final class Wpsss_Admin
     }
 
     /**
-     * 0.9 之前的文档和书签把插件页挂在 admin 根下。菜单移到「设置」后
-     * 这个入口不再注册，转到新地址，避免旧链接 403。
+     * 兼容独立模式（options-general.php）与文派叶子归组模式（admin.php），
+     * 仅在当前脚本与目标规范入口不一致时跳转，避免 403 或自跳转循环。
      */
     public function redirect_legacy_admin_url(): void
     {
         if (!isset($_GET['page']) || sanitize_key((string) $_GET['page']) !== 'wpsss') {
             return;
         }
-        $script = isset($_SERVER['SCRIPT_NAME']) ? (string) $_SERVER['SCRIPT_NAME'] : '';
-        if (substr($script, -9) !== 'admin.php') {
+        $script = isset($_SERVER['SCRIPT_NAME']) ? basename((string) $_SERVER['SCRIPT_NAME']) : '';
+        if ($script !== 'admin.php' && $script !== 'options-general.php') {
             return;
         }
         $tab = $this->tab();
@@ -147,7 +147,12 @@ final class Wpsss_Admin
                 $extra[$key] = sanitize_text_field(wp_unslash((string) $_GET[$key]));
             }
         }
-        wp_safe_redirect($this->url($tab, $extra));
+        $target = $this->url($tab, $extra);
+        $target_script = basename((string) wp_parse_url($target, PHP_URL_PATH));
+        if ($target_script === '' || $target_script === $script) {
+            return;
+        }
+        wp_safe_redirect($target);
         exit;
     }
 
