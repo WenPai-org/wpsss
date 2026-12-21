@@ -147,12 +147,30 @@ trait Wpsss_CLI_Doctor
                 }
             }
         }
+        $ms_collision_risk = false;
+        if (method_exists('Wpsss_Options', 'check_multisite_prefix_collision')) {
+            $ms = Wpsss_Options::check_multisite_prefix_collision($opts);
+            $ms_collision_risk = !empty($ms['risk']);
+            if (!empty($ms['is_multisite'])) {
+                if ($ms_collision_risk) {
+                    $msg = 'multisite_prefix_collision_risk: ' . (string) ($ms['reason'] ?? '');
+                    if (($ms['code'] ?? '') === 'cross_blog_prefix' || ($ms['code'] ?? '') === 'missing_subsite_segment') {
+                        $blockers[] = $msg;
+                    } else {
+                        $warnings[] = $msg;
+                    }
+                } elseif (!empty($ms['effective_prefix'])) {
+                    $oks[] = 'multisite_prefix=' . (string) $ms['effective_prefix'];
+                }
+            }
+        }
         return [
             'blockers' => $blockers,
             'warnings' => $warnings,
             'oks' => $oks,
             'upload_url_path' => $upload_url_path,
             'owns' => $owns,
+            'multisite_prefix_collision_risk' => $ms_collision_risk,
         ];
     }
 

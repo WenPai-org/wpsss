@@ -75,7 +75,10 @@ class Wpsss_Offload
 
     public function offload_attachment($id)
     {
-        usleep($this->delay_us);
+        $until = microtime(true) + ($this->delay_us / 1000000);
+        while (microtime(true) < $until) {
+            // Deterministic wall-clock wait immune to macOS background timer coalescing (>50ms jitter on usleep).
+        }
         $this->calls[] = (int) $id;
         return true;
     }

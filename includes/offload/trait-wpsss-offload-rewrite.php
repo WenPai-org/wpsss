@@ -338,13 +338,15 @@ trait Wpsss_Offload_Rewrite
             return preg_quote((string) $b, '~');
         }, $bases)) . ')/([^\s"\'<>)]+)~';
         $that = $this;
-        return (string) preg_replace_callback($pattern, static function (array $m) use ($that, $to) {
+        return (string) preg_replace_callback($pattern, static function (array $m) use ($that, $to, $opts) {
             $rel = (string) $m[2];
-            $path = preg_replace('/[?#].*$/', '', $rel);
-            if ($path === '' || !$that->rel_is_offloaded((string) $path)) {
+            $path = (string) preg_replace('/[?#].*$/', '', $rel);
+            if ($path === '' || !$that->rel_is_offloaded($path)) {
                 return $m[0];
             }
-            return $to . '/' . $rel;
+            $suffix = substr($rel, strlen($path));
+            $key = Wpsss_Options::apply_object_prefix($path, $opts);
+            return $to . '/' . $key . $suffix;
         }, $content);
     }
 

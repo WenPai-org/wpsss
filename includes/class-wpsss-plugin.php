@@ -56,6 +56,9 @@ final class Wpsss_Plugin
         if (class_exists('Wpsss_Ecosystem')) {
             (new Wpsss_Ecosystem($this))->register();
         }
+        if (class_exists('Wpsss_Abilities')) {
+            Wpsss_Abilities::init();
+        }
         (new Wpsss_Wpfonts($this))->register();
     }
 
