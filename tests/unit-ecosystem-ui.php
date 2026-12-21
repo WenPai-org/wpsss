@@ -11,6 +11,15 @@ if (!defined('WPSSS_FILE')) {
 if (!defined('WPSSS_DIR')) {
     define('WPSSS_DIR', dirname(__DIR__) . '/');
 }
+if (!defined('WPSSS_PRODUCT_URL')) {
+    define('WPSSS_PRODUCT_URL', 'https://wpcy.com/');
+}
+if (!defined('WPSSS_DOCS_URL')) {
+    define('WPSSS_DOCS_URL', 'https://wpcy.com/document');
+}
+if (!defined('WPSSS_SUPPORT_URL')) {
+    define('WPSSS_SUPPORT_URL', 'https://wpcy.com/support/');
+}
 
 $GLOBALS['wpsss_test_filters'] = [];
 
@@ -26,6 +35,13 @@ if (!function_exists('add_filter')) {
     }
 }
 
+if (!function_exists('add_action')) {
+    function add_action($hook, $callback, $priority = 10, $accepted_args = 1)
+    {
+        return add_filter($hook, $callback, $priority, $accepted_args);
+    }
+}
+
 if (!function_exists('apply_filters')) {
     function apply_filters($hook, $value, ...$args)
     {
@@ -36,6 +52,35 @@ if (!function_exists('apply_filters')) {
             $value = call_user_func_array($entry['callback'], array_merge([$value], $args));
         }
         return $value;
+    }
+}
+
+if (!function_exists('esc_html')) {
+    function esc_html($text)
+    {
+        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('esc_attr')) {
+    function esc_attr($text)
+    {
+        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('esc_url')) {
+    function esc_url($url)
+    {
+        return htmlspecialchars(trim((string) $url), ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('sanitize_html_class')) {
+    function sanitize_html_class($class, $fallback = '')
+    {
+        $sanitized = preg_replace('/[^A-Za-z0-9_-]/', '', (string) $class);
+        return $sanitized !== '' ? $sanitized : (string) $fallback;
     }
 }
 
@@ -57,6 +102,9 @@ if (!function_exists('add_query_arg')) {
     }
 }
 
+require_once dirname(__DIR__) . '/lib/wenpai-admin-ui/php/class-wenpai-admin-icons.php';
+require_once dirname(__DIR__) . '/lib/wenpai-admin-ui/php/class-wenpai-admin-shell.php';
+require_once dirname(__DIR__) . '/lib/wenpai-admin-ui/php/class-wenpai-admin-ui.php';
 require_once dirname(__DIR__) . '/includes/class-wpsss-options.php';
 require_once dirname(__DIR__) . '/includes/class-wpsss-driver.php';
 require_once dirname(__DIR__) . '/includes/drivers/class-wpsss-driver-aliyun-oss.php';
@@ -79,6 +127,7 @@ $eco = new Wpsss_Ecosystem();
 $eco->register();
 
 wpsss_assert(isset($GLOBALS['wpsss_test_filters']['wenpai_site_diagnostics']), 'hooks wenpai_site_diagnostics');
+wpsss_assert(isset($GLOBALS['wpsss_test_filters']['wenpai_admin_ui_site_diagnostics']), 'hooks wenpai_admin_ui_site_diagnostics alias');
 wpsss_assert(isset($GLOBALS['wpsss_test_filters']['wpcy_service_status']), 'hooks wpcy_service_status');
 
 // 2. Unconfigured state
@@ -182,6 +231,152 @@ wpsss_assert(($defaults['keep_local'] ?? '') === '1', 'keep_local default stays 
 
 $plugin_php = (string) file_get_contents($root . '/includes/class-wpsss-plugin.php');
 wpsss_assert(strpos($plugin_php, 'Wpsss_Ecosystem') !== false, 'Wpsss_Plugin::boot wires Wpsss_Ecosystem');
+
+// 5. wenpai_admin_ui_site_diagnostics alias parity
+$diag_alias = apply_filters('wenpai_admin_ui_site_diagnostics', []);
+wpsss_assert(($diag_alias['wpsss']['slug'] ?? '') === 'wpsss', 'alias diagnostics registers wpsss entry');
+wpsss_assert(($diag_alias['wpsss']['label'] ?? '') === '文派智储', 'alias diagnostics default label is 文派智储');
+
+// 6. L0 wenpai_plugin_display default + white-label hiding + custom link override
+$default_display = Wpsss_Ecosystem::display();
+wpsss_assert($default_display['brand'] === '文派智储', 'default display brand is 文派智储');
+wpsss_assert($default_display['plugin_name'] === 'WPSSS', 'default display plugin_name is WPSSS');
+wpsss_assert($default_display['menu_label'] === '文派智储', 'default display menu_label is 文派智储');
+wpsss_assert($default_display['whitelabel'] === false, 'default display whitelabel is false');
+wpsss_assert($default_display['hide_links'] === false, 'default display hide_links is false');
+wpsss_assert($default_display['docs_url'] === WPSSS_DOCS_URL, 'default display preserves docs_url');
+wpsss_assert($default_display['feedback_url'] === WPSSS_SUPPORT_URL, 'default display preserves feedback_url');
+wpsss_assert($default_display['homepage_url'] === WPSSS_PRODUCT_URL, 'default display preserves homepage_url');
+wpsss_assert(Wpsss_Ecosystem::footer_plugin_name($default_display) === 'WPSSS', 'default footer_plugin_name is WPSSS');
+
+// Normal help page rendering (canonical L1 affiliated_plugins + official links)
+$help_url_fn = static function (string $tab, array $extra = []): string {
+    return add_query_arg(array_merge(['page' => 'wpsss', 'tab' => $tab], $extra), admin_url('options-general.php'));
+};
+$view = [
+    'url' => $help_url_fn,
+    'configured' => true,
+    'display' => $default_display,
+    'diagnostics' => $eco->diagnostics_card(),
+];
+ob_start();
+include $root . '/templates/admin/tab-help.php';
+$help_normal_html = (string) ob_get_clean();
+wpsss_assert(strpos($help_normal_html, 'wenpai-help-page') !== false, 'normal help page renders wenpai-help-page');
+wpsss_assert(strpos($help_normal_html, '文派联属插件') !== false, 'normal help page renders affiliated_plugins card');
+wpsss_assert(strpos($help_normal_html, '文派叶子') !== false, 'normal affiliated list includes wp-china-yes');
+wpsss_assert(strpos($help_normal_html, '文派心思') !== false, 'normal affiliated list includes wpmind');
+wpsss_assert(strpos($help_normal_html, '文派小蜜蜂') !== false, 'normal affiliated list includes wpbee');
+wpsss_assert(strpos($help_normal_html, '文派字库') !== false, 'normal affiliated list includes wpfonts');
+wpsss_assert(strpos($help_normal_html, '笔笙编辑器') !== false, 'normal affiliated list includes bisheng');
+wpsss_assert(strpos($help_normal_html, '浏览更多文派联属插件') === false, 'affiliated_plugins keeps show_all_drawer => false');
+wpsss_assert(strpos($help_normal_html, '生态伙伴插件') === false, 'affiliated_plugins keeps show_partners => false');
+wpsss_assert(strpos($help_normal_html, 'wpcy.com') !== false, 'normal help page includes official wpcy.com docs links');
+
+// White-label filter override
+$GLOBALS['wpsss_test_filters']['wenpai_plugin_display'] = [
+    [
+        'callback' => static function ($display, $slug) {
+            if ($slug !== 'wpsss') {
+                return $display;
+            }
+            $display['brand'] = '云端媒体存储';
+            $display['whitelabel'] = true;
+            return $display;
+        },
+        'priority' => 10,
+        'args' => 2,
+    ],
+];
+$wl_display = Wpsss_Ecosystem::display();
+wpsss_assert($wl_display['brand'] === '云端媒体存储', 'whitelabel display overrides brand');
+wpsss_assert($wl_display['menu_label'] === '云端媒体存储', 'whitelabel menu_label follows custom brand without leaking default');
+wpsss_assert($wl_display['whitelabel'] === true, 'whitelabel flag is true');
+wpsss_assert($wl_display['hide_links'] === true, 'whitelabel sets hide_links to true');
+wpsss_assert($wl_display['homepage_url'] === '', 'whitelabel clears default homepage_url');
+wpsss_assert($wl_display['docs_url'] === '', 'whitelabel clears default docs_url');
+wpsss_assert($wl_display['feedback_url'] === '', 'whitelabel clears default feedback_url');
+wpsss_assert(Wpsss_Ecosystem::footer_plugin_name($wl_display) === '云端媒体存储', 'whitelabel footer_plugin_name avoids leaking WPSSS');
+
+$diag_wl = apply_filters('wenpai_site_diagnostics', []);
+wpsss_assert(($diag_wl['wpsss']['label'] ?? '') === '云端媒体存储', 'whitelabel diagnostics uses custom brand');
+wpsss_assert(($diag_wl['wpsss']['plugin_name'] ?? '') === '云端媒体存储', 'whitelabel diagnostics plugin_name avoids leaking WPSSS');
+
+$card_wl = $eco->diagnostics_card();
+wpsss_assert(strpos((string) ($card_wl['meta'] ?? ''), '云端媒体存储') !== false, 'whitelabel diagnostics_card meta uses custom brand');
+wpsss_assert(strpos((string) ($card_wl['meta'] ?? ''), 'WPSSS') === false, 'whitelabel diagnostics_card meta omits WPSSS');
+wpsss_assert(strpos((string) ($card_wl['copy_text'] ?? ''), 'WPSSS') === false, 'whitelabel diagnostics_card copy_text omits WPSSS');
+
+// Shell + Help page under white-label mode
+$shell_wl = [
+    'slug' => 'wpsss',
+    'name' => $wl_display['brand'],
+    'mark_html' => '<svg></svg>',
+    'row_icon_style' => 'bare',
+    'current' => 'help',
+    'version' => Wpsss_Ecosystem::footer_plugin_name($wl_display) . ' ' . WPSSS_VERSION,
+    'whitelabel' => $wl_display['whitelabel'],
+    'doc_url' => $wl_display['docs_url'],
+    'doc_label' => '使用文档',
+    'help_url' => $help_url_fn('help'),
+    'help_label' => '帮助',
+    'feedback_url' => $wl_display['feedback_url'],
+    'feedback_label' => '反馈',
+];
+ob_start();
+Wenpai_Admin_Shell::open($shell_wl);
+$view = [
+    'url' => $help_url_fn,
+    'configured' => true,
+    'display' => $wl_display,
+    'diagnostics' => $card_wl,
+];
+include $root . '/templates/admin/tab-help.php';
+Wenpai_Admin_Shell::close($shell_wl);
+$wl_page_html = (string) ob_get_clean();
+
+wpsss_assert(strpos($wl_page_html, '云端媒体存储') !== false, 'whitelabel shell renders custom brand');
+wpsss_assert(strpos($wl_page_html, '云端媒体存储 ' . WPSSS_VERSION) !== false, 'whitelabel footer renders custom name + version');
+wpsss_assert(strpos($wl_page_html, '使用文档') === false, 'whitelabel shell and help hide default docs links');
+wpsss_assert(strpos($wl_page_html, '反馈') === false, 'whitelabel shell and help hide default feedback links');
+wpsss_assert(strpos($wl_page_html, 'wpcy.com') === false, 'whitelabel page leaks zero wpcy.com URLs or mentions');
+wpsss_assert(strpos($wl_page_html, '文派联属插件') === false, 'whitelabel help hides uninstalled affiliated plugins card');
+
+// White-label custom docs_url + custom plugin_name override
+$GLOBALS['wpsss_test_filters']['wenpai_plugin_display'] = [
+    [
+        'callback' => static function ($display, $slug) {
+            if ($slug !== 'wpsss') {
+                return $display;
+            }
+            $display['brand'] = '企业对象存储';
+            $display['plugin_name'] = 'EnterpriseOSS';
+            $display['menu_label'] = '对象存储';
+            $display['docs_url'] = 'https://docs.client.example/storage';
+            $display['hide_links'] = true;
+            return $display;
+        },
+        'priority' => 10,
+        'args' => 2,
+    ],
+];
+$custom_wl = Wpsss_Ecosystem::display();
+wpsss_assert($custom_wl['menu_label'] === '对象存储', 'custom menu_label override is respected');
+wpsss_assert($custom_wl['docs_url'] === 'https://docs.client.example/storage', 'custom docs_url survives hide_links');
+wpsss_assert($custom_wl['feedback_url'] === '', 'unmodified feedback_url is still cleared under hide_links');
+wpsss_assert(Wpsss_Ecosystem::footer_plugin_name($custom_wl) === 'EnterpriseOSS', 'custom plugin_name is used in footer');
+
+// WPCY_WHITELABEL_HIDE_LINKS constant support (without filter)
+$GLOBALS['wpsss_test_filters']['wenpai_plugin_display'] = [];
+if (!defined('WPCY_WHITELABEL_HIDE_LINKS')) {
+    define('WPCY_WHITELABEL_HIDE_LINKS', true);
+}
+$const_wl = Wpsss_Ecosystem::display();
+wpsss_assert($const_wl['whitelabel'] === true, 'WPCY_WHITELABEL_HIDE_LINKS enables whitelabel');
+wpsss_assert($const_wl['hide_links'] === true, 'WPCY_WHITELABEL_HIDE_LINKS enables hide_links');
+wpsss_assert($const_wl['docs_url'] === '', 'WPCY_WHITELABEL_HIDE_LINKS clears default docs_url');
+wpsss_assert($const_wl['feedback_url'] === '', 'WPCY_WHITELABEL_HIDE_LINKS clears default feedback_url');
+wpsss_assert($const_wl['homepage_url'] === '', 'WPCY_WHITELABEL_HIDE_LINKS clears default homepage_url');
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . " failed\n");

@@ -114,17 +114,18 @@ final class Wpsss_Admin
 
     public function register_menu(): void
     {
+        $display = Wpsss_Ecosystem::display();
         if (class_exists('Wenpai_Admin_Menu')) {
             Wenpai_Admin_Menu::register([
                 'slug' => 'wpsss',
-                'label' => '文派智储',
-                'title' => '文派智储',
+                'label' => $display['menu_label'],
+                'title' => $display['brand'],
                 'capability' => 'manage_options',
                 'render' => [$this, 'render'],
             ]);
             return;
         }
-        add_options_page('文派智储', '文派智储', 'manage_options', 'wpsss', [$this, 'render']);
+        add_options_page($display['brand'], $display['menu_label'], 'manage_options', 'wpsss', [$this, 'render']);
     }
 
     /**
@@ -186,6 +187,7 @@ final class Wpsss_Admin
             }
         }
 
+        $display = Wpsss_Ecosystem::display();
         $view = [
             'tab' => $tab,
             'mode' => $mode,
@@ -213,6 +215,7 @@ final class Wpsss_Admin
                 $opts
             ),
             'fw' => $tab === 'settings' ? $this->getFramework() : null,
+            'display' => $display,
             'diagnostics' => ($tab === 'help' && class_exists('Wpsss_Ecosystem'))
                 ? (new Wpsss_Ecosystem($this->plugin))->diagnostics_card()
                 : [],
@@ -220,17 +223,18 @@ final class Wpsss_Admin
 
         $shell = [
             'slug' => 'wpsss',
-            'name' => '文派智储',
+            'name' => $display['brand'],
             'mark_html' => Wpsss_Icons::svg('cloud'),
             'row_icon_style' => 'bare',
             'current' => $tab,
-            'version' => 'WPSSS ' . WPSSS_VERSION,
-            'doc_url' => WPSSS_DOCS_URL,
+            'version' => Wpsss_Ecosystem::footer_plugin_name($display) . ' ' . WPSSS_VERSION,
+            'whitelabel' => $display['whitelabel'],
+            'doc_url' => $display['docs_url'],
             'doc_label' => __('使用文档', 'wpsss'),
             'help_url' => $this->url('help'),
             'help_label' => __('帮助', 'wpsss'),
             'help_icon_html' => Wpsss_Icons::svg('help'),
-            'feedback_url' => WPSSS_SUPPORT_URL,
+            'feedback_url' => $display['feedback_url'],
             'feedback_label' => __('反馈', 'wpsss'),
             'feedback_icon_html' => Wpsss_Icons::svg('feedback'),
         ];

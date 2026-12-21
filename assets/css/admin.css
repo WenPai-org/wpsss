@@ -17,7 +17,7 @@ body.wpsss-admin #wpfooter {
 body.wpsss-admin #wpbody-content > .notice,
 body.wpsss-admin #wpbody-content > .updated,
 body.wpsss-admin #wpbody-content > .error {
-  margin: 16px 32px 0;
+  margin: var(--wenpai-space-4) var(--wenpai-space-8) 0;
 }
 body.wpsss-admin .wenpai-app,
 body.wpsss-admin .wenpai-app *,
@@ -40,7 +40,7 @@ body.wpsss-admin .wenpai-app .wenpai-stack,
 body.wpsss-admin .wenpai-app .wenpai-stack > form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--wenpai-space-5);
 }
 body.wpsss-admin .wenpai-app h1,
 body.wpsss-admin .wenpai-app h2,
@@ -92,7 +92,7 @@ body.wpsss-admin .wenpai-app select {
   height: 36px;
   min-height: 36px;
   max-height: 36px;
-  padding: 0 10px;
+  padding: 0 var(--wenpai-space-2-5);
   line-height: 20px;
   border: 1px solid var(--wenpai-line-strong);
   border-radius: 6px;
@@ -105,7 +105,7 @@ body.wpsss-admin .wenpai-app select {
 body.wpsss-admin .wenpai-app select {
   appearance: none;
   -webkit-appearance: none;
-  padding-right: 32px;
+  padding-right: var(--wenpai-space-8);
   cursor: pointer;
   background: var(--wenpai-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23646970'%3E%3Cpath d='M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z'/%3E%3C/svg%3E") no-repeat right 10px center / 16px 16px;
 }
@@ -154,7 +154,7 @@ body.wpsss-admin .wenpai-app a.btn,
   -webkit-appearance: none;
   min-height: 36px;
   height: 36px;
-  padding: 0 16px;
+  padding: 0 var(--wenpai-space-4);
   line-height: 20px;
   box-shadow: none;
   text-decoration: none;
@@ -199,28 +199,28 @@ body.wpsss-admin .wenpai-app button.btn-secondary:hover {
   pointer-events: none;
 }
 .wpsss-preview-banner {
-  margin-bottom: 20px;
+  margin-bottom: var(--wenpai-space-5);
 }
 .wpsss-preview-banner .btn {
   margin-left: auto;
   flex: none;
   height: 30px;
   font-size: 13px;
-  padding: 0 10px;
+  padding: 0 var(--wenpai-space-2-5);
 }
 .choice-cards.is-vendors,
 .choice-cards.is-vendors.is-compact {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--wenpai-space-4);
 }
 body.wpsss-admin .wenpai-app .choice-cards.is-vendors .choice,
 body.wpsss-admin .wenpai-app .choice-cards.is-vendors.is-compact .choice {
-  padding: 16px 18px;
+  padding: var(--wenpai-space-4) 18px;
   align-items: flex-start;
   min-height: 72px;
 }
 body.wpsss-admin .wenpai-app .choice-cards.is-compact:not(.is-vendors) .choice {
-  padding: 14px 16px;
+  padding: var(--wenpai-space-3-5) var(--wenpai-space-4);
 }
 .wpsss-vendor-more {
   margin: 0;
@@ -234,11 +234,11 @@ body.wpsss-admin .wenpai-app .choice-cards.is-compact:not(.is-vendors) .choice {
 }
 .wpsss-vendor-more > summary.wpsss-row {
   border-top: 0;
-  padding-top: 8px;
+  padding-top: var(--wenpai-space-2);
 }
 .wpsss-vendor-more[open] > summary.wpsss-row {
-  margin-bottom: 4px;
-  padding-bottom: 12px;
+  margin-bottom: var(--wenpai-space-1);
+  padding-bottom: var(--wenpai-space-3);
   border-bottom: 1px solid var(--wenpai-line-soft);
 }
 .wpsss-vendor-more > summary .when-open {
@@ -254,13 +254,13 @@ body.wpsss-admin .wenpai-app .choice-cards.is-compact:not(.is-vendors) .choice {
   display: none;
 }
 .wpsss-vendor-grid .js-wpsss-vendor-group {
-  margin-top: 16px;
+  margin-top: var(--wenpai-space-4);
 }
 .wpsss-vendor-grid .js-wpsss-vendor-group:first-child {
-  margin-top: 8px;
+  margin-top: var(--wenpai-space-2);
 }
 .wpsss-vendor-grid .choice-group {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wenpai-space-2);
 }
 /* 向导 680px：跟 E onboarding 一致，单列卡片；勿被 .is-vendors 三列盖掉 */
 .wizard .choice-cards,
@@ -272,11 +272,11 @@ body.wpsss-admin .wenpai-app .choice-cards.is-compact:not(.is-vendors) .choice {
 }
 .wizard .field {
   grid-template-columns: 1fr;
-  gap: 8px;
-  padding: 16px 0;
+  gap: var(--wenpai-space-2);
+  padding: var(--wenpai-space-4) 0;
 }
 .wizard .field:first-of-type {
-  padding-top: 8px;
+  padding-top: var(--wenpai-space-2);
 }
 .wizard .field-ctl input[type="text"],
 .wizard .field-ctl input[type="password"],
@@ -287,7 +287,7 @@ body.wpsss-admin .wenpai-app .choice-cards.is-compact:not(.is-vendors) .choice {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  margin-top: -2px;
+  margin-top: calc(var(--wenpai-space-0-5) * -1);
 }
 .choice .vendor-tile .vendor-mark,
 .choice .vendor-mark {
@@ -318,7 +318,7 @@ body.wpsss-admin .wenpai-app .field[hidden] {
 .field-ctl-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wenpai-space-2);
   max-width: 28rem;
 }
 .field-ctl-row input[type="text"] {
@@ -340,12 +340,12 @@ body.wpsss-admin .wenpai-app .wenpai-page-head {
   align-items: center;
 }
 body.wpsss-admin .wenpai-main > .wenpai-stack {
-  gap: 20px;
+  gap: var(--wenpai-space-5);
 }
 body.wpsss-admin .wenpai-app .mode .btn-primary {
   height: 32px;
   min-height: 32px;
-  padding: 0 12px;
+  padding: 0 var(--wenpai-space-3);
   font-size: 13px;
 }
 body.js .wpsss-scene-foot {
@@ -376,37 +376,37 @@ body.wpsss-admin .wenpai-app .sec-h p {
   color: var(--wenpai-ink-3);
 }
 body.wpsss-admin .wenpai-app .section-desc {
-  margin-bottom: 8px;
+  margin-bottom: var(--wenpai-space-2);
 }
 body.wpsss-admin .wenpai-app .notice {
   font-size: 12px;
   line-height: 18px;
 }
 body.wpsss-admin .wenpai-app .field:not(.wenpai-field) {
-  padding: 14px 0;
-  gap: 20px;
+  padding: var(--wenpai-space-3-5) 0;
+  gap: var(--wenpai-space-5);
 }
 body.wpsss-admin .wenpai-app .field:not(.wenpai-field):first-of-type {
-  padding-top: 8px;
+  padding-top: var(--wenpai-space-2);
 }
 body.wpsss-admin .wenpai-app .choice {
-  padding: 12px 14px;
-  gap: 10px;
+  padding: var(--wenpai-space-3) var(--wenpai-space-3-5);
+  gap: var(--wenpai-space-2-5);
 }
 body.wpsss-admin .wenpai-app .choice-cards {
-  gap: 16px;
+  gap: var(--wenpai-space-4);
 }
 body.wpsss-admin .wenpai-app .simple-row {
-  padding: 12px 0;
+  padding: var(--wenpai-space-3) 0;
 }
 body.wpsss-admin .wenpai-app .card {
-  padding: 20px 24px;
+  padding: var(--wenpai-space-5) var(--wenpai-space-6);
 }
 body.wpsss-admin .wenpai-app .wpsss-doctor-card.card {
   padding: 0;
 }
 .field-ctl .hint {
-  margin-top: 8px;
+  margin-top: var(--wenpai-space-2);
 }
 .field-ctl .hint.is-bad {
   color: var(--wenpai-bad);
@@ -418,9 +418,9 @@ body.wpsss-admin .wenpai-app .wpsss-doctor-card.card {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: var(--wenpai-space-4);
   margin: 0;
-  padding: 16px 24px;
+  padding: var(--wenpai-space-4) var(--wenpai-space-6);
   background: var(--wenpai-card);
   border: 1px solid var(--wenpai-line-card);
   border-radius: var(--wenpai-radius, 12px);
@@ -433,14 +433,14 @@ body.wpsss-admin .wenpai-app .wpsss-doctor-card.card {
 }
 .wenpai-gate,
 .wpsss-gate {
-  margin: 16px 0 0;
-  padding: 12px 14px;
+  margin: var(--wenpai-space-4) 0 0;
+  padding: var(--wenpai-space-3) var(--wenpai-space-3-5);
   border-radius: 10px;
   background: var(--wenpai-line-soft);
 }
 .wpsss-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--wenpai-space-2);
 }
 form.js-wpsss-pull-form:not([data-mode="skip"]):not(:has(input[name="wpsss_pull_confirm"]:checked)) [data-wpsss-need-apply],
 form.js-wpsss-pull-form:has(input[name="wpsss_pull_delete"]:checked):not(:has(input[name="wpsss_pull_delete_confirm"]:checked)) [data-wpsss-need-apply],
@@ -451,7 +451,7 @@ form[data-wpsss-need="wpsss_release_confirm"]:not(:has(input[name="wpsss_release
   opacity: 0.5;
 }
 .wpsss-gate-extra {
-  margin-top: 8px;
+  margin-top: var(--wenpai-space-2);
 }
 body.wpsss-admin .wenpai-app .chk label[hidden],
 body.wpsss-admin .wenpai-app .js-wpsss-pull-gate[hidden],
@@ -462,12 +462,12 @@ body.wpsss-admin .wenpai-app .wpsss-caution[hidden] {
 }
 .wpsss-pull-seg {
   align-self: flex-start;
-  margin: 0 0 8px;
+  margin: 0 0 var(--wenpai-space-2);
 }
 .wpsss-pull-seg label {
   position: relative;
   margin: 0;
-  padding: 0 12px;
+  padding: 0 var(--wenpai-space-3);
   height: 32px;
   display: inline-flex;
   align-items: center;
@@ -502,19 +502,19 @@ body.wpsss-admin .wenpai-app .wpsss-caution[hidden] {
   pointer-events: none;
 }
 .wpsss-pull-kicker {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wenpai-space-2);
   color: var(--wenpai-ink-2);
   font-size: 13px;
   line-height: 20px;
 }
 .wpsss-pull-kicker + .wpsss-pull-seg {
-  margin-bottom: 8px;
+  margin-bottom: var(--wenpai-space-2);
 }
 .field.js-wpsss-pull-one[hidden] {
   display: none;
 }
 .wpsss-pull-hint {
-  margin: 0 0 16px;
+  margin: 0 0 var(--wenpai-space-4);
   color: var(--wenpai-ink-3);
   font-size: 13px;
   line-height: 20px;
@@ -523,8 +523,8 @@ body.wpsss-admin .wenpai-app .wpsss-caution[hidden] {
   color: var(--wenpai-warn-ink);
 }
 .wpsss-pull-result {
-  margin: 0 0 16px;
-  padding: 8px 12px;
+  margin: 0 0 var(--wenpai-space-4);
+  padding: var(--wenpai-space-2) var(--wenpai-space-3);
   border: 1px solid var(--wenpai-line);
   border-radius: 8px;
   color: var(--wenpai-ink-2);
@@ -539,14 +539,14 @@ body.wpsss-admin .wenpai-app input.js-wpsss-pull-id {
   margin: 0;
 }
 .wpsss-backup-note {
-  margin: 10px 0 0;
+  margin: var(--wenpai-space-2-5) 0 0;
   font-size: 13px;
   line-height: 20px;
   color: var(--wenpai-ink-2);
 }
 .wpsss-caution {
-  margin-top: 12px;
-  padding: 12px 14px;
+  margin-top: var(--wenpai-space-3);
+  padding: var(--wenpai-space-3) var(--wenpai-space-3-5);
   border: 1px solid var(--wenpai-bad);
   border-radius: 10px;
   background: var(--wenpai-bad-soft);
@@ -560,7 +560,7 @@ body.wpsss-admin .wenpai-app input.js-wpsss-pull-id {
   color: var(--wenpai-bad-ink-strong);
 }
 .wpsss-backup-steps {
-  margin: 8px 0 12px 1.2em;
+  margin: var(--wenpai-space-2) 0 var(--wenpai-space-3) 1.2em;
   padding: 0;
   font-size: 13px;
   line-height: 22px;
@@ -605,17 +605,17 @@ body.wpsss-admin .wenpai-app input[type="number"]::-webkit-inner-spin-button {
 .wpsss-log {
   list-style: none;
   margin: 0;
-  padding: 0 4px 8px;
+  padding: 0 var(--wenpai-space-1) var(--wenpai-space-2);
   max-height: 420px;
   overflow: auto;
 }
 .wpsss-log li {
-  padding: 12px 0;
+  padding: var(--wenpai-space-3) 0;
   border-top: 1px solid var(--wenpai-line-soft);
 }
 .wpsss-log li:first-child {
   border-top: 0;
-  padding-top: 4px;
+  padding-top: var(--wenpai-space-1);
 }
 .wpsss-log .n {
   font-size: 14px;
@@ -631,7 +631,7 @@ body.wpsss-admin .wenpai-app input[type="number"]::-webkit-inner-spin-button {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wenpai-space-2);
   flex-shrink: 0;
 }
 .next-actions .btn {
@@ -646,10 +646,10 @@ body.wpsss-admin .wenpai-app input[type="number"]::-webkit-inner-spin-button {
   align-items: center;
 }
 .wpsss-setup-exit {
-  margin-left: 8px;
+  margin-left: var(--wenpai-space-2);
 }
 .wpsss-setup-hint {
-  margin: 8px 0 0;
+  margin: var(--wenpai-space-2) 0 0;
   font-size: 13px;
   line-height: 20px;
 }
@@ -661,27 +661,27 @@ body.wpsss-admin .wenpai-app input[type="number"]::-webkit-inner-spin-button {
   text-decoration: underline;
 }
 .wpsss-setup-block {
-  margin-bottom: 20px;
+  margin-bottom: var(--wenpai-space-5);
 }
 .wpsss-setup-block .section-title {
-  margin-bottom: 8px;
+  margin-bottom: var(--wenpai-space-2);
 }
 .wpsss-setup-preview {
-  margin-bottom: 16px;
+  margin-bottom: var(--wenpai-space-4);
 }
 .wpsss-done-list {
   list-style: none;
-  margin: 0 0 20px;
+  margin: 0 0 var(--wenpai-space-5);
   padding: 0;
   display: grid;
-  gap: 12px;
+  gap: var(--wenpai-space-3);
 }
 .wpsss-done-list li {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 12px;
+  gap: var(--wenpai-space-3);
   align-items: start;
-  padding: 14px 16px;
+  padding: var(--wenpai-space-3-5) var(--wenpai-space-4);
   border: 1px solid var(--wenpai-line-soft);
   border-radius: var(--wenpai-radius);
   background: var(--wenpai-card);
@@ -696,10 +696,10 @@ body.wpsss-admin .wenpai-app input[type="number"]::-webkit-inner-spin-button {
   font-size: 12px;
   line-height: 18px;
   color: var(--wenpai-ink-3);
-  margin-top: 2px;
+  margin-top: var(--wenpai-space-0-5);
 }
 .wpsss-setup-summary {
-  margin-bottom: 8px;
+  margin-bottom: var(--wenpai-space-2);
 }
 .wpsss-setup-finish-actions {
   flex-wrap: wrap;
@@ -714,9 +714,9 @@ body.wpsss-admin .wenpai-app input[type="number"]::-webkit-inner-spin-button {
 .wpsss-doctor-summary {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
+  gap: var(--wenpai-space-3);
   align-items: center;
-  padding: 20px 24px;
+  padding: var(--wenpai-space-5) var(--wenpai-space-6);
   list-style: none;
 }
 details > .wpsss-doctor-summary {
@@ -728,7 +728,7 @@ details > .wpsss-doctor-summary {
 .wpsss-doctor-summary-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--wenpai-space-0-5);
   min-width: 0;
 }
 .wpsss-doctor-summary-meta {
@@ -738,13 +738,13 @@ details > .wpsss-doctor-summary {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: var(--wenpai-space-1);
   flex: none;
 }
 .wpsss-doctor-toggle-hint {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--wenpai-space-0-5);
   color: var(--wenpai-accent);
   font-size: 12px;
   line-height: 18px;
@@ -769,17 +769,17 @@ details > .wpsss-doctor-summary {
   text-underline-offset: 2px;
 }
 .wpsss-doctor-body {
-  padding: 16px 24px 20px;
+  padding: var(--wenpai-space-4) var(--wenpai-space-6) var(--wenpai-space-5);
   border-top: 1px solid var(--wenpai-line-soft);
 }
 .wpsss-doctor-card--alert .wpsss-doctor-summary {
-  padding-top: 20px;
-  padding-bottom: 20px;
+  padding-top: var(--wenpai-space-5);
+  padding-bottom: var(--wenpai-space-5);
 }
 .wpsss-doctor-list li.is-block,
 .wpsss-doctor-list li.is-warn {
   border-left: 3px solid var(--wenpai-accent, var(--wenpai-accent));
-  padding-left: 10px;
+  padding-left: var(--wenpai-space-2-5);
 }
 .wpsss-doctor-list li.is-block {
   border-left-color: var(--wenpai-bad);
@@ -790,14 +790,14 @@ details > .wpsss-doctor-summary {
 .wpsss-doctor-list {
   list-style: none;
   margin: 0;
-  padding: 0 0 8px;
+  padding: 0 0 var(--wenpai-space-2);
 }
 .wpsss-doctor-list li {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 10px;
+  gap: var(--wenpai-space-2-5);
   align-items: start;
-  padding: 10px 0;
+  padding: var(--wenpai-space-2-5) 0;
   border-top: 1px solid var(--wenpai-line-soft);
   font-size: 12px;
   line-height: 18px;
@@ -820,7 +820,7 @@ details > .wpsss-doctor-summary {
   padding-top: var(--wenpai-space-4);
 }
 .upload-php .column-wpsss .pill, .upload-php .column-wpsss .wpsss-pill {
-  margin-bottom: 4px;
+  margin-bottom: var(--wenpai-space-1);
 }
 .upload-php .column-wpsss .p {
   font-size: 12px;
@@ -831,12 +831,12 @@ details > .wpsss-doctor-summary {
 }
 #wpsss_attachment .inside {
   margin: 0;
-  padding: 12px 14px 14px;
+  padding: var(--wenpai-space-3) var(--wenpai-space-3-5) var(--wenpai-space-3-5);
 }
 .wpsss-metabox {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--wenpai-space-2-5);
   font-size: 13px;
   line-height: 20px;
 }
@@ -854,7 +854,7 @@ details > .wpsss-doctor-summary {
 .wpsss-metabox-key code,
 .wpsss-metabox-url code {
   display: block;
-  padding: 8px 10px;
+  padding: var(--wenpai-space-2) var(--wenpai-space-2-5);
   border-radius: 6px;
   background: var(--wenpai-line-soft);
   color: var(--wenpai-ink-2);
@@ -877,8 +877,8 @@ details > .wpsss-doctor-summary {
 }
 .wpsss-metabox-actions {
   display: flex;
-  gap: 8px;
-  padding-top: 4px;
+  gap: var(--wenpai-space-2);
+  padding-top: var(--wenpai-space-1);
 }
 .wpsss-metabox-actions .btn {
   width: 100%;
@@ -887,13 +887,13 @@ details > .wpsss-doctor-summary {
 
 .wpsss-flash {
   display: flex;
-  gap: 10px;
+  gap: var(--wenpai-space-2-5);
   align-items: flex-start;
-  padding: 12px 16px;
+  padding: var(--wenpai-space-3) var(--wenpai-space-4);
   border-radius: 10px;
   font-size: 13px;
   line-height: 20px;
-  margin: 12px 0 8px;
+  margin: var(--wenpai-space-3) 0 var(--wenpai-space-2);
   border: 0;
   box-shadow: none;
 }
@@ -918,8 +918,8 @@ details > .wpsss-doctor-summary {
 
 @media (max-width: 1100px) {
   body.wpsss-admin .wenpai-app .wenpai-wrap {
-    padding-left: 20px;
-    padding-right: 20px;
+    padding-left: var(--wenpai-space-5);
+    padding-right: var(--wenpai-space-5);
   }
 }
 /* 窄屏：与 kit / WPSlug 同一断点。品牌+帮助/反馈同行，页签第二行；≤782 只留图标。 */
@@ -931,14 +931,14 @@ body.wpsss-admin .wenpai-head-action {
     height: auto;
     min-height: 56px;
     flex-wrap: wrap;
-    padding-top: 12px;
-    row-gap: 8px;
+    padding-top: var(--wenpai-space-3);
+    row-gap: var(--wenpai-space-2);
   }
   body.wpsss-admin .wenpai-brand {
     order: 1;
     min-width: 0;
     flex: 0 1 auto;
-    margin-right: 8px;
+    margin-right: var(--wenpai-space-2);
   }
   /* 盖过 kit ≤600 的 flex:1 1 100%（勿整行折下成三行） */
   body.wpsss-admin.wenpai-ui-page .wenpai-head-right,
@@ -986,38 +986,38 @@ body.wpsss-admin .wenpai-head-action {
   body.wpsss-admin .wenpai-tab {
     flex: 1 1 0;
     justify-content: center;
-    padding: 0 6px;
+    padding: 0 var(--wenpai-space-1-5);
     min-width: 0;
   }
   body.wpsss-admin .wenpai-tab svg {
-    margin-right: 4px;
+    margin-right: var(--wenpai-space-1);
   }
   body.wpsss-admin .wenpai-app .foot {
     flex-wrap: wrap;
-    row-gap: 8px;
-    gap: 8px 16px;
+    row-gap: var(--wenpai-space-2);
+    gap: var(--wenpai-space-2) var(--wenpai-space-4);
   }
   body.wpsss-admin .wenpai-app .foot .r {
     margin-left: auto;
   }
   body.wpsss-admin .wenpai-app .card-foot {
     flex-wrap: wrap;
-    row-gap: 8px;
+    row-gap: var(--wenpai-space-2);
   }
   body.wpsss-admin .wenpai-app .card-foot .btn {
     white-space: normal;
     height: auto;
     min-height: 36px;
     max-width: 100%;
-    padding-top: 8px;
-    padding-bottom: 8px;
+    padding-top: var(--wenpai-space-2);
+    padding-bottom: var(--wenpai-space-2);
     flex: 0 1 auto;
   }
   body.wpsss-admin .wenpai-app .simple-row,
   body.wpsss-admin .wenpai-app .wpsss-row {
     flex-wrap: wrap;
     align-items: flex-start;
-    row-gap: 8px;
+    row-gap: var(--wenpai-space-2);
   }
   body.wpsss-admin .wenpai-app .simple-row > div:nth-child(2),
   body.wpsss-admin .wenpai-app .wpsss-row > div:nth-child(2) {
@@ -1041,11 +1041,11 @@ body.wpsss-admin .wenpai-head-action {
     margin-left: 52px;
     justify-content: flex-start;
     flex-wrap: wrap;
-    row-gap: 6px;
+    row-gap: var(--wenpai-space-1-5);
   }
   body.wpsss-admin .wenpai-app .card-foot.start {
     flex-wrap: wrap;
-    row-gap: 10px;
+    row-gap: var(--wenpai-space-2-5);
     align-items: center;
   }
   body.wpsss-admin .wenpai-app .card-foot.start .wpsss-actions {
@@ -1063,11 +1063,11 @@ body.wpsss-admin .wenpai-head-action {
   body.wpsss-admin .wenpai-app .wenpai-page-head {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: var(--wenpai-space-3);
   }
   body.wpsss-admin .wenpai-app .wenpai-page-head .mode {
     flex-wrap: wrap;
-    row-gap: 8px;
+    row-gap: var(--wenpai-space-2);
     justify-content: flex-start;
     width: 100%;
     max-width: 100%;
@@ -1182,9 +1182,9 @@ body.wpsss-admin .wenpai-app button.toggle.is-locked.on i {
   background: var(--wenpai-accent, var(--wenpai-accent));
 }
 body.wpsss-admin .wenpai-app .simple-row {
-  margin: 0 -8px;
-  padding-left: 8px;
-  padding-right: 8px;
+  margin: 0 calc(var(--wenpai-space-2) * -1);
+  padding-left: var(--wenpai-space-2);
+  padding-right: var(--wenpai-space-2);
   border-radius: 8px;
 }
 body.wpsss-admin .wenpai-app .simple-row.is-static {
