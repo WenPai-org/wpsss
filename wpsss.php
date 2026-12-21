@@ -1,14 +1,14 @@
 <?php
 /**
- * Plugin Name: WPSSS
+ * Plugin Name: 文派智储
  * Plugin URI: https://wpcy.com/object-storage
- * Description: 文派智储。媒体进桶，网页仍从自己的服务器打开。支持国内云、S3 兼容与自定义 CDN 域名。
+ * Description: 文派智储（WPSSS）：将媒体库附件自动同步至阿里云、腾讯云、S3 等对象存储与自定义加速域名，支持本地备份与原图保护。
  * Version: 0.9.3
  * Requires at least: 6.0
  * Tested up to: 7.2
  * Requires PHP: 7.4
- * Author: 文派
- * Author URI: https://wpcy.com/
+ * Author: 文派开源
+ * Author URI: https://wpcy.com
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wpsss

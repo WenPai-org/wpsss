@@ -47,18 +47,23 @@ final class Wpsss_Admin
         add_action('wp_ajax_wpsss_inspect', [$this, 'handle_inspect']);
         add_action('admin_init', [$this, 'register_settings_framework']);
         add_filter('wp_redirect', [$this, 'after_options_redirect']);
-        add_filter('plugin_action_links_' . plugin_basename(WPSSS_FILE), [$this, 'action_links']);
+        add_action('admin_init', [$this, 'register_plugin_links'], 5);
     }
 
-    /**
-     * @param string[] $links
-     * @return string[]
-     */
-    public function action_links(array $links): array
+    public function register_plugin_links(): void
     {
-        $url = $this->url('settings');
-        array_unshift($links, '<a href="' . esc_url($url) . '">' . esc_html__('设置', 'wpsss') . '</a>');
-        return $links;
+        if (!defined('WPSSS_FILE') || !class_exists('Wenpai_Admin_Shell', false)) {
+            return;
+        }
+        Wenpai_Admin_Shell::register_plugin_links(
+            WPSSS_FILE,
+            [
+                'slug' => 'wpsss',
+                'menu_slug' => 'wpsss',
+                'homepage_url' => 'https://wpcy.com/object-storage',
+                'docs_url' => 'https://wpcy.com/document',
+            ]
+        );
     }
 
     public function body_class(string $classes): string
