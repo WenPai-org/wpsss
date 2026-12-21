@@ -30,7 +30,18 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
     <h1 class="wenpai-h1"><?php echo esc_html__('设置', 'wpsss'); ?></h1>
     <p class="wenpai-lede"><?php echo $adv ? esc_html__('桶与密钥保存后生效；开关仍即时生效。', 'wpsss') : esc_html__('开关即时生效。', 'wpsss'); ?></p>
     <?php if (!$setup_done && !$view['configured']) : ?>
-      <p class="wpsss-setup-hint"><a href="<?php echo esc_url($url('setup')); ?>"><?php echo esc_html__('首次配置？走 4 步设置向导', 'wpsss'); ?></a></p>
+      <div class="wpsss-setup-hint">
+        <span><?php echo esc_html__('首次配置？', 'wpsss'); ?></span>
+        <?php
+        echo Wenpai_Admin_UI::button_html([
+            'label' => __('走 4 步设置向导', 'wpsss'),
+            'href' => $url('setup'),
+            'variant' => 'ghost',
+            'size' => 'sm',
+            'class' => 'wpsss-setup-hint__link',
+        ]);
+        ?>
+      </div>
     <?php endif; ?>
   </div>
   <div class="mode">
@@ -199,8 +210,7 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
             <input type="hidden" name="action" value="wpsss_quick" />
             <?php wp_nonce_field('wpsss_quick'); ?>
             <input type="hidden" name="<?php echo esc_attr($field); ?>" value="<?php echo $on ? '0' : '1'; ?>" />
-            <noscript><button class="btn btn-secondary" type="submit"><?php echo esc_html__('保存', 'wpsss'); ?></button></noscript>
-            <button type="button" class="toggle<?php echo $on ? ' on' : ''; ?> js-wpsss-toggle" title="<?php echo esc_attr($copy['tip']); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo $on ? esc_html__('已开启', 'wpsss') : esc_html__('未开启', 'wpsss'); ?></button>
+            <button type="submit" class="toggle<?php echo $on ? ' on' : ''; ?> js-wpsss-toggle" title="<?php echo esc_attr($copy['tip']); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo $on ? esc_html__('已开启', 'wpsss') : esc_html__('未开启', 'wpsss'); ?></button>
           </form>
         <?php endif;
         $toggle_ctl = (string) ob_get_clean();
@@ -221,8 +231,7 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
         <input type="hidden" name="action" value="wpsss_quick" />
         <?php wp_nonce_field('wpsss_quick'); ?>
         <input type="hidden" name="url_access" value="<?php echo $url_access === 'signed' ? 'public' : 'signed'; ?>" />
-        <noscript><button class="btn btn-secondary" type="submit"><?php echo esc_html__('保存', 'wpsss'); ?></button></noscript>
-        <button type="button" class="toggle<?php echo $url_access === 'signed' ? ' on' : ''; ?> js-wpsss-toggle" title="<?php echo esc_attr($url_access === 'signed' ? __('使用签名 URL，私有桶也可正常访问', 'wpsss') : __('公开读；若桶禁止匿名访问，前台图片可能无法显示', 'wpsss')); ?>" data-on="<?php echo esc_attr__('签名访问', 'wpsss'); ?>" data-off="<?php echo esc_attr__('公开读', 'wpsss'); ?>"><i></i><?php echo $url_access === 'signed' ? esc_html__('签名访问', 'wpsss') : esc_html__('公开读', 'wpsss'); ?></button>
+        <button type="submit" class="toggle<?php echo $url_access === 'signed' ? ' on' : ''; ?> js-wpsss-toggle" title="<?php echo esc_attr($url_access === 'signed' ? __('使用签名 URL，私有桶也可正常访问', 'wpsss') : __('公开读；若桶禁止匿名访问，前台图片可能无法显示', 'wpsss')); ?>" data-on="<?php echo esc_attr__('签名访问', 'wpsss'); ?>" data-off="<?php echo esc_attr__('公开读', 'wpsss'); ?>"><i></i><?php echo $url_access === 'signed' ? esc_html__('签名访问', 'wpsss') : esc_html__('公开读', 'wpsss'); ?></button>
       </form>
     <?php
     $access_ctl = (string) ob_get_clean();

@@ -17,11 +17,7 @@ $display = isset($view['display']) && is_array($view['display'])
     ]);
 $whitelabel = !empty($display['whitelabel']) || !empty($display['hide_links']);
 $docs_base = isset($display['docs_url']) ? rtrim((string) $display['docs_url'], '/') : '';
-$homepage_url = isset($display['homepage_url']) ? trim((string) $display['homepage_url']) : '';
-$feedback_url = isset($display['feedback_url']) ? trim((string) $display['feedback_url']) : '';
 $default_docs = rtrim((string) WPSSS_DOCS_URL, '/');
-$default_home = trim((string) WPSSS_PRODUCT_URL);
-$default_support = trim((string) WPSSS_SUPPORT_URL);
 
 $docs = static function (string $slug) use ($docs_base, $default_docs): string {
     if ($docs_base === $default_docs) {
@@ -99,7 +95,6 @@ $groups = [
         'title' => __('快速开始', 'wpsss'),
         'desc' => __('首次配置按以下顺序完成。', 'wpsss'),
         'icon' => 'flash',
-        'numbered' => true,
         'open' => true,
         'steps' => [
             [
@@ -252,23 +247,6 @@ $groups[] = [
     ],
 ];
 
-$help_links = [];
-if ($homepage_url !== '') {
-    $help_links[] = [
-        'label' => __('产品主页', 'wpsss'),
-        'href' => $homepage_url,
-        'new_tab' => true,
-        'official' => $homepage_url === $default_home,
-    ];
-}
-if ($feedback_url !== '') {
-    $help_links[] = [
-        'label' => __('提交反馈', 'wpsss'),
-        'href' => $feedback_url,
-        'new_tab' => true,
-        'official' => $feedback_url === $default_support,
-    ];
-}
 ?>
 <div class="wenpai-stack">
 <?php
@@ -277,7 +255,6 @@ Wenpai_Admin_UI::help_page([
     'whitelabel' => $whitelabel,
     'quick_links' => $quick_links,
     'groups' => $groups,
-    'links' => $help_links,
     'diagnostics' => $diagnostics,
 ]);
 

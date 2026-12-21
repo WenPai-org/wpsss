@@ -649,16 +649,21 @@ body.wpsss-admin .wenpai-app input[type="number"]::-webkit-inner-spin-button {
   margin-left: var(--wenpai-space-2);
 }
 .wpsss-setup-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wenpai-space-1);
   margin: var(--wenpai-space-2) 0 0;
   font-size: 13px;
   line-height: 20px;
+  color: var(--wenpai-ink-3);
 }
-.wpsss-setup-hint a {
-  color: var(--wenpai-accent);
+body.wpsss-admin .wenpai-app .wpsss-setup-hint a.wpsss-setup-hint__link {
+  height: 26px;
+  min-height: 26px;
+  padding: 0 var(--wenpai-space-2);
+  font-size: 13px;
+  line-height: 20px;
   text-decoration: none;
-}
-.wpsss-setup-hint a:hover {
-  text-decoration: underline;
 }
 .wpsss-setup-block {
   margin-bottom: var(--wenpai-space-5);

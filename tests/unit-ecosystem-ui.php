@@ -218,6 +218,11 @@ wpsss_assert(strpos($admin_php, "'row_icon_style' => 'bare'") !== false, 'Shell 
 
 $help_php = (string) file_get_contents($root . '/templates/admin/tab-help.php');
 wpsss_assert(strpos($help_php, 'Wenpai_Admin_UI::help_page(') !== false, 'tab-help uses Wenpai_Admin_UI::help_page()');
+wpsss_assert(strpos($help_php, "'numbered' => true") === false, 'tab-help omits legacy numbered circles');
+
+$settings_tpl = (string) file_get_contents($root . '/templates/admin/tab-settings.php');
+wpsss_assert(strpos($settings_tpl, '<noscript>') === false, 'tab-settings omits noscript inside control_html (prevents wp_kses truncation)');
+wpsss_assert(strpos($settings_tpl, 'wpsss-setup-hint__link') !== false, 'tab-settings styles wizard link with kit ghost button class');
 
 $settings_trait = (string) file_get_contents($root . '/includes/admin/trait-wpsss-admin-settings.php');
 wpsss_assert(strpos($settings_trait, "'tip' =>") !== false, 'settings schema uses tip popovers');
@@ -263,6 +268,8 @@ ob_start();
 include $root . '/templates/admin/tab-help.php';
 $help_normal_html = (string) ob_get_clean();
 wpsss_assert(strpos($help_normal_html, 'wenpai-help-page') !== false, 'normal help page renders wenpai-help-page');
+wpsss_assert(strpos($help_normal_html, 'wenpai-quick-bar') !== false, 'normal help page renders quick_bar strip');
+wpsss_assert(strpos($help_normal_html, 'is-numbered') === false, 'normal help page renders zero numbered blue circles');
 wpsss_assert(strpos($help_normal_html, '文派联属插件') !== false, 'normal help page renders affiliated_plugins card');
 wpsss_assert(strpos($help_normal_html, '文派叶子') !== false, 'normal affiliated list includes wp-china-yes');
 wpsss_assert(strpos($help_normal_html, '文派心思') !== false, 'normal affiliated list includes wpmind');
