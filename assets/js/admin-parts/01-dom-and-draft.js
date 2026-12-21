@@ -34,9 +34,9 @@
       btn.appendChild(knob);
     }
     btn.appendChild(document.createTextNode(on ? onText : offText));
-    var row = closest(btn, ".wpsss-row");
+    var row = closest(btn, ".simple-row, .wpsss-row");
     if (row) {
-      var tile = row.querySelector(".wpsss-tile");
+      var tile = row.querySelector(".wenpai-row-ico, .wpsss-tile");
       if (tile) {
         tile.classList.toggle("ok", on);
       }

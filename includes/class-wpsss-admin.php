@@ -208,32 +208,26 @@ final class Wpsss_Admin
                 $opts
             ),
             'fw' => $tab === 'settings' ? $this->getFramework() : null,
+            'diagnostics' => ($tab === 'help' && class_exists('Wpsss_Ecosystem'))
+                ? (new Wpsss_Ecosystem($this->plugin))->diagnostics_card()
+                : [],
         ];
 
         $shell = [
             'slug' => 'wpsss',
             'name' => '文派智储',
             'mark_html' => Wpsss_Icons::svg('cloud'),
+            'row_icon_style' => 'bare',
             'current' => $tab,
-            'version' => '文派智储 ' . WPSSS_VERSION,
+            'version' => 'WPSSS ' . WPSSS_VERSION,
             'doc_url' => WPSSS_DOCS_URL,
-            'doc_label' => __('文档', 'wpsss'),
-            'links' => [
-                ['url' => WPSSS_SUPPORT_URL, 'label' => __('支持', 'wpsss')],
-            ],
+            'doc_label' => __('使用文档', 'wpsss'),
             'help_url' => $this->url('help'),
             'help_label' => __('帮助', 'wpsss'),
             'help_icon_html' => Wpsss_Icons::svg('help'),
             'feedback_url' => WPSSS_SUPPORT_URL,
             'feedback_label' => __('反馈', 'wpsss'),
             'feedback_icon_html' => Wpsss_Icons::svg('feedback'),
-            'feedback' => [
-                'category_id' => 2,
-                'tags' => ['wpsss', 'bug'],
-                'plugin_slug' => 'wpsss',
-                'plugin_version' => WPSSS_VERSION,
-                'label' => __('问题反馈', 'wpsss'),
-            ],
         ];
         if ($tab === 'setup') {
             $shell['head_extra'] = '<div class="wpsss-setup-exit-wrap"><a class="btn btn-ghost wpsss-setup-exit" href="'
@@ -255,10 +249,9 @@ final class Wpsss_Admin
             } elseif ($level === 'error') {
                 $cls = 'warn';
             }
-            echo '<div class="wpsss-notice-wrap"><div class="notice ' . esc_attr($cls) . '">';
-            echo Wpsss_Icons::svg('info');
-            echo '<span>' . esc_html($notice) . '</span>';
-            echo '</div></div>';
+            echo '<div class="wpsss-notice-wrap">';
+            Wenpai_Admin_UI::notice(['level' => $cls, 'text' => $notice]);
+            echo '</div>';
         }
         $this->include_template('tab-' . $tab, $view);
         Wenpai_Admin_Shell::close($shell);

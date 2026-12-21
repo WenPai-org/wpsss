@@ -12,7 +12,7 @@ $show_body = $context === 'setup' || $has_issue;
 $show_foot = isset($doctor_show_foot) ? (bool) $doctor_show_foot : ($context === 'overview' && $has_issue);
 $expanded = $show_body && (!isset($doctor_expanded) || $doctor_expanded);
 $pill_cls = $tone === 'ok' ? 'ok' : ($tone === 'block' ? 'bad' : 'warn');
-$tile_cls = $tone === 'ok' ? ' ok' : ($tone === 'block' ? ' bad' : ' warn');
+$ico_cls = 'wenpai-row-ico ' . $pill_cls;
 $card_mod = $has_issue ? ' wpsss-doctor-card--alert' : '';
 if ($blockers !== []) {
     $summary = sprintf(__('%d 项阻断，须先处理', 'wpsss'), count($blockers));
@@ -28,25 +28,25 @@ if ($blockers !== []) {
 <section class="card wpsss-doctor-card<?php echo esc_attr($card_mod); ?>">
   <?php if (!$show_body) : ?>
   <div class="wpsss-doctor-summary">
-    <?php echo Wenpai_Admin_UI::tile_html( array( 'icon_html' => Wpsss_Icons::svg('info'), 'state' => $tile_cls ) ); ?>
+    <span class="<?php echo esc_attr($ico_cls); ?>" aria-hidden="true"><?php echo Wpsss_Icons::svg('info'); ?></span>
     <div class="wpsss-doctor-summary-text">
       <h2 class="card-title"><?php echo esc_html__('运行体检', 'wpsss'); ?></h2>
       <p class="card-sub wpsss-doctor-summary-meta"><?php echo esc_html($summary); ?></p>
     </div>
     <div class="wpsss-doctor-summary-side">
-      <span class="wpsss-pill <?php echo esc_attr($pill_cls); ?>"><?php echo esc_html((string) ($doctor['label'] ?? '')); ?></span>
+      <?php echo Wenpai_Admin_UI::pill_html(['state' => $pill_cls, 'text' => (string) ($doctor['label'] ?? '')]); ?>
     </div>
   </div>
   <?php else : ?>
   <details class="wpsss-doctor-details"<?php echo $expanded ? ' open' : ''; ?>>
     <summary class="wpsss-doctor-summary">
-      <?php echo Wenpai_Admin_UI::tile_html( array( 'icon_html' => Wpsss_Icons::svg('info'), 'state' => $tile_cls ) ); ?>
+      <span class="<?php echo esc_attr($ico_cls); ?>" aria-hidden="true"><?php echo Wpsss_Icons::svg('info'); ?></span>
       <div class="wpsss-doctor-summary-text">
         <h2 class="card-title"><?php echo esc_html__('运行体检', 'wpsss'); ?></h2>
         <p class="card-sub wpsss-doctor-summary-meta"><?php echo esc_html($summary); ?></p>
       </div>
       <div class="wpsss-doctor-summary-side">
-        <span class="wpsss-pill <?php echo esc_attr($pill_cls); ?>"><?php echo esc_html((string) ($doctor['label'] ?? '')); ?></span>
+        <?php echo Wenpai_Admin_UI::pill_html(['state' => $pill_cls, 'text' => (string) ($doctor['label'] ?? '')]); ?>
         <span class="wpsss-doctor-toggle-hint" aria-hidden="true">
           <span class="wpsss-doctor-toggle-label">
             <span class="when-closed"><?php echo esc_html__('展开明细', 'wpsss'); ?></span>
@@ -59,14 +59,14 @@ if ($blockers !== []) {
     <div class="wpsss-doctor-body">
       <ul class="wpsss-doctor-list">
         <?php foreach ($blockers as $line) : ?>
-          <li class="is-block"><span class="wpsss-pill bad"><?php echo esc_html__('阻断', 'wpsss'); ?></span><span><?php echo esc_html((string) $line); ?></span></li>
+          <li class="is-block"><?php echo Wenpai_Admin_UI::pill_html(['state' => 'bad', 'text' => __('阻断', 'wpsss')]); ?><span><?php echo esc_html((string) $line); ?></span></li>
         <?php endforeach; ?>
         <?php foreach ($warnings as $line) : ?>
-          <li class="is-warn"><span class="wpsss-pill warn"><?php echo esc_html__('警告', 'wpsss'); ?></span><span><?php echo esc_html((string) $line); ?></span></li>
+          <li class="is-warn"><?php echo Wenpai_Admin_UI::pill_html(['state' => 'warn', 'text' => __('警告', 'wpsss')]); ?><span><?php echo esc_html((string) $line); ?></span></li>
         <?php endforeach; ?>
         <?php if ($context === 'setup') : ?>
           <?php foreach ($oks as $line) : ?>
-            <li class="is-ok"><span class="wpsss-pill ok"><?php echo esc_html__('正常', 'wpsss'); ?></span><span><?php echo esc_html((string) $line); ?></span></li>
+            <li class="is-ok"><?php echo Wenpai_Admin_UI::pill_html(['state' => 'ok', 'text' => __('正常', 'wpsss')]); ?><span><?php echo esc_html((string) $line); ?></span></li>
           <?php endforeach; ?>
         <?php endif; ?>
       </ul>

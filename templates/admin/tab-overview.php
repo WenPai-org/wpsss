@@ -13,13 +13,11 @@ $doctor = isset($view['doctor']) && is_array($view['doctor']) ? $view['doctor'] 
 $stats = isset($view['stats']) && is_array($view['stats']) ? $view['stats'] : [];
 $public_base = (string) ($view['public_base'] ?? '');
 $pending = (int) ($stats['pending'] ?? 0);
+Wenpai_Admin_Shell::page_head(
+    __('概览', 'wpsss'),
+    __('媒体进桶，网页仍从自己的服务器打开。', 'wpsss')
+);
 ?>
-<div class="wenpai-page-head">
-  <div>
-    <h1 class="wenpai-h1"><?php echo esc_html__('概览', 'wpsss'); ?></h1>
-    <p class="wenpai-lede"><?php echo esc_html__('媒体进桶，网页仍从自己的服务器打开。', 'wpsss'); ?></p>
-  </div>
-</div>
 
 <div class="wenpai-stack">
 <?php if (!$on) : ?>

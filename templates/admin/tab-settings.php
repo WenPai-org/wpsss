@@ -140,88 +140,104 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
   <section class="card">
     <h2 class="section-title"><?php echo esc_html__('当前组合', 'wpsss'); ?></h2>
     <p class="section-desc"><?php echo esc_html__('更换云厂商或密钥，请切换到高级模式。', 'wpsss'); ?></p>
-    <div class="wpsss-row is-static">
-      <div class="wpsss-tile<?php echo $view['configured'] ? ' ok' : ''; ?>"><?php echo Wpsss_Icons::vendor($driver); ?></div>
-      <div><div class="t"><?php echo esc_html__('存储桶', 'wpsss'); ?></div><div class="d"><?php echo esc_html(($drivers[$driver] ?? $driver) . ' · ' . $region_label); ?></div></div>
-      <div class="r"><span class="wpsss-pill<?php echo $view['configured'] ? ' ok' : ''; ?>"><?php echo $opts['bucket'] !== '' ? esc_html($opts['bucket']) : esc_html__('未设置', 'wpsss'); ?></span></div>
-    </div>
-    <div class="wpsss-row is-static">
-      <div class="wpsss-tile<?php echo $opts['custom_domain'] !== '' ? ' ok' : ' warn'; ?>"><?php echo Wpsss_Icons::svg('external'); ?></div>
-      <div>
-        <div class="t"><?php echo esc_html__('对外地址', 'wpsss'); ?></div>
-        <div class="d<?php echo $public_base !== '' ? ' is-url' : ''; ?>"><?php
-          if ($opts['custom_domain'] !== '') {
-              echo esc_html($opts['custom_domain']);
-          } elseif ($public_base !== '') {
-              echo esc_html($public_base);
-          } else {
-              echo esc_html__('未设置自定义域名时，前台将使用存储桶默认域名。', 'wpsss');
-          }
-        ?></div>
-      </div>
-      <div class="r">
-        <?php if ($opts['custom_domain'] !== '') : ?>
-          <span class="wpsss-pill ok"><?php echo esc_html__('自定义域名', 'wpsss'); ?></span>
+    <?php
+    echo Wenpai_Admin_UI::row_html([
+        'class' => 'is-static',
+        'icon_html' => Wpsss_Icons::vendor($driver, 'wenpai-ico'),
+        'state' => $view['configured'] ? 'ok' : '',
+        'title' => __('存储桶', 'wpsss'),
+        'desc' => ($drivers[$driver] ?? $driver) . ' · ' . $region_label,
+        'pill' => [
+            'state' => $view['configured'] ? 'ok' : '',
+            'text' => $opts['bucket'] !== '' ? $opts['bucket'] : __('未设置', 'wpsss'),
+        ],
+    ]);
+
+    $domain_desc = $opts['custom_domain'] !== ''
+        ? $opts['custom_domain']
+        : ($public_base !== '' ? $public_base : __('未设置自定义域名时，前台将使用存储桶默认域名。', 'wpsss'));
+    $domain_right = $opts['custom_domain'] !== ''
+        ? Wenpai_Admin_UI::pill_html(['state' => 'ok', 'text' => __('自定义域名', 'wpsss')])
+        : '<a class="btn btn-ghost" href="' . esc_url($url('settings', ['mode' => 'advanced'])) . '#wpsss-access">' . esc_html__('填写自定义域名', 'wpsss') . '</a>';
+    echo Wenpai_Admin_UI::row_html([
+        'class' => 'is-static',
+        'icon_html' => Wpsss_Icons::svg('external'),
+        'state' => $opts['custom_domain'] !== '' ? 'ok' : 'warn',
+        'title' => __('对外地址', 'wpsss'),
+        'desc' => $domain_desc,
+        'right_html' => $domain_right,
+    ]);
+
+    foreach ([
+        'keep_local' => [
+            'title' => __('本地备份', 'wpsss'),
+            'desc' => __('文件进桶后仍留在 uploads', 'wpsss'),
+            'tip' => __('默认开启以保障故障可恢复；如需关闭请前往高级模式操作。', 'wpsss'),
+            'icon' => 'plug',
+        ],
+        'upload_thumbs' => [
+            'title' => __('同时上传缩略图', 'wpsss'),
+            'desc' => '',
+            'tip' => __('开启后，附件生成的各尺寸缩略图也会一并上传至存储桶。', 'wpsss'),
+            'icon' => 'image',
+        ],
+        'origin_protect' => [
+            'title' => __('原图保护', 'wpsss'),
+            'desc' => $has_style ? '' : __('须先在高级设置填写图片样式，否则不生效。', 'wpsss'),
+            'tip' => __('开启后，媒体库与文章中的原图也会追加图片样式，避免直接打开未处理原图。', 'wpsss'),
+            'icon' => 'sparkle',
+        ],
+    ] as $field => $copy) {
+        $on = $opts[$field] === '1';
+        ob_start();
+        if ($field === 'keep_local' && $on) : ?>
+          <button type="button" class="toggle on is-locked" disabled title="<?php echo esc_attr__('关闭本地备份须到「设置 → 高级」操作；关闭后服务器不再保留副本，故障时无法从本地恢复', 'wpsss'); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo esc_html__('已开启', 'wpsss'); ?></button>
+        <?php elseif ($field === 'origin_protect' && !$has_style && !$on) : ?>
+          <button type="button" class="toggle is-locked" disabled title="<?php echo esc_attr__('须先在高级设置填写图片样式', 'wpsss'); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo esc_html__('未开启', 'wpsss'); ?></button>
         <?php else : ?>
-          <a class="btn btn-ghost" href="<?php echo esc_url($url('settings', ['mode' => 'advanced'])); ?>#wpsss-access"><?php echo esc_html__('填写自定义域名', 'wpsss'); ?></a>
-        <?php endif; ?>
-      </div>
-    </div>
-    <?php foreach ([
-        'keep_local' => ['本地备份', '文件进桶后仍留在 uploads', 'plug'],
-        'upload_thumbs' => ['同时上传缩略图', '附件生成的各尺寸文件一并上传', 'image'],
-        'origin_protect' => ['原图保护', '媒体库与文章中的原图也会带上图片样式；未填写样式时不生效', 'sparkle'],
-    ] as $field => $copy) : ?>
-      <?php $on = $opts[$field] === '1'; ?>
-      <div class="wpsss-row is-action">
-        <div class="wpsss-tile<?php echo $on ? ' ok' : ($field === 'keep_local' ? ' warn' : ''); ?>"><?php echo Wpsss_Icons::svg($copy[2]); ?></div>
-        <div>
-          <div class="t"><?php echo esc_html($copy[0]); ?></div>
-          <div class="d"><?php
-            if ($field === 'origin_protect') {
-                echo $has_style
-                    ? esc_html__('原图地址也会带上处理样式，避免直接打开未处理文件。', 'wpsss')
-                    : esc_html__('须先在高级设置填写图片样式，否则不生效。', 'wpsss');
-            } else {
-                echo esc_html($copy[1]);
-            }
-          ?></div>
-        </div>
-        <div class="r">
-          <?php if ($field === 'keep_local' && $on) : ?>
-            <button type="button" class="toggle on is-locked" disabled title="<?php echo esc_attr__('关闭本地备份须到「设置 → 高级」操作；关闭后服务器不再保留副本，故障时无法从本地恢复', 'wpsss'); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo esc_html__('已开启', 'wpsss'); ?></button>
-          <?php elseif ($field === 'origin_protect' && !$has_style && !$on) : ?>
-            <button type="button" class="toggle is-locked" disabled title="<?php echo esc_attr__('须先在高级设置填写图片样式', 'wpsss'); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo esc_html__('未开启', 'wpsss'); ?></button>
-          <?php else : ?>
           <form class="wpsss-toggle-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <input type="hidden" name="action" value="wpsss_quick" />
             <?php wp_nonce_field('wpsss_quick'); ?>
             <input type="hidden" name="<?php echo esc_attr($field); ?>" value="<?php echo $on ? '0' : '1'; ?>" />
             <noscript><button class="btn btn-secondary" type="submit"><?php echo esc_html__('保存', 'wpsss'); ?></button></noscript>
-            <button type="button" class="toggle<?php echo $on ? ' on' : ''; ?> js-wpsss-toggle" title="<?php echo esc_attr($copy[1]); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo $on ? esc_html__('已开启', 'wpsss') : esc_html__('未开启', 'wpsss'); ?></button>
+            <button type="button" class="toggle<?php echo $on ? ' on' : ''; ?> js-wpsss-toggle" title="<?php echo esc_attr($copy['tip']); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo $on ? esc_html__('已开启', 'wpsss') : esc_html__('未开启', 'wpsss'); ?></button>
           </form>
-          <?php endif; ?>
-        </div>
-      </div>
-    <?php endforeach; ?>
-    <div class="wpsss-row is-action">
-      <div class="wpsss-tile<?php echo $url_access === 'signed' ? ' ok' : ''; ?>"><?php echo Wpsss_Icons::svg('eye'); ?></div>
-      <div>
-        <div class="t"><?php echo esc_html__('对象访问', 'wpsss'); ?></div>
-        <div class="d"><?php echo $url_access === 'signed'
-            ? esc_html__('前台使用带时效的签名地址，适合私有桶', 'wpsss')
-            : esc_html__('公开读要求存储桶允许匿名访问；若桶禁止匿名访问，前台图片可能无法显示。', 'wpsss'); ?></div>
-      </div>
-      <div class="r">
-        <form class="wpsss-toggle-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-          <input type="hidden" name="action" value="wpsss_quick" />
-          <?php wp_nonce_field('wpsss_quick'); ?>
-          <input type="hidden" name="url_access" value="<?php echo $url_access === 'signed' ? 'public' : 'signed'; ?>" />
-          <noscript><button class="btn btn-secondary" type="submit"><?php echo esc_html__('保存', 'wpsss'); ?></button></noscript>
-          <button type="button" class="toggle<?php echo $url_access === 'signed' ? ' on' : ''; ?> js-wpsss-toggle" title="<?php echo esc_attr($url_access === 'signed' ? __('使用签名 URL，私有桶也可正常访问', 'wpsss') : __('公开读；若桶禁止匿名访问，前台图片可能无法显示', 'wpsss')); ?>" data-on="<?php echo esc_attr__('签名访问', 'wpsss'); ?>" data-off="<?php echo esc_attr__('公开读', 'wpsss'); ?>"><i></i><?php echo $url_access === 'signed' ? esc_html__('签名访问', 'wpsss') : esc_html__('公开读', 'wpsss'); ?></button>
-        </form>
-      </div>
-    </div>
+        <?php endif;
+        $toggle_ctl = (string) ob_get_clean();
+        echo Wenpai_Admin_UI::row_html([
+            'class' => 'is-action',
+            'icon_html' => Wpsss_Icons::svg($copy['icon']),
+            'state' => $on ? 'ok' : ($field === 'keep_local' ? 'warn' : ''),
+            'title' => $copy['title'],
+            'desc' => $copy['desc'],
+            'tip' => $copy['tip'],
+            'control_html' => $toggle_ctl,
+        ]);
+    }
+
+    ob_start();
+    ?>
+      <form class="wpsss-toggle-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+        <input type="hidden" name="action" value="wpsss_quick" />
+        <?php wp_nonce_field('wpsss_quick'); ?>
+        <input type="hidden" name="url_access" value="<?php echo $url_access === 'signed' ? 'public' : 'signed'; ?>" />
+        <noscript><button class="btn btn-secondary" type="submit"><?php echo esc_html__('保存', 'wpsss'); ?></button></noscript>
+        <button type="button" class="toggle<?php echo $url_access === 'signed' ? ' on' : ''; ?> js-wpsss-toggle" title="<?php echo esc_attr($url_access === 'signed' ? __('使用签名 URL，私有桶也可正常访问', 'wpsss') : __('公开读；若桶禁止匿名访问，前台图片可能无法显示', 'wpsss')); ?>" data-on="<?php echo esc_attr__('签名访问', 'wpsss'); ?>" data-off="<?php echo esc_attr__('公开读', 'wpsss'); ?>"><i></i><?php echo $url_access === 'signed' ? esc_html__('签名访问', 'wpsss') : esc_html__('公开读', 'wpsss'); ?></button>
+      </form>
+    <?php
+    $access_ctl = (string) ob_get_clean();
+    echo Wenpai_Admin_UI::row_html([
+        'class' => 'is-action',
+        'icon_html' => Wpsss_Icons::svg('eye'),
+        'state' => $url_access === 'signed' ? 'ok' : '',
+        'title' => __('对象访问', 'wpsss'),
+        'desc' => $url_access === 'signed'
+            ? __('前台使用带时效的签名地址，适合私有桶。', 'wpsss')
+            : __('公开读要求存储桶允许匿名访问。', 'wpsss'),
+        'tip' => __('签名访问支持阿里云 OSS 与 S3 / TOS / GCS，其余厂商请使用公开读。', 'wpsss'),
+        'control_html' => $access_ctl,
+    ]);
+    ?>
   </section>
   <?php else : ?>
   <section class="card" id="wpsss-fields">

@@ -53,6 +53,9 @@ final class Wpsss_Plugin
         if (class_exists('Wpsss_Wpmind')) {
             (new Wpsss_Wpmind())->register();
         }
+        if (class_exists('Wpsss_Ecosystem')) {
+            (new Wpsss_Ecosystem($this))->register();
+        }
         (new Wpsss_Wpfonts($this))->register();
     }
 

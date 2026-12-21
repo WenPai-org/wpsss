@@ -74,7 +74,7 @@
     });
   }
   var deleteOne = document.querySelector("#delete-action a.submitdelete");
-  if (deleteOne && document.querySelector(".wpsss-metabox .wpsss-pill.ok")) {
+  if (deleteOne && document.querySelector("#wpsss_attachment .pill.ok, .wpsss-metabox .wpsss-pill.ok")) {
     deleteOne.setAttribute(
       "data-wpsss-confirm",
       copy.confirmMediaDelete || "此附件已进桶。永久删除会同时删掉桶内对象，没有回收站。先确认本地还有副本。仍要删除吗？"

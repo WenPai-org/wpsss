@@ -184,7 +184,7 @@ $s3_preset = $driver === Wpsss_Options::DRIVER_GCS ? 'gcs' : ($driver === Wpsss_
     <ul class="wpsss-done-list">
       <?php foreach ($done_rows as $row) : ?>
         <li>
-          <?php echo Wenpai_Admin_UI::tile_html( array( 'icon_html' => Wpsss_Icons::svg('sparkle'), 'state' => 'ok' ) ); ?>
+          <span class="wenpai-row-ico ok" aria-hidden="true"><?php echo Wpsss_Icons::svg('sparkle'); ?></span>
           <div>
             <div class="t"><?php echo esc_html($row['t']); ?></div>
             <div class="d"><?php echo esc_html($row['d']); ?></div>
@@ -210,17 +210,19 @@ $s3_preset = $driver === Wpsss_Options::DRIVER_GCS ? 'gcs' : ($driver === Wpsss_
     <p class="lede"><?php echo esc_html__('建议先测试连通，再上传媒体或补传历史附件。', 'wpsss'); ?></p>
     <section class="card wpsss-setup-summary">
       <?php
-ob_start();
-?><span class="wpsss-pill ok"><?php echo esc_html__('已连接', 'wpsss'); ?></span><?php
-echo Wenpai_Admin_UI::row_html( array( 'icon_html' => Wpsss_Icons::svg($saved_driver), 'state' => 'ok', 'title' => __( '存储桶', 'wpsss' ), 'desc' => ($drivers[$saved_driver] ?? $saved_driver) . ' · ' . $region_label . ' · ' . $opts['bucket'], 'control_html' => (string) ob_get_clean() ) );
-?>
-      <div class="wpsss-row">
-        <?php echo Wenpai_Admin_UI::tile_html( array( 'icon_html' => Wpsss_Icons::svg('map') ) ); ?>
-        <div>
-          <div class="t"><?php echo esc_html__('站点场景', 'wpsss'); ?></div>
-          <div class="d"><?php echo esc_html($site_modes[$site_mode]['label'] ?? $site_mode); ?></div>
-        </div>
-      </div>
+      echo Wenpai_Admin_UI::row_html([
+          'icon_html' => Wpsss_Icons::vendor($saved_driver, 'wenpai-ico'),
+          'state' => 'ok',
+          'title' => __('存储桶', 'wpsss'),
+          'desc' => ($drivers[$saved_driver] ?? $saved_driver) . ' · ' . $region_label . ' · ' . $opts['bucket'],
+          'pill' => ['state' => 'ok', 'text' => __('已连接', 'wpsss')],
+      ]);
+      echo Wenpai_Admin_UI::row_html([
+          'icon_html' => Wpsss_Icons::svg('map'),
+          'title' => __('站点场景', 'wpsss'),
+          'desc' => (string) ($site_modes[$site_mode]['label'] ?? $site_mode),
+      ]);
+      ?>
     </section>
     <div class="actions wpsss-setup-finish-actions">
       <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">

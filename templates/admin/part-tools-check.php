@@ -63,7 +63,7 @@ echo Wenpai_Admin_UI::card_open_html( array( 'icon_html' => Wpsss_Icons::svg('ey
       <input type="hidden" name="wpsss_tools_panel" value="<?php echo esc_attr($panel); ?>" />
       <?php wp_nonce_field('wpsss_diagnose'); ?>
       <div class="field">
-        <div><div class="field-label"><?php echo esc_html__('附件 ID 或 URL', 'wpsss'); ?></div><div class="field-help"><?php echo esc_html__('例如 128，或 https://static.example.com/2026/09/a.jpg', 'wpsss'); ?></div></div>
+        <div><div class="field-label"><?php echo esc_html__('附件 ID 或 URL', 'wpsss'); ?></div><div class="field-help"><?php echo esc_html__('例如 128，或 https://cdn.yoursite.cn/2026/09/a.jpg', 'wpsss'); ?></div></div>
         <div class="field-ctl"><input type="text" name="wpsss_diagnose" value="<?php echo esc_attr((string) ($diagnose['input'] ?? '')); ?>" placeholder="128" /></div>
       </div>
       <?php if ($diagnose !== []) : ?>

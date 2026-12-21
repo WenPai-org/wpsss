@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 trait Wpsss_Admin_Settings
 {
     // ------------------------------------------------------------------
-    // Kit settings framework (Wenpai_Admin_Settings) — advanced form.
+    // Kit settings framework (Wenpai_Admin_Settings) for the advanced form.
     // ------------------------------------------------------------------
 
     /**
@@ -15,9 +15,9 @@ trait Wpsss_Admin_Settings
      * admin_init (admin-ajax.php fires admin_init too, so the field action
      * endpoint exists there).
      *
-     * Wpsss_Plugin::register_settings() owns register_setting() — the
+     * Wpsss_Plugin::register_settings() owns register_setting(), because the
      * cross-field rules in Wpsss_Options::sanitize() cannot be expressed
-     * per-field — so the kit's own admin_init register_setting is removed.
+     * per-field, so the kit's own admin_init register_setting is removed.
      *
      * @return Wenpai_Admin_Settings|null
      */
@@ -144,7 +144,7 @@ trait Wpsss_Admin_Settings
                 'type' => 'select',
                 'default' => 'oss-cn-hangzhou',
                 'label' => __('区域', 'wpsss'),
-                'desc' => __('填写桶名与密钥后，可点击「读取桶信息」自动回填。', 'wpsss'),
+                'tip' => __('填写桶名与密钥后，可点击「读取桶信息」自动回填。', 'wpsss'),
                 'groups' => ['cn' => __('国内', 'wpsss'), 'overseas' => __('海外', 'wpsss')],
                 'choices' => $region_choices,
             ],
@@ -152,7 +152,7 @@ trait Wpsss_Admin_Settings
                 'type' => 'text',
                 'default' => '',
                 'label' => __('源区域', 'wpsss'),
-                'desc' => __('使用传输加速时，仍按这个区域连接阿里云。可留空，默认杭州。', 'wpsss'),
+                'tip' => __('使用传输加速时，仍按这个区域连接阿里云。可留空，默认杭州。', 'wpsss'),
                 'depends_on' => self::depAnd([
                     self::depRule('driver', $aliyun),
                     self::depRule('region', ['oss-accelerate', 'oss-accelerate-overseas']),
@@ -162,7 +162,8 @@ trait Wpsss_Admin_Settings
                 'type' => 'select',
                 'default' => 'public',
                 'label' => __('对象访问', 'wpsss'),
-                'desc' => __('公开读要求存储桶允许匿名访问。签名访问支持阿里云 OSS 与 S3 / TOS / GCS，其余厂商请使用公开读。', 'wpsss'),
+                'desc' => __('公开读须存储桶允许匿名访问。', 'wpsss'),
+                'tip' => __('签名访问支持阿里云 OSS 与 S3 / TOS / GCS，其余厂商请使用公开读。', 'wpsss'),
                 'choices' => ['public' => __('公开读', 'wpsss'), 'signed' => __('签名访问', 'wpsss')],
             ],
             'signed_ttl' => [
@@ -171,7 +172,7 @@ trait Wpsss_Admin_Settings
                 'min' => 60,
                 'max' => 604800,
                 'label' => __('签名有效期（秒）', 'wpsss'),
-                'desc' => __('默认 3600 秒，最长 7 天。', 'wpsss'),
+                'tip' => __('默认 3600 秒，最长 7 天。', 'wpsss'),
                 'depends_on' => self::depAnd([self::depRule('url_access', 'signed')]),
             ],
             's3_preset' => [
@@ -195,7 +196,7 @@ trait Wpsss_Admin_Settings
                 'type' => 'toggle',
                 'default' => false,
                 'label' => __('路径风格访问', 'wpsss'),
-                'desc' => __('R2、MinIO 等平台通常需要启用。', 'wpsss'),
+                'tip' => __('R2、MinIO 等平台通常需要启用。', 'wpsss'),
                 'depends_on' => self::depAnd([self::depRule('driver', $s3)]),
             ],
             'app_id' => [
@@ -215,7 +216,7 @@ trait Wpsss_Admin_Settings
                 'type' => 'text',
                 'default' => '',
                 'label' => __('访问密钥 ID', 'wpsss'),
-                'desc' => __('RAM 子用户 AccessKey ID', 'wpsss'),
+                'tip' => __('建议使用仅授予单桶权限的 RAM 子用户 AccessKey ID。', 'wpsss'),
             ],
             'access_key_secret' => [
                 'type' => 'secret',
@@ -227,13 +228,13 @@ trait Wpsss_Admin_Settings
                 'type' => 'toggle',
                 'default' => false,
                 'label' => __('走内网', 'wpsss'),
-                'desc' => __('网站服务器与存储桶在同一区域时可启用。', 'wpsss'),
+                'tip' => __('网站服务器与存储桶在同一区域时可启用，减少公网流量消耗。', 'wpsss'),
             ],
             'oss_signature' => [
                 'type' => 'select',
                 'default' => 'v4',
                 'label' => __('签名版本', 'wpsss'),
-                'desc' => __('默认 V4。部分新区域只认 V4；旧对接可改回 V1。', 'wpsss'),
+                'tip' => __('默认 V4。部分新区域只认 V4；旧对接可改回 V1。', 'wpsss'),
                 'depends_on' => self::depAnd([self::depRule('driver', $aliyun)]),
                 'choices' => ['v4' => 'V4（推荐）', 'v1' => 'V1'],
             ],
@@ -241,7 +242,7 @@ trait Wpsss_Admin_Settings
                 'type' => 'select',
                 'default' => 'ak',
                 'label' => __('凭证', 'wpsss'),
-                'desc' => __('一般用 RAM 子用户密钥。网站服务器是阿里云 ECS 且绑了角色时，可选实例角色，不必再填密钥。', 'wpsss'),
+                'tip' => __('一般用 RAM 子用户密钥。网站服务器是阿里云 ECS 且绑了角色时，可选实例角色，不必再填密钥。', 'wpsss'),
                 'depends_on' => self::depAnd([self::depRule('driver', $aliyun)]),
                 'choices' => ['ak' => 'AccessKey', 'ram' => 'ECS 实例 RAM 角色'],
             ],
@@ -249,7 +250,8 @@ trait Wpsss_Admin_Settings
                 'type' => 'text',
                 'default' => '',
                 'label' => __('RAM 角色名', 'wpsss'),
-                'desc' => __('可留空，由实例元数据返回。临时密钥不会写入设置。', 'wpsss'),
+                'desc' => __('留空由实例元数据自动返回。', 'wpsss'),
+                'tip' => __('仅阿里云 ECS 绑定实例角色时生效，临时密钥不会写入设置。', 'wpsss'),
                 'depends_on' => self::depAnd([
                     self::depRule('driver', $aliyun),
                     self::depRule('oss_auth', 'ram'),
@@ -259,19 +261,20 @@ trait Wpsss_Admin_Settings
                 'type' => 'url',
                 'default' => '',
                 'label' => __('自定义域名', 'wpsss'),
-                'desc' => __('访客看到的媒体地址。只要 CDN 已经指向存储桶，填它的 HTTPS 地址即可，不限定厂商。七牛必须填写。', 'wpsss'),
+                'desc' => __('七牛云必须填写 HTTPS 自定义域名。', 'wpsss'),
+                'tip' => __('访客看到的媒体地址。只要 CDN 已经指向存储桶，填它的 HTTPS 地址即可，不限定厂商。', 'wpsss'),
             ],
             'object_prefix' => [
                 'type' => 'text',
                 'default' => '',
                 'label' => __('对象前缀 / 子目录', 'wpsss'),
-                'desc' => __('相当于对象路径前缀，如 media。', 'wpsss'),
+                'tip' => __('相当于对象路径前缀，如 media。', 'wpsss'),
             ],
             'auto_rename' => [
                 'type' => 'select',
                 'default' => 'off',
                 'label' => __('自动重命名', 'wpsss'),
-                'desc' => __('上传时自动重命名，降低直链被猜测的风险。', 'wpsss'),
+                'tip' => __('上传时自动重命名，降低直链被猜测的风险。', 'wpsss'),
                 'choices' => [
                     'off' => __('不改文件名', 'wpsss'),
                     'md5' => 'MD5',
@@ -282,25 +285,26 @@ trait Wpsss_Admin_Settings
                 'type' => 'text',
                 'default' => '',
                 'label' => __('图片样式', 'wpsss'),
-                'desc' => __('填写后接到每张图片地址后面，由存储桶做缩放或质量处理。以 ? 开头视为查询参数，例如 ?x-oss-process=image/quality,q_80。GIF 与 SVG 不会追加。', 'wpsss'),
+                'tip' => __('填写后接到每张图片地址后面，由存储桶做缩放或质量处理。以 ? 开头视为查询参数，例如 ?x-oss-process=image/quality,q_80。GIF 与 SVG 不会追加。', 'wpsss'),
             ],
             'origin_protect' => [
                 'type' => 'toggle',
                 'default' => false,
                 'label' => __('原图保护', 'wpsss'),
-                'desc' => __('打开后，媒体库和文章里的原图也会带上上面的样式，避免访客直接打开未处理的原图。未填写图片样式时不生效。', 'wpsss'),
+                'desc' => __('未填写图片样式时不生效。', 'wpsss'),
+                'tip' => __('打开后，媒体库和文章里的原图也会带上上面的样式，避免访客直接打开未处理的原图。', 'wpsss'),
             ],
             'exclude_ext' => [
                 'type' => 'text',
                 'default' => '',
                 'label' => __('不进桶的扩展名', 'wpsss'),
-                'desc' => __('逗号分隔。php、htaccess 等可执行文件始终拒绝。', 'wpsss'),
+                'tip' => __('逗号分隔。php、htaccess 等可执行文件始终拒绝。', 'wpsss'),
             ],
             'woo_policy' => [
                 'type' => 'select',
                 'default' => 'exclude',
                 'label' => __('付费下载目录', 'wpsss'),
-                'desc' => __('uploads/woocommerce_uploads 里的商品文件。不进桶=留在服务器，靠本地权限拦截；私有进桶=对象不公开，下载地址带签名；照常=跟随全站设置。', 'wpsss'),
+                'tip' => __('作用于 uploads/woocommerce_uploads 商品文件。不进桶=留在服务器，靠本地权限拦截；私有进桶=对象不公开，下载地址带签名；照常=跟随全站设置。', 'wpsss'),
                 'choices' => [
                     'exclude' => __('不进桶（推荐）', 'wpsss'),
                     'private' => __('私有进桶，下载走签名', 'wpsss'),
@@ -311,24 +315,24 @@ trait Wpsss_Admin_Settings
                 'type' => 'toggle',
                 'default' => false,
                 'label' => __('远端已有则跳过', 'wpsss'),
-                'desc' => __('补传前先检查桶里是否已有同名对象；已有则跳过，不覆盖。', 'wpsss'),
+                'tip' => __('补传前先检查桶里是否已有同名对象；已有则跳过，不覆盖。', 'wpsss'),
             ],
             'cache_control' => [
                 'type' => 'text',
                 'default' => '',
                 'label' => 'Cache-Control',
-                'desc' => __('写入对象响应头。留空则公开读 30 天、签名访问 1 小时。', 'wpsss'),
+                'tip' => __('写入对象响应头。留空则公开读 30 天、签名访问 1 小时。', 'wpsss'),
             ],
             'rewrite_from' => [
                 'type' => 'url',
                 'default' => '',
                 'label' => __('额外改写来源', 'wpsss'),
-                'desc' => __('迁移域名时，在此填写原 CDN 地址。', 'wpsss'),
+                'tip' => __('迁移域名时，在此填写原 CDN 地址。', 'wpsss'),
             ],
             'ci_group' => [
                 'type' => 'group',
                 'label' => __('COS 数据万象', 'wpsss'),
-                'desc' => __('压缩与文档预览追加到 URL。内容审核会检查新评论。', 'wpsss'),
+                'tip' => __('压缩与文档预览追加到 URL。内容审核会检查新评论。', 'wpsss'),
                 'depends_on' => self::depAnd([self::depRule('driver', $cos)]),
                 'fields' => ['ci_slim', 'ci_preview', 'ci_audit'],
             ],

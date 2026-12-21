@@ -31,22 +31,18 @@ $panels = [
     'check' => __('排障', 'wpsss'),
     'move' => __('迁移', 'wpsss'),
 ];
+Wenpai_Admin_Shell::page_head(
+    __('工具', 'wpsss'),
+    $ledes[$panel],
+    Wenpai_Admin_UI::subnav_html([
+        'current' => $panel,
+        'label' => __('工具分组', 'wpsss'),
+        'items' => array_map(static function ($id, $label) use ($url) {
+            return ['id' => $id, 'label' => $label, 'url' => $url('tools', ['panel' => $id])];
+        }, array_keys($panels), array_values($panels)),
+    ])
+);
 ?>
-<div class="wenpai-page-head">
-  <div>
-    <h1 class="wenpai-h1"><?php echo esc_html__('工具', 'wpsss'); ?></h1>
-    <p class="wenpai-lede"><?php echo esc_html($ledes[$panel]); ?></p>
-  </div>
-  <?php
-  echo Wenpai_Admin_UI::subnav_html(array(
-    'current' => $panel,
-    'label' => __('工具分组', 'wpsss'),
-    'items' => array_map(static function ($id, $label) use ($url) {
-      return array('id' => $id, 'label' => $label, 'url' => $url('tools', array('panel' => $id)));
-    }, array_keys($panels), array_values($panels)),
-  ));
-  ?>
-</div>
 <div class="wenpai-stack">
   <?php include WPSSS_DIR . 'templates/admin/part-tools-' . $panel . '.php'; ?>
 </div>

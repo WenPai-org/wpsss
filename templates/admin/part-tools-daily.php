@@ -20,10 +20,9 @@ echo Wenpai_Admin_UI::card_open_html( array( 'icon_html' => Wpsss_Icons::svg('pl
     </form>
   </section>
 
-  <section class="card">
-    <?php
-    echo Wenpai_Admin_UI::card_open_html(array(
-      'icon_html' => Wpsss_Icons::svg('image'),
+  <?php
+  echo Wenpai_Admin_UI::card_open_html(array(
+    'icon_html' => Wpsss_Icons::svg('image'),
       'state' => $failed > 0 ? 'warn' : ($pending > 0 ? '' : 'ok'),
       'title' => __('补传已有附件', 'wpsss'),
       'sub' => sprintf(
