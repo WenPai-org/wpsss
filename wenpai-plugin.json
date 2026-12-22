@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "slug": "wpsss",
+  "name_zh": "文派智储",
+  "name_en": "WPSSS",
+  "tagline_zh": "将媒体库附件自动同步至阿里云、腾讯云、七牛云、华为云、火山引擎与 S3 兼容对象存储，支持本地备份与原图保护。",
+  "tier": "A",
+  "brand_style": "wenpai",
+  "channel": "wenpai",
+  "multisite_profile": "M1",
+  "lifecycle": "active",
+  "version": "0.9.3",
+  "requires_wp": "6.0",
+  "tested_wp": "7.2",
+  "requires_php": "7.4",
+  "urls": {
+    "home": "https://wpcy.com/wpsss",
+    "docs": "https://wpcy.com/document",
+    "support": "https://meta.cyberforums.com/c/wenpai-org/2"
+  },
+  "affiliated_plugins": [
+    "wp-china-yes",
+    "wpmind",
+    "wpbee",
+    "wpfonts",
+    "bisheng"
+  ],
+  "include_paths": [
+    "wpsss.php",
+    "uninstall.php",
+    "readme.txt",
+    "LICENSE",
+    "NOTICE",
+    "assets",
+    "includes",
+    "languages",
+    "lib",
+    "templates"
+  ]
+}

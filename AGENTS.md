@@ -1,43 +1,17 @@
-# WPSSS — 执行合约
+# 文派智储（WPSSS）代理执行契约
 
-跨 agent。事实在 `CLAUDE.md`。
-
-## 1. 先读
-
-1. 本文件
-2. `CLAUDE.md`
-3. `docs/develop.md`
-4. `docs/ai-context/HANDOFF.md`
-5. 集群：linuxjoy `docs/ops/sop-wpsss.md`、`docs/ai-context/name-confusion.md` WPSSS 行
-
-## 2. 边界
-
-- 工位 wenpai `~/Projects/wpsss`。Mac 有 leftover 座位时不要 Write `~/Projects/*`。
-- 测试只许桶 `wenpai-wpsss-test`。不要写爱可 / 文风 / w.org / 印迹桶。
-- 默认 `keep_local=1`。关掉须人批。
-- 拉回默认只写磁盘。进桶标记还在则网页地址仍是桶。工具页拆日常/排障/迁移；拉回先选下一批或指定一个。
-
-- 不装 wptea、不 JSON 改线上 `active_plugins`。生产装插件须 board + `#20`。
-- 插件只许软链进 `~/Studio`。禁止 `rsync --delete`。
-- 对照 sy-records Apache-2.0，不整仓粘贴 SDK。签名是 OSS REST V1。
-- 后台跟文派叶子 **4.0 方向 E**。不要退回 `form-table`。
-- leftover YAML 只报不删。
-
-## 3. 验证
-
-```bash
-php -l wpsss.php
-php tests/run.php
-wp --path=/home/parallels/Studio/wpsss-dev sss status
-wp --path=/home/parallels/Studio/wpsss-dev sss doctor
-```
-
-改签名再跑 signer 单测。改 offload / CLI 再 probe。没跑只能写「已改，未验证」。
-
-## 4. 提交
-
-人要才 commit。远程 `ssh://git@feicode.com:2222/WenPai-org/wpsss.git`。不要 apex `:2222`。不要把 `.env`、密钥、`._*` 推进仓。
-
-## 5. 签名
-
-linuxjoy 会话写 `[Cursor]` / `[CC]` / `[CX]`。顶班写 `[代wenpai]`。
+- 仓元唯一真源：`wenpai-plugin.json`（`slug=wpsss` / `channel=wenpai` / `multisite_profile=M1`）。
+- 品牌与文档链接：插件内所有文档与帮助入口统一指向 `https://wpcy.com/document`（文档写作源位于 `docs.cocobook.com`，经 `wpdocs` 渲染至 `wpcy.com`）。
+- 统一验证入口（修改代码、配置或打包规则后必须执行并通过）：
+  - `bash scripts/gate.sh lint`
+  - `bash scripts/gate.sh test`
+  - `bash scripts/gate.sh package`
+  - `bash scripts/gate.sh verify-all`
+- 通用工程红线：
+  - 单业务 PHP 文件行数保持 `<=500L`，超出时按职责拆分为独立类或 Trait。
+  - 严禁修改 `lib/wenpai-admin-ui/` 目录内任何文件，保持 `VENDOR_MANIFEST.sha256` 校验完好。
+  - 严禁提交 `vendor/`、`node_modules/`、`.codegraph/`、`build/`（临时构建产物）或 `__pycache__/`。
+  - 严禁在前台或后台渲染钩子中发起同步阻塞外部 HTTP 请求；多站点配置读写遵循 M1 全网统筹与子站覆盖边界。
+- 本仓专属红线：
+  - 中文品牌名称固定为「文派智储」，严禁回退历史旧称。
+  - 实机测试仅允许操作 `wenpai-wpsss-test` 测试桶，默认保持 `keep_local=1`，阿里云签名遵循 OSS REST V1。
