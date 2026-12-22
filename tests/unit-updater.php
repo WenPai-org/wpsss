@@ -140,7 +140,7 @@ $updater_new = new WPSSS_Updater(
                         'id' => 'updates.wenpai.net/wpsss',
                         'slug' => 'wpsss',
                         'version' => '0.9.4',
-                        'url' => 'https://wpcy.com/object-storage',
+                        'url' => 'https://wpcy.com/wpsss',
                         'package' => 'https://updates.wenpai.net/download/wpsss-0.9.4.zip',
                         'icons' => [
                             'svg' => 'https://updates.wenpai.net/assets/icon.svg',
@@ -214,7 +214,7 @@ $updater_info = new WPSSS_Updater('wpsss/wpsss.php', '0.9.3', static function ()
             'name' => 'WPSSS',
             'slug' => 'wpsss',
             'version' => '0.9.4',
-            'homepage' => 'https://wpcy.com/object-storage',
+            'homepage' => 'https://wpcy.com/wpsss',
             'tested' => '7.2',
         ]),
     ];
