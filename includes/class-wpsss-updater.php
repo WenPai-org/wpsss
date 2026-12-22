@@ -2,11 +2,9 @@
 /**
  * 文派智储（WPSSS）云桥插件更新器。
  *
- * 通过文派云桥（https://updates.wenpai.net/api/v1）检查插件更新并响应 WordPress
- * 的 Update URI 机制（update_plugins_updates.wenpai.net）与插件详情弹窗（plugins_api）。
- *
- * 当 wp-china-yes 激活集中更新时，可通过 wpsss_updater_override / wenpai_updater_override
- * filter 自动让位。
+ * 委托至 `\WenPai\PluginCore\Updater\UpdaterClient` 统一处理 Update URI 更新检查、
+ * 插件详情弹窗、SHA-256 / Ed25519 完整性校验、负缓存与白标品牌覆盖，并保持
+ * `WPSSS_Updater` 构造签名与 `wpsss_updater_override` / `wenpai_updater_override` 兼容。
  *
  * @package WPSSS
  * @requires WordPress 6.0+
@@ -23,7 +21,7 @@ if (class_exists('WPSSS_Updater')) {
 
 final class WPSSS_Updater
 {
-    public const VERSION = '1.2.0';
+    public const VERSION = '2.0.0';
     public const API_URL = 'https://updates.wenpai.net/api/v1';
     public const PLUGIN_HOME_URL = 'https://wpcy.com/object-storage';
 
@@ -36,8 +34,11 @@ final class WPSSS_Updater
     /** @var string */
     private $version;
 
-    /** @var callable|null */
-    private $http_transport;
+    /** @var \WenPai\PluginCore\Updater\UpdaterClient|null */
+    private $client = null;
+
+    /** @var bool */
+    private $registered = false;
 
     /**
      * @param string        $plugin_file    插件主文件 basename（如 wpsss/wpsss.php）。
@@ -50,28 +51,75 @@ final class WPSSS_Updater
         $dir = dirname($plugin_file);
         $this->slug = ($dir !== '' && $dir !== '.') ? $dir : 'wpsss';
         $this->version = $version;
-        $this->http_transport = $http_transport;
 
-        $is_overridden = false;
-        if (function_exists('apply_filters')) {
-            $is_overridden = (bool) apply_filters('wpsss_updater_override', false, $this->slug);
-            if (!$is_overridden) {
-                $is_overridden = (bool) apply_filters('wenpai_updater_override', false, $this->slug);
+        self::ensure_core_loaded();
+
+        if (class_exists('\WenPai\PluginCore\Updater\UpdaterClient')) {
+            $options = [
+                'slug' => $this->slug,
+                'home_url' => self::PLUGIN_HOME_URL,
+                'api_url' => self::API_URL,
+                'override_filter' => 'wpsss_updater_override',
+                'brand_callback' => [__CLASS__, 'resolve_whitelabel_brand'],
+            ];
+
+            if ($http_transport !== null) {
+                $options['transport'] = static function (string $url, array $args) use ($http_transport) {
+                    $is_post = strtoupper((string) ($args['method'] ?? 'GET')) === 'POST';
+                    $resp = $http_transport($url, $args, $is_post);
+                    if (is_object($resp) && !method_exists($resp, 'get_error_code')) {
+                        return ['response' => ['code' => 0], 'body' => ''];
+                    }
+                    return $resp;
+                };
             }
-        }
 
-        if (!$is_overridden) {
-            $this->register_hooks();
+            $this->client = new \WenPai\PluginCore\Updater\UpdaterClient(
+                $this->plugin_file,
+                $this->version,
+                $options
+            );
+            $this->registered = $this->client->register();
         }
     }
 
-    private function register_hooks(): void
+    /**
+     * 防御性加载随包内置的 WenPai Plugin Core。
+     */
+    public static function ensure_core_loaded(): void
     {
-        if (!function_exists('add_filter')) {
+        if (class_exists('\WenPai\PluginCore\Updater\UpdaterClient')) {
             return;
         }
-        add_filter('update_plugins_updates.wenpai.net', [$this, 'check_update'], 10, 4);
-        add_filter('plugins_api', [$this, 'plugin_info'], 20, 3);
+        $core_loader = dirname(__DIR__) . '/lib/wenpai-admin-ui/core/load.php';
+        if (is_readable($core_loader)) {
+            require_once $core_loader;
+        }
+        if (!class_exists('\WenPai\PluginCore\Updater\UpdaterClient') && function_exists('wenpai_plugin_core_boot')) {
+            wenpai_plugin_core_boot();
+        }
+    }
+
+    /**
+     * 通过 Wpsss_Ecosystem::display() 解析白标品牌名称。
+     */
+    public static function resolve_whitelabel_brand(): string
+    {
+        if (!class_exists('Wpsss_Ecosystem', false)) {
+            return '';
+        }
+        $display = Wpsss_Ecosystem::display();
+        return isset($display['brand']) && is_string($display['brand']) ? trim($display['brand']) : '';
+    }
+
+    public function client(): ?\WenPai\PluginCore\Updater\UpdaterClient
+    {
+        return $this->client;
+    }
+
+    public function is_registered(): bool
+    {
+        return $this->registered;
     }
 
     /**
@@ -85,53 +133,22 @@ final class WPSSS_Updater
      */
     public function check_update($update, array $plugin_data, string $plugin_file, array $locales)
     {
-        unset($plugin_data, $locales);
-
-        if ($plugin_file !== $this->plugin_file) {
+        if (!($this->client instanceof \WenPai\PluginCore\Updater\UpdaterClient)) {
             return $update;
         }
-
-        $response = $this->api_request('update-check', [
-            'plugins' => [
-                $this->plugin_file => [
-                    'Version' => $this->version,
-                ],
-            ],
-        ]);
-
-        if (self::is_error($response) || !is_array($response)) {
-            return $update;
+        if (!isset($plugin_data['Version'])) {
+            $plugin_data['Version'] = $this->version;
         }
-
-        $data = $response['plugins'][$this->plugin_file] ?? null;
-        if (!is_array($data)) {
-            return $update;
+        $result = $this->client->check_update($update, $plugin_data, $plugin_file, $locales);
+        if (is_object($result)) {
+            $media = self::normalize_update_assets(
+                isset($result->icons) && is_array($result->icons) ? $result->icons : [],
+                isset($result->url) ? (string) $result->url : ''
+            );
+            $result->icons = $media['icons'];
+            $result->url = $media['url'];
         }
-
-        $remote_version = isset($data['version']) ? trim((string) $data['version']) : '';
-        if ($remote_version === '' || !version_compare($remote_version, $this->version, '>')) {
-            return $update;
-        }
-
-        $media = self::normalize_update_assets(
-            isset($data['icons']) && is_array($data['icons']) ? $data['icons'] : [],
-            isset($data['url']) ? (string) $data['url'] : ''
-        );
-
-        return (object) [
-            'id'           => isset($data['id']) ? (string) $data['id'] : '',
-            'slug'         => isset($data['slug']) && (string) $data['slug'] !== '' ? (string) $data['slug'] : $this->slug,
-            'plugin'       => $this->plugin_file,
-            'version'      => $remote_version,
-            'new_version'  => $remote_version,
-            'url'          => $media['url'],
-            'package'      => isset($data['package']) ? (string) $data['package'] : '',
-            'icons'        => $media['icons'],
-            'banners'      => isset($data['banners']) && is_array($data['banners']) ? $data['banners'] : [],
-            'requires'     => isset($data['requires']) ? (string) $data['requires'] : '',
-            'tested'       => isset($data['tested']) ? (string) $data['tested'] : '',
-            'requires_php' => isset($data['requires_php']) ? (string) $data['requires_php'] : '',
-        ];
+        return $result;
     }
 
     /**
@@ -150,7 +167,7 @@ final class WPSSS_Updater
 
         return [
             'icons' => $icons,
-            'url'   => $url,
+            'url' => $url,
         ];
     }
 
@@ -164,135 +181,9 @@ final class WPSSS_Updater
      */
     public function plugin_info($result, string $action, object $args)
     {
-        if ($action !== 'plugin_information') {
+        if (!($this->client instanceof \WenPai\PluginCore\Updater\UpdaterClient)) {
             return $result;
         }
-
-        if (!isset($args->slug) || (string) $args->slug !== $this->slug) {
-            return $result;
-        }
-
-        $response = $this->api_request("plugins/{$this->slug}/info");
-        if (!self::is_error($response) && is_array($response) && empty($response['error']) && !empty($response['name'])) {
-            $media = self::normalize_update_assets(
-                isset($response['icons']) && is_array($response['icons']) ? $response['icons'] : [],
-                isset($response['homepage']) ? (string) $response['homepage'] : ''
-            );
-
-            $info = new stdClass();
-            $info->name = (string) $response['name'];
-            $info->slug = isset($response['slug']) && (string) $response['slug'] !== '' ? (string) $response['slug'] : $this->slug;
-            $info->version = isset($response['version']) ? (string) $response['version'] : $this->version;
-            $info->author = isset($response['author']) ? (string) $response['author'] : '文派';
-            $info->homepage = $media['url'];
-            $info->download_link = isset($response['download_link']) ? (string) $response['download_link'] : '';
-            $info->requires = isset($response['requires']) ? (string) $response['requires'] : '6.0';
-            $info->tested = isset($response['tested']) ? (string) $response['tested'] : '7.2';
-            $info->requires_php = isset($response['requires_php']) ? (string) $response['requires_php'] : '7.4';
-            $info->last_updated = isset($response['last_updated']) ? (string) $response['last_updated'] : '';
-            $info->icons = $media['icons'];
-            $info->banners = isset($response['banners']) && is_array($response['banners']) ? $response['banners'] : [];
-            $info->sections = isset($response['sections']) && is_array($response['sections']) ? $response['sections'] : [];
-            $info->external = true;
-
-            return $info;
-        }
-
-        return $result;
-    }
-
-    /**
-     * 向云桥 API 发送请求，任何网络/状态码/JSON 异常均返回 WP_Error（离线环境安全降级）。
-     *
-     * @param string                    $endpoint
-     * @param array<string, mixed>|null $body
-     * @return array<string, mixed>|WP_Error|null
-     */
-    private function api_request(string $endpoint, ?array $body = null)
-    {
-        $url = self::API_URL . '/' . ltrim($endpoint, '/');
-        $args = [
-            'timeout' => 10,
-            'headers' => [
-                'Accept' => 'application/json',
-            ],
-        ];
-
-        $is_post = $body !== null;
-        if ($is_post) {
-            $args['headers']['Content-Type'] = 'application/json';
-            $encoded = function_exists('wp_json_encode') ? wp_json_encode($body) : json_encode($body);
-            $args['body'] = is_string($encoded) ? $encoded : '{}';
-        }
-
-        if ($this->http_transport !== null) {
-            $response = ($this->http_transport)($url, $args, $is_post);
-        } elseif ($is_post && function_exists('wp_remote_post')) {
-            $response = wp_remote_post($url, $args);
-        } elseif (!$is_post && function_exists('wp_remote_get')) {
-            $response = wp_remote_get($url, $args);
-        } else {
-            return null;
-        }
-
-        if (self::is_error($response)) {
-            return $response;
-        }
-
-        $code = self::retrieve_code($response);
-        if ($code !== 200) {
-            return class_exists('WP_Error')
-                ? new WP_Error('wenpai_bridge_error', sprintf('WenPai Bridge API returned %d', $code))
-                : null;
-        }
-
-        $raw_body = self::retrieve_body($response);
-        $data = json_decode($raw_body, true);
-        if (!is_array($data)) {
-            return class_exists('WP_Error')
-                ? new WP_Error('wenpai_bridge_parse_error', 'Invalid JSON response from WenPai Bridge')
-                : null;
-        }
-
-        return $data;
-    }
-
-    /**
-     * @param mixed $value
-     */
-    private static function is_error($value): bool
-    {
-        if (function_exists('is_wp_error')) {
-            return (bool) is_wp_error($value);
-        }
-        return class_exists('WP_Error') && $value instanceof WP_Error;
-    }
-
-    /**
-     * @param mixed $response
-     */
-    private static function retrieve_code($response): int
-    {
-        if (function_exists('wp_remote_retrieve_response_code')) {
-            return (int) wp_remote_retrieve_response_code($response);
-        }
-        if (is_array($response) && isset($response['response']['code'])) {
-            return (int) $response['response']['code'];
-        }
-        return 0;
-    }
-
-    /**
-     * @param mixed $response
-     */
-    private static function retrieve_body($response): string
-    {
-        if (function_exists('wp_remote_retrieve_body')) {
-            return (string) wp_remote_retrieve_body($response);
-        }
-        if (is_array($response) && isset($response['body'])) {
-            return (string) $response['body'];
-        }
-        return '';
+        return $this->client->plugin_info($result, $action, $args);
     }
 }

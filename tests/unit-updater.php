@@ -49,6 +49,9 @@ if (!function_exists('apply_filters')) {
     function apply_filters(string $hook, $value, ...$args)
     {
         unset($args);
+        if ($hook === 'wenpai_core_pre_resolve_host') {
+            return ['93.184.216.34'];
+        }
         if (array_key_exists($hook, $GLOBALS['wpsss_test_override'])) {
             return $GLOBALS['wpsss_test_override'][$hook];
         }
