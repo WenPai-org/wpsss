@@ -209,7 +209,7 @@ trait Wpsss_CLI_Doctor
      *   oks: string[]
      * }
      */
-    public static function doctor_report(array $opts): array
+    public static function doctor_report(array $opts, bool $probe_http = true): array
     {
         $raw = self::doctor_findings(
             $opts,
@@ -220,7 +220,7 @@ trait Wpsss_CLI_Doctor
         $warnings = array_map([self::class, 'doctor_line_for_admin'], $raw['warnings']);
         $oks = array_map([self::class, 'doctor_line_for_admin'], $raw['oks']);
 
-        $sample = self::sample_offloaded_attachment_url();
+        $sample = $probe_http ? self::sample_offloaded_attachment_url() : '';
         if ($sample !== '') {
             $code = self::anonymous_http_status($sample);
             $access = (string) ($opts['url_access'] ?? 'public');

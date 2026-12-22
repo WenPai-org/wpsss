@@ -65,6 +65,12 @@ require_once WPSSS_DIR . 'includes/class-wpsss-options.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-site.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-ci.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-wpmind.php';
+require_once WPSSS_DIR . 'includes/class-wpsss-multisite-store.php';
+require_once WPSSS_DIR . 'includes/admin/class-wpsss-multisite-ui.php';
+require_once WPSSS_DIR . 'includes/class-wpsss-telemetry.php';
+require_once WPSSS_DIR . 'includes/demo/class-wpsss-demo-catalog.php';
+require_once WPSSS_DIR . 'includes/demo/class-wpsss-demo-fixtures.php';
+require_once WPSSS_DIR . 'includes/demo/class-wpsss-demo-cli.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-ecosystem.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-bucket-info.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-driver.php';
@@ -124,6 +130,8 @@ function wpsss_file_upload(string $absolute_path, string $mime = '')
 }
 
 add_action('plugins_loaded', static function () {
+    Wpsss_Multisite_Store::init();
+    Wpsss_Telemetry::init();
     wpsss()->boot();
     if (function_exists('plugin_basename')) {
         new WPSSS_Updater(plugin_basename(WPSSS_FILE), WPSSS_VERSION);
@@ -133,6 +141,7 @@ add_action('plugins_loaded', static function () {
 register_deactivation_hook(__FILE__, static function () {
     if (function_exists('wp_clear_scheduled_hook')) {
         wp_clear_scheduled_hook('wpsss_offload_cron_event');
+        wp_clear_scheduled_hook('wenpai_core_usage_beacon_wpsss');
     }
     if (function_exists('delete_transient')) {
         delete_transient('wpsss_offload_runlock');
@@ -142,4 +151,6 @@ register_deactivation_hook(__FILE__, static function () {
 
 if (defined('WP_CLI') && WP_CLI) {
     WP_CLI::add_command('sss', 'Wpsss_CLI');
+    WP_CLI::add_command('wpsss demo', 'Wpsss_Demo_CLI_Command');
+    WP_CLI::add_command('sss demo', 'Wpsss_Demo_CLI_Command');
 }

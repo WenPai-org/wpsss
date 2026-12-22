@@ -56,6 +56,7 @@ $cli_code = implode("\n", [
     'wp sss offload --dry-run',
     'wp sss pull --dry-run --on-exist=skip',
     'wp sss copy --to-bucket=新桶 --dry-run',
+    'wp wpsss demo status',
 ]);
 
 $quick_links = [
@@ -237,8 +238,8 @@ $groups[] = [
     'icon' => 'shield-check',
     'steps' => [
         [
-            'title' => __('单站点运行', 'wpsss'),
-            'body' => __('当前面向单站点 WordPress 环境，请在具体站点后台启用，避免在多站点网络层启用。', 'wpsss'),
+            'title' => __('文派多站点支持', 'wpsss'),
+            'body' => __('支持单站点与文派多站点网络共享存储桶（子站默认自动隔离至 sites/{站点编号}/ 前缀），可在网络后台按字段锁定或授权子站覆盖。', 'wpsss'),
         ],
         [
             'title' => __('大文件分片上传', 'wpsss'),
@@ -254,6 +255,7 @@ Wenpai_Admin_UI::help_page([
     'slug' => 'wpsss',
     'whitelabel' => $whitelabel,
     'quick_links' => $quick_links,
+    'telemetry_opt_in' => class_exists('Wpsss_Telemetry', false) ? Wpsss_Telemetry::help_page_config($display) : [],
     'groups' => $groups,
     'diagnostics' => $diagnostics,
 ]);
@@ -261,6 +263,7 @@ Wenpai_Admin_UI::help_page([
 if (method_exists('Wenpai_Admin_UI', 'affiliated_plugins')) {
     Wenpai_Admin_UI::affiliated_plugins([
         'current_slug' => 'wpsss',
+        'attrs' => ['id' => 'wpsss-affiliated-synergy'],
         'only' => ['wp-china-yes', 'wpmind', 'wpbee', 'wpfonts', 'bisheng'],
         'synergies' => [
             'wp-china-yes' => __('提供菜单收纳与品牌白标继承，并在服务页与诊断页汇总对象存储状态。', 'wpsss'),

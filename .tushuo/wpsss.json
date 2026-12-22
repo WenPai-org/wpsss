@@ -1,0 +1,168 @@
+{
+  "name": "wpsss",
+  "title": "文派智储（WPSSS）快速上手与对象存储配置教程",
+  "plugin": "wpsss",
+  "preset": "tutorial",
+  "wpAdminPath": "options-general.php?page=wpsss&tab=overview",
+  "readyWait": 800,
+  "setup": [
+    {
+      "waitFor": ".wenpai-app",
+      "timeout": 10000
+    }
+  ],
+  "shots": [
+    {
+      "name": "overview",
+      "title": "查看对象存储连接总览与本地备份状态",
+      "caption": "进入文派智储概览页，可直观核验存储桶连接状态、对外加速域名、本地备份开关与附件进桶进度。",
+      "do": [
+        {
+          "waitFor": "#wpsss-overview-status",
+          "timeout": 10000
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "#wpsss-overview-bucket",
+          "label": "核验当前对象存储厂商、区域与连接状态"
+        },
+        {
+          "n": 2,
+          "sel": "#wpsss-overview-domain",
+          "label": "查看前台媒体加速域名或访问模式"
+        },
+        {
+          "n": 3,
+          "sel": "#wpsss-overview-keep-local",
+          "label": "确认本地备份保留状态，保障故障可随时回退"
+        }
+      ]
+    },
+    {
+      "name": "settings-simple",
+      "title": "日常快捷开关与缩略图策略",
+      "caption": "切换至设置页简单模式，一键调整缩略图同步、原图样式保护与公开读或签名访问策略。",
+      "do": [
+        {
+          "click": "a[href*=\"tab=settings\"]"
+        },
+        {
+          "waitFor": "#wpsss-simple-combo",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "#wpsss-simple-combo",
+          "label": "查看当前生效的存储桶与加速域组合"
+        },
+        {
+          "n": 2,
+          "sel": "#wpsss-row-upload_thumbs",
+          "label": "按需开启缩略图同步进桶"
+        },
+        {
+          "n": 3,
+          "sel": "#wpsss-row-url_access",
+          "label": "切换公开读或私有桶签名访问模式"
+        }
+      ]
+    },
+    {
+      "name": "settings-advanced",
+      "title": "配置云厂商、存储桶密钥与对象前缀",
+      "caption": "在高级模式中选择国内或国际云厂商，填写子账号最小权限密钥、自定义 HTTPS 域名与对象路径前缀。",
+      "do": [
+        {
+          "click": "a[href*=\"mode=advanced\"]"
+        },
+        {
+          "waitFor": "#wpsss-settings-form",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "#wpsss-vendor",
+          "label": "选择阿里云、腾讯云、七牛云、华为云或 S3 兼容存储驱动"
+        },
+        {
+          "n": 2,
+          "sel": "#wpsss-fields",
+          "label": "填写存储桶名、区域与子账号访问密钥"
+        },
+        {
+          "n": 3,
+          "sel": "#wpsss-access",
+          "label": "配置自定义加速域名、对象前缀与图片处理样式"
+        }
+      ],
+      "masks": [
+        {
+          "sel": "input[name=\"wpsss_options[bucket]\"]",
+          "style": "blur"
+        },
+        {
+          "sel": "input[name=\"wpsss_options[endpoint]\"]",
+          "style": "blur"
+        },
+        {
+          "sel": "input[name=\"wpsss_options[access_key_id]\"]",
+          "style": "blur"
+        },
+        {
+          "sel": "input[name=\"wpsss_options[access_key_secret]\"]",
+          "style": "blur"
+        },
+        {
+          "sel": "input[name=\"wpsss_options[oss_ram_role]\"]",
+          "style": "blur"
+        }
+      ]
+    },
+    {
+      "name": "help-and-privacy",
+      "title": "匿名统计开关与文派官方文档支持",
+      "caption": "在帮助页中，匿名使用情况统计严格默认关闭且不含任何密钥与桶名；站长可随时查阅文派官方文档。",
+      "do": [
+        {
+          "click": "a[href*=\"tab=help\"]"
+        },
+        {
+          "waitFor": "[data-wenpai-telemetry-card=\"1\"]",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "[data-wenpai-telemetry-card=\"1\"]",
+          "label": "按需开启或保持关闭匿名统计（默认关闭、零密钥与个人数据）"
+        },
+        {
+          "n": 2,
+          "sel": "#wpsss-affiliated-synergy",
+          "label": "查看与文派叶子、文派字库及笔笙编辑器的协同状态"
+        },
+        {
+          "n": 3,
+          "sel": ".wenpai-footer a[href*=\"wpcy.com\"], footer a[href*=\"wpcy.com\"]",
+          "label": "访问文派官方文档与支持中心"
+        }
+      ]
+    }
+  ]
+}

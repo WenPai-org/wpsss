@@ -20,17 +20,18 @@ Wenpai_Admin_Shell::page_head(
 ?>
 
 <div class="wenpai-stack">
+<?php if (class_exists('Wpsss_Multisite_UI', false)) { Wpsss_Multisite_UI::render_scope_banner(false); } ?>
 <?php if (!$on) : ?>
 <?php
 Wenpai_Admin_UI::next( array( 'icon_html' => Wpsss_Icons::svg('cloud'), 'title' => __( '尚未连接存储桶', 'wpsss' ), 'desc' => __( '跟随 4 步设置向导填写桶与密钥，或在高级设置中手动配置。', 'wpsss' ), 'actions' => array( array( 'label' => __( '开始设置向导', 'wpsss' ), 'variant' => 'primary', 'href' => $url('setup') ), array( 'label' => __( '高级设置', 'wpsss' ), 'variant' => 'ghost', 'href' => $url('settings', ['mode' => 'advanced']) ) ) ) );
 ?>
 <?php else : ?>
-<section class="card">
+<section class="card" id="wpsss-overview-status">
   <h2 class="section-title"><?php echo esc_html__('运行状态', 'wpsss'); ?></h2>
   <?php
 ob_start();
 ?><?php echo Wenpai_Admin_UI::pill_html(array('state' => 'ok', 'text' => __('已连接', 'wpsss'))); ?><?php
-echo Wenpai_Admin_UI::row_html( array( 'icon_html' => Wpsss_Icons::svg($opts['driver']), 'state' => 'ok', 'title' => __( '存储桶', 'wpsss' ), 'desc' => sprintf('%s · %s · %s', $view['driver']->label(), $region_label, $opts['bucket']), 'control_html' => (string) ob_get_clean() ) );
+echo Wenpai_Admin_UI::row_html( array( 'attrs' => array('id' => 'wpsss-overview-bucket'), 'icon_html' => Wpsss_Icons::svg($opts['driver']), 'state' => 'ok', 'title' => __( '存储桶', 'wpsss' ), 'desc' => sprintf('%s · %s · %s', $view['driver']->label(), $region_label, $opts['bucket']), 'control_html' => (string) ob_get_clean() ) );
 ?>
   <?php
   ob_start();
@@ -41,6 +42,7 @@ echo Wenpai_Admin_UI::row_html( array( 'icon_html' => Wpsss_Icons::svg($opts['dr
   <?php endif;
   $wpsss_right = (string) ob_get_clean();
   echo Wenpai_Admin_UI::row_html(array(
+    'attrs' => array('id' => 'wpsss-overview-domain'),
     'icon_html' => Wpsss_Icons::svg('external'),
     'state' => $public_base !== '' ? 'ok' : 'warn',
     'title' => __('对外地址', 'wpsss'),
@@ -50,6 +52,7 @@ echo Wenpai_Admin_UI::row_html( array( 'icon_html' => Wpsss_Icons::svg($opts['dr
   ?>
   <?php
   echo Wenpai_Admin_UI::row_html(array(
+    'attrs' => array('id' => 'wpsss-overview-keep-local'),
     'icon_html' => Wpsss_Icons::svg('plug'),
     'state' => $keep ? 'ok' : 'warn',
     'title' => __('本地备份', 'wpsss'),

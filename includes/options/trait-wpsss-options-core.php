@@ -125,10 +125,18 @@ trait Wpsss_Options_Core
         if (!is_array($stored)) {
             $stored = [];
         }
-        if (self::is_multisite_active()) {
-            return self::resolve_multisite_options($stored);
+        $resolved = self::is_multisite_active()
+            ? self::resolve_multisite_options($stored)
+            : array_merge(self::defaults(), $stored);
+        if (class_exists('Wpsss_Multisite_Store', false)) {
+            foreach (Wpsss_Multisite_Store::constant_map() as $opt_k => $const_name) {
+                if (defined($const_name)) {
+                    $val = constant($const_name);
+                    $resolved[$opt_k] = is_bool($val) ? ($val ? '1' : '0') : (string) $val;
+                }
+            }
         }
-        return array_merge(self::defaults(), $stored);
+        return $resolved;
     }
 
     /**
@@ -342,6 +350,12 @@ trait Wpsss_Options_Core
             }
             delete_option(self::OPTION_KEY);
             delete_option('wpsss_history');
+            delete_option('wpsss_ms_store');
+            delete_option('wpsss_telemetry_opt_in');
+            delete_option('wenpai_eco_services_wpsss');
+            delete_option('_wpsss_demo_backup');
+            delete_option('_wpsss_demo_state');
+            delete_option('_wpsss_demo_stats');
             if (function_exists('delete_metadata')) {
                 delete_metadata('post', 0, '_wpsss_offloaded', '', true);
                 delete_metadata('post', 0, '_wpsss_key', '', true);
@@ -362,6 +376,8 @@ trait Wpsss_Options_Core
             }
             if (function_exists('delete_site_option')) {
                 delete_site_option(self::NETWORK_OPTION_KEY);
+                delete_site_option('wpsss_ms_store');
+                delete_site_option('wenpai_core_hide_subsite_menu_wpsss');
             }
             return;
         }

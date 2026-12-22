@@ -53,8 +53,14 @@ final class Wpsss_Plugin
         if (class_exists('Wpsss_Wpmind')) {
             (new Wpsss_Wpmind())->register();
         }
+        if (class_exists('Wpsss_Telemetry')) {
+            Wpsss_Telemetry::register_suite();
+        }
         if (class_exists('Wpsss_Ecosystem')) {
             (new Wpsss_Ecosystem($this))->register();
+        }
+        if (function_exists('is_multisite') && is_multisite() && class_exists('Wpsss_Multisite_UI')) {
+            (new Wpsss_Multisite_UI($this))->register();
         }
         if (class_exists('Wpsss_Abilities')) {
             Wpsss_Abilities::init();

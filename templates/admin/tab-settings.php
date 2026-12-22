@@ -70,6 +70,7 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
   </div>
 <?php endif; ?>
 
+<?php if (class_exists('Wpsss_Multisite_UI', false)) { Wpsss_Multisite_UI::render_scope_banner(false); } ?>
 <?php if ($adv) : ?>
 <form method="post" action="<?php echo esc_url(admin_url('options.php')); ?>" id="wpsss-settings-form" class="wenpai-stack">
   <?php settings_fields('wpsss'); ?>
@@ -148,20 +149,23 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
   <?php endif; ?>
 
   <?php if (!$adv) : ?>
-  <section class="card">
+  <section class="card" id="wpsss-simple-combo">
     <h2 class="section-title"><?php echo esc_html__('当前组合', 'wpsss'); ?></h2>
     <p class="section-desc"><?php echo esc_html__('更换云厂商或密钥，请切换到高级模式。', 'wpsss'); ?></p>
     <?php
+    $bucket_prov = class_exists('Wpsss_Multisite_UI', false) ? Wpsss_Multisite_UI::provenance_badge_html('bucket') : '';
+    $bucket_pill = Wenpai_Admin_UI::pill_html([
+        'state' => $view['configured'] ? 'ok' : '',
+        'text' => $opts['bucket'] !== '' ? $opts['bucket'] : __('未设置', 'wpsss'),
+    ]);
     echo Wenpai_Admin_UI::row_html([
         'class' => 'is-static',
+        'attrs' => ['id' => 'wpsss-row-bucket'],
         'icon_html' => Wpsss_Icons::vendor($driver, 'wenpai-ico'),
         'state' => $view['configured'] ? 'ok' : '',
         'title' => __('存储桶', 'wpsss'),
         'desc' => ($drivers[$driver] ?? $driver) . ' · ' . $region_label,
-        'pill' => [
-            'state' => $view['configured'] ? 'ok' : '',
-            'text' => $opts['bucket'] !== '' ? $opts['bucket'] : __('未设置', 'wpsss'),
-        ],
+        'right_html' => trim($bucket_prov . ' ' . $bucket_pill),
     ]);
 
     $domain_desc = $opts['custom_domain'] !== ''
@@ -214,14 +218,16 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
           </form>
         <?php endif;
         $toggle_ctl = (string) ob_get_clean();
+        $field_prov = class_exists('Wpsss_Multisite_UI', false) ? Wpsss_Multisite_UI::provenance_badge_html($field) : '';
         echo Wenpai_Admin_UI::row_html([
             'class' => 'is-action',
+            'attrs' => ['id' => 'wpsss-row-' . $field],
             'icon_html' => Wpsss_Icons::svg($copy['icon']),
             'state' => $on ? 'ok' : ($field === 'keep_local' ? 'warn' : ''),
             'title' => $copy['title'],
             'desc' => $copy['desc'],
             'tip' => $copy['tip'],
-            'control_html' => $toggle_ctl,
+            'control_html' => trim($field_prov . ' ' . $toggle_ctl),
         ]);
     }
 
@@ -235,8 +241,11 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
       </form>
     <?php
     $access_ctl = (string) ob_get_clean();
+    $url_prov = class_exists('Wpsss_Multisite_UI', false) ? Wpsss_Multisite_UI::provenance_badge_html('url_access') : '';
+    $access_ctl = trim($url_prov . ' ' . $access_ctl);
     echo Wenpai_Admin_UI::row_html([
         'class' => 'is-action',
+        'attrs' => ['id' => 'wpsss-row-url_access'],
         'icon_html' => Wpsss_Icons::svg('eye'),
         'state' => $url_access === 'signed' ? 'ok' : '',
         'title' => __('对象访问', 'wpsss'),

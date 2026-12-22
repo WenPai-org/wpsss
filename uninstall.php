@@ -10,6 +10,7 @@ require_once __DIR__ . '/includes/class-wpsss-options.php';
 $wpsss_clear_blog_runtime = static function (): void {
     if (function_exists('wp_clear_scheduled_hook')) {
         wp_clear_scheduled_hook('wpsss_offload_cron_event');
+        wp_clear_scheduled_hook('wenpai_core_usage_beacon_wpsss');
     }
     if (function_exists('delete_transient')) {
         delete_transient('wpsss_offload_runlock');
@@ -27,6 +28,8 @@ if (function_exists('is_multisite') && is_multisite()) {
         delete_site_option('wenpai_multisite_wpsss_network');
         delete_site_option('wenpai_multisite_wpsss_locked');
         delete_site_option('wenpai_multisite_wpsss_hide_subsite_menu');
+        delete_site_option('wpsss_ms_store');
+        delete_site_option('wenpai_core_hide_subsite_menu_wpsss');
     }
     if (function_exists('delete_site_transient')) {
         delete_site_transient('wpsss_update_meta');

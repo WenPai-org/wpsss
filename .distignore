@@ -1,0 +1,16 @@
+.git
+.gitignore
+.forgejo
+.tushuo
+docs
+tests
+scripts
+prototypes
+dist
+AGENTS.md
+GEMINI.md
+README.md
+CHANGELOG.md
+SECURITY.md
+wenpai-plugin.json
+class-wpsss-ops.php

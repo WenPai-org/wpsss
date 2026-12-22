@@ -119,6 +119,9 @@ final class Wpsss_Admin
 
     public function register_menu(): void
     {
+        if (class_exists('Wpsss_Multisite_Store', false) && Wpsss_Multisite_Store::should_hide_subsite_menu()) {
+            return;
+        }
         $display = Wpsss_Ecosystem::display();
         if (class_exists('Wenpai_Admin_Menu')) {
             Wenpai_Admin_Menu::register([
@@ -178,6 +181,9 @@ final class Wpsss_Admin
         if (isset($_GET['settings-updated']) || isset($_GET['saved'])) {
             $notice = $notice !== '' ? $notice : __('已保存。', 'wpsss');
             $level = $level !== '' ? $level : 'ok';
+        } elseif ($notice === '' && class_exists('Wpsss_Demo_Fixtures', false) && ($dn = Wpsss_Demo_Fixtures::active_notice()) !== null) {
+            $notice = $dn['text'];
+            $level = $dn['level'];
         }
 
         if ($tab === 'setup') {

@@ -330,6 +330,9 @@ trait Wpsss_Admin_Tools
      */
     private function stats_cached(): array
     {
+        if (class_exists('Wpsss_Demo_Fixtures', false) && ($demo_stats = Wpsss_Demo_Fixtures::overlay_stats()) !== null) {
+            return $demo_stats;
+        }
         $hit = get_transient('wpsss_stats_snapshot');
         if (is_array($hit)) {
             return $hit;
@@ -348,6 +351,9 @@ trait Wpsss_Admin_Tools
      */
     private function doctor_cached(array $opts): array
     {
+        if (class_exists('Wpsss_Demo_Fixtures', false) && ($demo_doc = Wpsss_Demo_Fixtures::overlay_doctor()) !== null) {
+            return $demo_doc;
+        }
         $key = 'wpsss_doctor_' . md5((string) wp_json_encode([
             'driver' => $opts['driver'] ?? '',
             'bucket' => $opts['bucket'] ?? '',
@@ -359,7 +365,7 @@ trait Wpsss_Admin_Tools
         if (is_array($hit)) {
             return $hit;
         }
-        $report = Wpsss_CLI::doctor_report($opts);
+        $report = Wpsss_CLI::doctor_report($opts, false);
         set_transient($key, $report, MINUTE_IN_SECONDS);
         return $report;
     }
