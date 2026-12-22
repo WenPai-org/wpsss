@@ -60,7 +60,7 @@ final class Wpsss_Admin
             [
                 'slug' => 'wpsss',
                 'menu_slug' => 'wpsss',
-                'homepage_url' => 'https://wpcy.com/object-storage',
+                'homepage_url' => 'https://wpcy.com/wpsss',
                 'docs_url' => 'https://wpcy.com/document',
             ]
         );

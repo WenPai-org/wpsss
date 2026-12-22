@@ -132,7 +132,7 @@ $updater = new WPSSS_Updater('wpsss/wpsss.php', '0.9.3', static function (string
                     'wpsss/wpsss.php' => [
                         'slug' => 'wpsss',
                         'version' => '0.9.4',
-                        'url' => 'https://wpcy.com/object-storage',
+                        'url' => 'https://wpcy.com/wpsss',
                         'package' => 'https://updates.wenpai.net/releases/wpsss-0.9.4.zip',
                         'icons' => ['svg' => 'https://updates.wenpai.net/bad.svg', '2x' => 'https://updates.wenpai.net/ok.png'],
                     ],

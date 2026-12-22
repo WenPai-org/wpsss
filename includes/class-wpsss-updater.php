@@ -23,7 +23,7 @@ final class WPSSS_Updater
 {
     public const VERSION = '2.0.0';
     public const API_URL = 'https://updates.wenpai.net/api/v1';
-    public const PLUGIN_HOME_URL = 'https://wpcy.com/object-storage';
+    public const PLUGIN_HOME_URL = 'https://wpcy.com/wpsss';
 
     /** @var string */
     private $plugin_file;
