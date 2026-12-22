@@ -12,8 +12,8 @@ from pathlib import Path
 
 PLUGIN_SLUG = "wpsss"
 MAIN_FILE = "wpsss.php"
-RUNTIME_ROOTS = ('assets/', 'includes/', 'templates/', 'lib/wenpai-admin-ui/')
-RUNTIME_FILES = {'wpsss.php', 'readme.txt', 'LICENSE'}
+RUNTIME_ROOTS = ('assets/', 'includes/', 'languages/', 'templates/', 'lib/wenpai-admin-ui/')
+RUNTIME_FILES = {'wpsss.php', 'readme.txt', 'uninstall.php', 'LICENSE', 'NOTICE'}
 FORBIDDEN_PREFIXES = (
     "lib/plugin-update-checker/",
     "lib/updatepulse-updater/",
@@ -53,6 +53,10 @@ def tracked_runtime_files() -> list[str]:
             names.append(name)
     if MAIN_FILE not in names:
         raise SystemExit(f"candidate zip missing main file {MAIN_FILE}")
+    if "languages/wpsss.pot" not in names:
+        raise SystemExit("candidate zip missing languages/wpsss.pot")
+    if "uninstall.php" not in names:
+        raise SystemExit("candidate zip missing uninstall.php")
     for name in names:
         if name.startswith(FORBIDDEN_PREFIXES):
             raise SystemExit(f"refusing path in zip: {name}")

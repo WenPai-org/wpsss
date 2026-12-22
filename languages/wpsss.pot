@@ -1,0 +1,2078 @@
+# Copyright (C) 2026 文派开源
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: 文派智储 0.9.3\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpsss\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-22T06:31:47+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wpsss\n"
+
+#. Plugin Name of the plugin
+#: wpsss.php
+#: includes/class-wpsss-abilities.php:56
+#: includes/class-wpsss-ecosystem.php:48
+#: includes/class-wpsss-ecosystem.php:133
+#: templates/admin/tab-help.php:10
+msgid "文派智储"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: wpsss.php
+msgid "https://wpcy.com/wpsss"
+msgstr ""
+
+#. Description of the plugin
+#: wpsss.php
+msgid "文派智储（WPSSS）：将媒体库附件自动同步至阿里云、腾讯云、S3 等对象存储与自定义加速域名，支持本地备份与原图保护。"
+msgstr ""
+
+#. Author of the plugin
+#: wpsss.php
+msgid "文派开源"
+msgstr ""
+
+#. Author URI of the plugin
+#: wpsss.php
+msgid "https://wpcy.com"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:40
+#: includes/abilities/trait-wpsss-abilities-definitions.php:41
+msgid "查看文派智储对象存储状态"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:42
+msgid "只读返回当前存储驱动、存储桶名称与区域（完全脱敏不含任何密钥）、CDN 域名、对象前缀、多站点隔离状态、媒体卸载率及异步队列统计。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:58
+#: includes/abilities/trait-wpsss-abilities-definitions.php:59
+msgid "运行文派智储只读健康体检"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:60
+msgid "运行只读健康体检，检查存储配置完整性、已卸载附件 prefix_mismatch、多站点 sites/{blog_id}/ 防撞键隔离校验及 woo_policy 私有签名保护状态。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:71
+msgid "抽检最近附件数量上限（1-80，默认 40）。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:84
+#: includes/abilities/trait-wpsss-abilities-definitions.php:85
+msgid "触发未卸载附件异步补传队列"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:86
+msgid "受控触发未卸载附件进入异步后台补传队列。支持 limit 数量上限（1-200），默认 dry_run 为 true 仅返回候选附件预演，显式传 dry_run 为 false 才正式挂载后台补传任务。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:97
+msgid "单次检索与入队的未卸载附件上限（1-200，默认 20）。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:102
+msgid "默认 true 仅预演不实际入队；传 false 才正式挂载异步队列。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:115
+#: includes/abilities/trait-wpsss-abilities-definitions.php:116
+msgid "更新文派智储白名单策略"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:117
+msgid "受控修改允许的白名单策略项（object_prefix、cdn_domain、woo_policy、auto_offload）。强制默认 dry_run 为 true 先预览变更前后 diff；严禁修改或关闭 keep_local，严禁读写任何密钥凭据。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:125
+msgid "对象路径前缀（首尾斜杠会自动清理；多站点子站仍会自动保留 sites/{blog_id}/ 防撞段）。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:129
+msgid "自定义 CDN 域名（需包含 https:// 或留空清除）。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:134
+msgid "WooCommerce 付费下载目录策略：exclude（不进桶）、private（私有进桶签名下载）或 off（普通公开）。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:138
+msgid "是否开启新上传附件自动卸载进桶。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-definitions.php:143
+msgid "默认 true 先预览变更前后 diff；确认无误后显式传 false 才写入配置。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:19
+#: includes/abilities/trait-wpsss-abilities-executors.php:93
+#: includes/abilities/trait-wpsss-abilities-executors.php:210
+#: includes/abilities/trait-wpsss-abilities-executors.php:288
+msgid "权限不足，需要 manage_options 权限。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:219
+msgid "limit 必须是不小于 1 的正整数。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:228
+msgid "对象存储尚未配置完成，无法挂载异步补传队列。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:292
+msgid "策略更新参数必须是对象。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:299
+msgid "禁止通过 AI 工具修改或关闭 keep_local（防止远端未核验前误删本地原图，须由管理员在后台人工确认）。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:309
+#, php-format
+msgid "不允许通过此工具读取或修改字段：%s。仅支持 object_prefix、cdn_domain、woo_policy、auto_offload。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:319
+msgid "请至少提供一个允许修改的白名单策略项（object_prefix、cdn_domain、woo_policy、auto_offload）。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:333
+msgid "当前多站点网络已锁定共享 CDN 自定义域，子站不可覆写。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:336
+msgid "当前多站点网络已锁定统一对象前缀，子站不可覆写。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:348
+msgid "object_prefix 必须是字符串。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:355
+msgid "cdn_domain 必须是字符串。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:360
+msgid "cdn_domain 必须是包含 http(s):// 的有效域名地址，或留空清除。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:370
+msgid "woo_policy 仅允许 exclude、private 或 off。"
+msgstr ""
+
+#: includes/abilities/trait-wpsss-abilities-executors.php:377
+msgid "auto_offload 必须是布尔值。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:95
+msgid "当前保存"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:109
+#: templates/admin/tab-settings.php:81
+#: templates/admin/tab-setup.php:52
+#: templates/admin/tab-setup.php:222
+msgid "站点场景"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:121
+#: templates/admin/tab-settings.php:115
+#: templates/admin/tab-setup.php:123
+msgid "云厂商"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:133
+msgid "桶名"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:134
+#: templates/admin/tab-setup.php:37
+#: templates/admin/tab-setup.php:38
+msgid "仅填写桶名"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:137
+msgid "读取桶信息"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:139
+msgid "正在读取"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:146
+#: templates/admin/tab-setup.php:145
+msgid "区域"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:147
+msgid "填写桶名与密钥后，可点击「读取桶信息」自动回填。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:148
+#: templates/admin/tab-setup.php:150
+msgid "国内"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:148
+#: templates/admin/tab-setup.php:150
+msgid "海外"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:154
+msgid "源区域"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:155
+msgid "使用传输加速时，仍按这个区域连接阿里云。可留空，默认杭州。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:164
+#: templates/admin/tab-settings.php:242
+#: templates/admin/tab-setup.php:165
+msgid "对象访问"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:165
+msgid "公开读须存储桶允许匿名访问。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:166
+#: templates/admin/tab-settings.php:246
+msgid "签名访问支持阿里云 OSS 与 S3 / TOS / GCS，其余厂商请使用公开读。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:167
+#: templates/admin/tab-settings.php:234
+#: templates/admin/tab-setup.php:167
+msgid "公开读"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:167
+#: includes/class-wpsss-ecosystem.php:297
+#: templates/admin/tab-overview.php:38
+#: templates/admin/tab-settings.php:234
+#: templates/admin/tab-setup.php:169
+msgid "签名访问"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:174
+msgid "签名有效期（秒）"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:175
+msgid "默认 3600 秒，最长 7 天。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:181
+msgid "S3 预设"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:182
+msgid "将自动填入默认 Endpoint。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:191
+msgid "Endpoint"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:192
+msgid "留空则按上方预设生成。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:198
+msgid "路径风格访问"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:199
+msgid "R2、MinIO 等平台通常需要启用。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:205
+#: templates/admin/tab-setup.php:161
+msgid "APPID（COS）"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:206
+msgid "创建桶的主账号 APPID。子账户的 APPID 无效。桶名已含 APPID 可留空。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:218
+#: templates/admin/tab-setup.php:163
+msgid "访问密钥 ID"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:219
+msgid "建议使用仅授予单桶权限的 RAM 子用户 AccessKey ID。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:224
+#: templates/admin/tab-setup.php:164
+msgid "访问密钥 Secret"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:225
+msgid "不会在页面中显示；留空保存时保持不变。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:230
+msgid "走内网"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:231
+msgid "网站服务器与存储桶在同一区域时可启用，减少公网流量消耗。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:236
+msgid "签名版本"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:237
+msgid "默认 V4。部分新区域只认 V4；旧对接可改回 V1。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:244
+msgid "凭证"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:245
+msgid "一般用 RAM 子用户密钥。网站服务器是阿里云 ECS 且绑了角色时，可选实例角色，不必再填密钥。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:252
+msgid "RAM 角色名"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:253
+msgid "留空由实例元数据自动返回。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:254
+msgid "仅阿里云 ECS 绑定实例角色时生效，临时密钥不会写入设置。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:263
+#: includes/class-wpsss-ecosystem.php:299
+#: templates/admin/tab-overview.php:38
+#: templates/admin/tab-settings.php:171
+msgid "自定义域名"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:264
+msgid "七牛云必须填写 HTTPS 自定义域名。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:265
+msgid "访客看到的媒体地址。只要 CDN 已经指向存储桶，填它的 HTTPS 地址即可，不限定厂商。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:270
+msgid "对象前缀 / 子目录"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:271
+msgid "相当于对象路径前缀，如 media。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:276
+msgid "自动重命名"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:277
+msgid "上传时自动重命名，降低直链被猜测的风险。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:279
+msgid "不改文件名"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:281
+msgid "时间戳+随机"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:287
+msgid "图片样式"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:288
+msgid "填写后接到每张图片地址后面，由存储桶做缩放或质量处理。以 ? 开头视为查询参数，例如 ?x-oss-process=image/quality,q_80。GIF 与 SVG 不会追加。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:293
+#: templates/admin/tab-settings.php:196
+msgid "原图保护"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:294
+msgid "未填写图片样式时不生效。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:295
+msgid "打开后，媒体库和文章里的原图也会带上上面的样式，避免访客直接打开未处理的原图。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:300
+msgid "不进桶的扩展名"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:301
+msgid "逗号分隔。php、htaccess 等可执行文件始终拒绝。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:306
+msgid "付费下载目录"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:307
+msgid "作用于 uploads/woocommerce_uploads 商品文件。不进桶=留在服务器，靠本地权限拦截；私有进桶=对象不公开，下载地址带签名；照常=跟随全站设置。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:309
+msgid "不进桶（推荐）"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:310
+msgid "私有进桶，下载走签名"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:311
+msgid "照常进桶"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:317
+msgid "远端已有则跳过"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:318
+msgid "补传前先检查桶里是否已有同名对象；已有则跳过，不覆盖。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:324
+msgid "写入对象响应头。留空则公开读 30 天、签名访问 1 小时。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:329
+msgid "额外改写来源"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:330
+msgid "迁移域名时，在此填写原 CDN 地址。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:334
+msgid "COS 数据万象"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:335
+msgid "压缩与文档预览追加到 URL。内容审核会检查新评论。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:342
+msgid "图片极智压缩 / webp"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:347
+msgid "文档预览参数"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:352
+#: includes/class-wpsss-wpmind.php:196
+msgid "内容审核"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:372
+msgid "已填入建议值，请点「保存设置」。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:389
+msgid "未知厂商。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:401
+msgid "探测地址不能指向内网、回环或链路本地地址。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-settings.php:414
+msgid "请先填写桶名与密钥；已保存的密钥可留空。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-tools.php:12
+#: includes/admin/trait-wpsss-admin-tools.php:22
+#: includes/admin/trait-wpsss-admin-tools.php:33
+#: includes/admin/trait-wpsss-admin-tools.php:46
+#: includes/admin/trait-wpsss-admin-tools.php:59
+#: includes/admin/trait-wpsss-admin-tools.php:75
+#: includes/admin/trait-wpsss-admin-tools.php:110
+#: includes/admin/trait-wpsss-admin-tools.php:155
+#: includes/admin/trait-wpsss-admin-transfer.php:12
+#: includes/admin/trait-wpsss-admin-transfer.php:37
+#: includes/admin/trait-wpsss-admin-transfer.php:175
+#: includes/admin/trait-wpsss-admin-transfer.php:191
+#: includes/admin/trait-wpsss-admin-transfer.php:275
+#: includes/admin/trait-wpsss-admin-transfer.php:291
+msgid "权限不足。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-tools.php:92
+#: includes/admin/trait-wpsss-admin-transfer.php:66
+#: includes/admin/trait-wpsss-admin-transfer.php:132
+msgid "没有权限。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-tools.php:184
+msgid "请填写桶名与访问密钥。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-tools.php:187
+msgid "已保存桶与密钥。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-tools.php:193
+msgid "设置向导已完成。"
+msgstr ""
+
+#: includes/admin/trait-wpsss-admin-transfer.php:31
+msgid "已写入并删除探测对象。"
+msgstr ""
+
+#: includes/class-wpsss-abilities.php:57
+msgid "文派智储（WPSSS）对象存储状态读取、只读健康体检、异步补传队列与安全策略治理能力。"
+msgstr ""
+
+#: includes/class-wpsss-admin.php:179
+msgid "已保存。"
+msgstr ""
+
+#: includes/class-wpsss-admin.php:189
+msgid "请先完成桶与密钥。"
+msgstr ""
+
+#: includes/class-wpsss-admin.php:238
+#: templates/admin/tab-help.php:80
+msgid "使用文档"
+msgstr ""
+
+#: includes/class-wpsss-admin.php:240
+#: templates/admin/tab-help.php:36
+msgid "帮助"
+msgstr ""
+
+#: includes/class-wpsss-admin.php:243
+msgid "反馈"
+msgstr ""
+
+#: includes/class-wpsss-admin.php:249
+msgid "退出向导"
+msgstr ""
+
+#: includes/class-wpsss-admin.php:252
+#: templates/admin/tab-help.php:164
+#: templates/admin/tab-overview.php:17
+msgid "概览"
+msgstr ""
+
+#: includes/class-wpsss-admin.php:253
+#: templates/admin/tab-overview.php:79
+#: templates/admin/tab-settings.php:30
+msgid "设置"
+msgstr ""
+
+#: includes/class-wpsss-admin.php:254
+#: templates/admin/tab-help.php:176
+#: templates/admin/tab-tools.php:35
+msgid "工具"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:182
+#: templates/admin/tab-overview.php:32
+#: templates/admin/tab-setup.php:218
+msgid "已连接"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:182
+#: includes/class-wpsss-ecosystem.php:219
+msgid "待配置"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:184
+msgid "打开设置"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:184
+msgid "配置存储桶"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:206
+msgid "当前版本"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:214
+msgid "存储驱动"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:218
+msgid "连接状态"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:223
+#: templates/admin/tab-overview.php:55
+#: templates/admin/tab-settings.php:184
+msgid "本地备份"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:224
+#: includes/class-wpsss-ecosystem.php:314
+#: templates/admin/tab-overview.php:57
+#: templates/admin/tab-settings.php:205
+#: templates/admin/tab-settings.php:207
+#: templates/admin/tab-settings.php:213
+msgid "已开启"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:224
+#: includes/class-wpsss-ecosystem.php:314
+#: templates/admin/tab-overview.php:57
+#: templates/admin/tab-settings.php:205
+#: templates/admin/tab-settings.php:207
+#: templates/admin/tab-settings.php:213
+msgid "未开启"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:237
+msgid "环境与支持信息"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:238
+msgid "提交排查时可一键复制以下摘要"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:243
+msgid "仅包含版本号、存储驱动与连接摘要，不含访问密钥或桶名。"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:301
+#: templates/admin/tab-overview.php:38
+msgid "默认域名"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:306
+#, php-format
+msgid "%1$s · 已连接（%2$s）"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:307
+#, php-format
+msgid "%s · 待配置"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:311
+#, php-format
+msgid "%1$s · %2$s · 本地备份%3$s"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:316
+#, php-format
+msgid "当前驱动 %s，尚未完成存储桶与密钥配置"
+msgstr ""
+
+#: includes/class-wpsss-ecosystem.php:340
+msgid "未知"
+msgstr ""
+
+#: includes/class-wpsss-history.php:64
+#: includes/class-wpsss-history.php:146
+#, php-format
+msgid "删 %d 个对象"
+msgstr ""
+
+#: includes/class-wpsss-history.php:64
+#: includes/class-wpsss-history.php:147
+msgid "删远端对象"
+msgstr ""
+
+#: includes/class-wpsss-history.php:70
+#: includes/class-wpsss-history.php:153
+msgid "拉回并删除桶内对象"
+msgstr ""
+
+#: includes/class-wpsss-history.php:70
+#: includes/class-wpsss-history.php:154
+#: includes/class-wpsss-media.php:133
+#: includes/class-wpsss-media.php:151
+#: includes/class-wpsss-media.php:282
+#: templates/admin/part-tools-move.php:35
+msgid "拉回本地"
+msgstr ""
+
+#: includes/class-wpsss-history.php:94
+msgid "进桶"
+msgstr ""
+
+#: includes/class-wpsss-history.php:95
+msgid "上传"
+msgstr ""
+
+#: includes/class-wpsss-history.php:96
+#: templates/admin/part-tools-move.php:135
+msgid "拉回"
+msgstr ""
+
+#: includes/class-wpsss-history.php:97
+msgid "删除桶内对象"
+msgstr ""
+
+#: includes/class-wpsss-history.php:98
+#: includes/class-wpsss-media.php:103
+#: includes/class-wpsss-media.php:206
+#: includes/class-wpsss-media.php:302
+msgid "失败"
+msgstr ""
+
+#: includes/class-wpsss-history.php:189
+#, php-format
+msgid "附件 #%d"
+msgstr ""
+
+#: includes/class-wpsss-history.php:190
+msgid "附件"
+msgstr ""
+
+#: includes/class-wpsss-media.php:87
+#: includes/class-wpsss-media.php:201
+#: includes/class-wpsss-media.php:250
+msgid "对象存储"
+msgstr ""
+
+#: includes/class-wpsss-media.php:97
+msgid "未连接"
+msgstr ""
+
+#: includes/class-wpsss-media.php:110
+#: includes/class-wpsss-media.php:204
+#: includes/class-wpsss-media.php:301
+#: templates/admin/part-tools-check.php:77
+msgid "已进桶"
+msgstr ""
+
+#: includes/class-wpsss-media.php:115
+#: includes/class-wpsss-media.php:205
+#: includes/class-wpsss-media.php:302
+#: templates/admin/part-tools-check.php:77
+msgid "未进桶"
+msgstr ""
+
+#: includes/class-wpsss-media.php:133
+msgid "确认把此附件拉回本地？本地已有同名文件时，会先把旧文件改名为「原名-local-时间戳」保留，再写入桶里的那份。"
+msgstr ""
+
+#: includes/class-wpsss-media.php:140
+#: includes/class-wpsss-media.php:150
+#: includes/class-wpsss-media.php:294
+msgid "补传到桶"
+msgstr ""
+
+#: includes/class-wpsss-media.php:203
+msgid "对象存储（全部）"
+msgstr ""
+
+#: includes/class-wpsss-media.php:272
+msgid "打开地址"
+msgstr ""
+
+#: includes/class-wpsss-media.php:285
+msgid "确认把此附件拉回本地？已有同名文件会旁路改名成 原名-local-时间，再写入桶里那份。"
+msgstr ""
+
+#: includes/class-wpsss-media.php:287
+msgid "从媒体库永久删除此附件时，桶内对象会一并删除。"
+msgstr ""
+
+#: includes/class-wpsss-media.php:323
+msgid "已进桶。"
+msgstr ""
+
+#: includes/class-wpsss-media.php:323
+msgid "上传失败，请检查本地文件与桶权限。"
+msgstr ""
+
+#: includes/class-wpsss-media.php:330
+msgid "已拉回本地。"
+msgstr ""
+
+#: includes/class-wpsss-media.php:330
+msgid "拉回失败，请检查桶权限与本地磁盘。"
+msgstr ""
+
+#: includes/class-wpsss-media.php:340
+#, php-format
+msgid "批量操作：成功 %d，失败 %d。"
+msgstr ""
+
+#: includes/class-wpsss-wpmind.php:194
+msgid "文派智储（WPSSS）"
+msgstr ""
+
+#: includes/class-wpsss-wpmind.php:195
+msgid "云端媒体与内容安全审核已联动文派心思。"
+msgstr ""
+
+#: includes/cli/trait-wpsss-cli-doctor.php:241
+msgid "存在阻断项"
+msgstr ""
+
+#: includes/cli/trait-wpsss-cli-doctor.php:243
+msgid "有警告"
+msgstr ""
+
+#: includes/cli/trait-wpsss-cli-doctor.php:245
+msgid "运行正常"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:18
+#, php-format
+msgid "%d 项阻断，须先处理"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:20
+#, php-format
+msgid " · %d 项警告"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:23
+#, php-format
+msgid "%d 项警告，建议查看"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:25
+msgid "检查通过"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:33
+#: templates/admin/part-doctor-card.php:45
+msgid "运行体检"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:52
+msgid "展开明细"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:53
+msgid "收起明细"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:62
+msgid "阻断"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:65
+msgid "警告"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:69
+msgid "正常"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:75
+msgid "要验证密钥与权限，请到工具页做一次测试连通。"
+msgstr ""
+
+#: templates/admin/part-doctor-card.php:76
+#: templates/admin/part-tools-daily.php:10
+#: templates/admin/part-tools-daily.php:18
+#: templates/admin/tab-help.php:107
+#: templates/admin/tab-overview.php:80
+#: templates/admin/tab-setup.php:238
+msgid "测试连通"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:10
+msgid "媒体体检"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:10
+msgid "只读扫描最近一批附件：本地文件缺失、访问域名不一致、仍是 http 明文、带失败标记、存储路径前缀不符。"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:41
+#: templates/admin/part-tools-check.php:97
+msgid "到「工具 → 迁移」，选「只补缺失」拉回"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:44
+msgid "前缀不符的附件先不要拉回：到云厂商控制台核对存储路径，或把插件里的前缀改回原值。"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:52
+msgid "只读检查，不改数据库、不动桶内文件。每次最多检查最近 40 个。"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:53
+msgid "扫描附件"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:59
+msgid "诊断一条地址"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:59
+msgid "粘贴附件 ID 或完整 URL，看它是不是媒体库里的、主机对不对、本地还在不在。"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:66
+msgid "附件 ID 或 URL"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:66
+msgid "例如 128，或 https://cdn.yoursite.cn/2026/09/a.jpg"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:78
+#: templates/admin/part-tools-check.php:90
+msgid "无"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:79
+msgid "与当前设置不一致"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:82
+msgid "没有对应附件"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:89
+msgid "还在"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:89
+msgid "缺失"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:102
+msgid "只读。主题直传或不在媒体库的文件会提示找不到。"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:103
+msgid "开始诊断"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:109
+msgid "抽检远端对象"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:109
+msgid "对已进桶的附件执行 HEAD 请求。媒体库显示已进桶、但桶里查不到该对象，通常是对象被手动删除，或换过存储桶。"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:130
+msgid "每批最多 10 个，不删除任何对象。"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:131
+msgid "抽检远端"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:137
+#: templates/admin/part-tools-check.php:150
+msgid "清除失败标记"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:137
+msgid "只去掉错误提示，不会重新上传。之后可在日常里重试失败项。"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:144
+msgid "我确认清除失败标记"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:147
+msgid "每批最多 50 条。"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:149
+msgid "去日常重试"
+msgstr ""
+
+#: templates/admin/part-tools-check.php:150
+msgid "确认清除失败标记？不会重新上传。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:10
+msgid "向存储桶写入探测对象并立即删除，用于验证密钥与权限。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:17
+msgid "测试不产生费用，也不会留下文件。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:27
+msgid "补传已有附件"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:53
+#, php-format
+msgid "待补传 %d 个，其中 %d 个上次失败。失败项会自动退出队列，点「重试失败项」单独处理。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:55
+#, php-format
+msgid "接着上次的位置（编号 %d）继续，从新到旧。关掉页面，后台每分钟最多补 2 个。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:57
+msgid "开始后一次传一个。关掉页面，后台每分钟最多补 2 个，补完自动停；点「暂停」立即全停。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:59
+#, php-format
+msgid "待补传已清完，剩 %d 个失败项。到「工具 → 排障」查明原因，再点「重试失败项」。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:61
+msgid "全部附件已进桶，新上传会自动进桶。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:66
+msgid "清掉续传位置，下一轮从最新的附件重新扫起；已进桶的会自动跳过。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:66
+#: templates/admin/part-tools-move.php:131
+msgid "从最新开始"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:68
+#: templates/admin/part-tools-move.php:134
+msgid "暂停"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:69
+msgid "开始补传"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:76
+#, php-format
+msgid "后台自动补传已停：剩 %d 个附件连续失败 3 次以上。请到「工具 → 排障」查明原因，再用下方按钮重试。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:87
+#, php-format
+msgid "有 %d 个附件进桶失败。点「重试失败项」只处理它们。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:88
+msgid "重试失败项"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:95
+msgid "操作记录"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:95
+msgid "最近 50 条上传、失败、删除与拉回的操作记录。"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:101
+msgid "暂无记录"
+msgstr ""
+
+#: templates/admin/part-tools-daily.php:102
+msgid "补传、拉回或删除附件后将显示在此。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:15
+msgid "只补缺失"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:16
+msgid "仅当 uploads 目录缺少对应文件时从存储桶下载；已有文件保持不变，不修改对外 URL。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:21
+msgid "旧文件改名保留"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:22
+msgid "先把现有本地文件改名为「原名-local-时间戳」保留，再写入桶里的文件；媒体库条目与存储路径不变。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:23
+msgid "我确认先把已有本地文件改名保留，再写入桶里的文件"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:24
+msgid "已有本地文件会先改名为「原名-local-时间戳」保留，再写入桶里的文件。是否继续？"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:27
+msgid "覆盖"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:28
+msgid "用存储桶中的文件直接替换 uploads 中的同名文件；替换后无法从回收站恢复。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:29
+msgid "我确认覆盖 uploads 中的同名文件"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:30
+msgid "将覆盖 uploads 中的同名文件，且无法从回收站恢复；默认不删除存储桶对象。是否继续？"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:35
+msgid "把桶里的文件下载回服务器的 uploads 目录。请先选择范围，再选择本地已有同名文件时的处理方式。默认只写磁盘，对外地址仍指向存储桶。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:41
+#: templates/admin/part-tools-move.php:42
+msgid "选择范围"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:45
+msgid "批量拉回"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:49
+msgid "单个附件"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:53
+msgid "仅处理指定的一个附件。编号可在「媒体 → 媒体库」中打开文件后查看（例如 128）。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:54
+msgid "对已进桶的附件按媒体库编号从新到旧拉回，一次拉一个；关掉页面即停，再点「拉回」可继续。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:57
+msgid "媒体库编号"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:58
+msgid "附件编号，可在媒体库打开文件后，从地址栏或右侧详情中查看。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:62
+#: templates/admin/part-tools-move.php:63
+msgid "本地已有文件时"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:78
+#, php-format
+msgid "已拉回 %d"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:80
+#, php-format
+msgid "失败 %d"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:83
+msgid "对外地址仍指向存储桶"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:86
+#, php-format
+msgid "将写入 %d"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:87
+#, php-format
+msgid "跳过 %d"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:89
+#, php-format
+msgid "改名保留 %d"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:93
+#, php-format
+msgid "前缀不符 %d"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:100
+msgid "还要永久删除桶内对象"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:105
+msgid "桶里没有回收站。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:105
+msgid "对象存储控制台通常也无法恢复。文章、缩略图、付费下载若仍指向桶地址，删除后前台图片将立即无法显示。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:105
+msgid "WooCommerce 付费下载若仍指向桶地址，删除对象将影响订单交付。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:107
+msgid "先做完这三步，再勾下面："
+msgstr ""
+
+#: templates/admin/part-tools-move.php:109
+msgid "先不要勾删除，只拉回本地。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:110
+msgid "到媒体库打开文件，确认能看、体积正常。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:112
+msgid "确认本地备份仍开着，或你已经另存了一份。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:113
+msgid "本地备份已关。请另存一份能打开的文件，再删桶。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:116
+msgid "本地已经打开核对过，可以丢掉桶里那份"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:124
+#, php-format
+msgid "已处理到编号 %d，下一批从编号更小的附件继续。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:126
+msgid "建议先预览再执行。仅写入磁盘，对外 URL 默认仍指向存储桶。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:131
+msgid "清掉续传位置，下一轮从最新的附件重新扫起；本地已有的会按上面的规则处理。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:133
+#: templates/admin/part-tools-move.php:185
+msgid "预览"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:135
+msgid "拉回并删除"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:142
+msgid "改写文章中的媒体地址"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:142
+msgid "只替换你填写的来源地址。会写入正文、摘要和文章自定义字段（post meta，含序列化数据）。不会改网站设置（options）、主题设置（theme_mods）和磁盘上的 CSS。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:149
+msgid "来源地址"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:149
+msgid "必须填写要替换的旧地址，例如本站 uploads 或旧 CDN。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:153
+msgid "目标地址"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:153
+msgid "留空则使用当前对外地址"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:158
+msgid "写入正文、摘要和文章自定义字段（post meta，含序列化数据），插件不能撤销。不会改网站设置（options）、主题设置（theme_mods）和磁盘上的 CSS。写完请清页面缓存和 CDN。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:160
+msgid "备份：先点预览看命中篇数。写入前用主机面板、备份插件或 wp db export 留一份数据库。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:171
+msgid "已改写"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:171
+msgid "预览结果"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:176
+#, php-format
+msgid "示例附件 #%s"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:180
+msgid "我已经预览过，并且有数据库备份"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:183
+msgid "没有预览结果时，不要写入。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:186
+msgid "写入数据库"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:193
+#: templates/admin/part-tools-move.php:213
+msgid "解除进桶标记"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:193
+msgid "插件不再改写这些附件。桶内对象保留。用于迁走插件或换对接方式。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:201
+msgid "只去掉插件的进桶标记，不删除桶内对象。前台可能改回本地 uploads 地址。改完请清页面缓存。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:204
+msgid "备份：本地备份已开启，前台通常会改回 uploads 地址。请先确认本地文件仍在。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:205
+msgid "备份：本地备份已关闭。解除后若本地无文件，前台图片可能无法显示。请先拉回，或确认本地仍有副本。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:208
+msgid "我明白前台会改回本地地址"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:209
+msgid "我确认本地仍有文件，或接受前台图片可能无法显示"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:212
+msgid "每批最多 20 个，不会删除桶内对象。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:219
+msgid "导出设置"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:219
+msgid "下载不含密钥的 JSON，便于备份或在另一站点对照。密钥不会写入文件。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:226
+msgid "AccessKey 与 Secret 不会出现在导出文件中。"
+msgstr ""
+
+#: templates/admin/part-tools-move.php:227
+msgid "导出 JSON"
+msgstr ""
+
+#: templates/admin/tab-help.php:37
+#: templates/admin/tab-overview.php:18
+msgid "媒体进桶，网页仍从自己的服务器打开。"
+msgstr ""
+
+#: templates/admin/tab-help.php:40
+msgid "查看概览"
+msgstr ""
+
+#: templates/admin/tab-help.php:45
+#: templates/admin/tab-overview.php:25
+msgid "开始设置向导"
+msgstr ""
+
+#: templates/admin/tab-help.php:64
+msgid "存储设置"
+msgstr ""
+
+#: templates/admin/tab-help.php:64
+msgid "设置向导"
+msgstr ""
+
+#: templates/admin/tab-help.php:66
+msgid "调整开关、自定义域名与存储桶参数"
+msgstr ""
+
+#: templates/admin/tab-help.php:67
+msgid "按 4 步向导完成云厂商与密钥配置"
+msgstr ""
+
+#: templates/admin/tab-help.php:72
+msgid "连通测试与工具"
+msgstr ""
+
+#: templates/admin/tab-help.php:73
+msgid "运行探测、批量补传、排障与迁移工具"
+msgstr ""
+
+#: templates/admin/tab-help.php:81
+msgid "查阅完整配置教程与排障手册"
+msgstr ""
+
+#: templates/admin/tab-help.php:88
+msgid "图文教程"
+msgstr ""
+
+#: templates/admin/tab-help.php:89
+msgid "补传说明"
+msgstr ""
+
+#: templates/admin/tab-help.php:90
+msgid "更多问题看排障文档"
+msgstr ""
+
+#: templates/admin/tab-help.php:91
+msgid "完整命令手册"
+msgstr ""
+
+#: templates/admin/tab-help.php:95
+msgid "快速开始"
+msgstr ""
+
+#: templates/admin/tab-help.php:96
+msgid "首次配置按以下顺序完成。"
+msgstr ""
+
+#: templates/admin/tab-help.php:101
+msgid "填写桶与密钥"
+msgstr ""
+
+#: templates/admin/tab-help.php:102
+msgid "跟随设置向导选择云厂商并保存桶名、区域与访问密钥；也可在高级设置中手动填写。"
+msgstr ""
+
+#: templates/admin/tab-help.php:103
+msgid "开始向导"
+msgstr ""
+
+#: templates/admin/tab-help.php:108
+msgid "在工具页写入并删除探测对象，确认密钥与权限正确。"
+msgstr ""
+
+#: templates/admin/tab-help.php:109
+msgid "前往工具"
+msgstr ""
+
+#: templates/admin/tab-help.php:112
+msgid "上传媒体"
+msgstr ""
+
+#: templates/admin/tab-help.php:113
+msgid "新上传的附件会自动进桶；已有附件在工具页点「开始补传」，关掉页面后台也会继续。"
+msgstr ""
+
+#: templates/admin/tab-help.php:122
+msgid "完整文档"
+msgstr ""
+
+#: templates/admin/tab-help.php:123
+msgid "每篇教程都在 wpcy.com 文档站，持续更新。"
+msgstr ""
+
+#: templates/admin/tab-help.php:127
+msgid "入门与配置"
+msgstr ""
+
+#: templates/admin/tab-help.php:129
+msgid "五分钟上手"
+msgstr ""
+
+#: templates/admin/tab-help.php:130
+msgid "选择云厂商与站点场景"
+msgstr ""
+
+#: templates/admin/tab-help.php:131
+msgid "密钥安全与最小权限"
+msgstr ""
+
+#: templates/admin/tab-help.php:132
+msgid "公开读与签名 URL"
+msgstr ""
+
+#: templates/admin/tab-help.php:133
+msgid "自定义域名与 CDN"
+msgstr ""
+
+#: templates/admin/tab-help.php:137
+msgid "日常使用"
+msgstr ""
+
+#: templates/admin/tab-help.php:139
+msgid "上传与补传"
+msgstr ""
+
+#: templates/admin/tab-help.php:140
+msgid "大文件分片"
+msgstr ""
+
+#: templates/admin/tab-help.php:141
+msgid "WooCommerce 付费下载"
+msgstr ""
+
+#: templates/admin/tab-help.php:142
+msgid "拉回本地与卸载"
+msgstr ""
+
+#: templates/admin/tab-help.php:146
+msgid "进阶与排障"
+msgstr ""
+
+#: templates/admin/tab-help.php:148
+msgid "迁移与地址改写"
+msgstr ""
+
+#: templates/admin/tab-help.php:149
+msgid "WP-CLI 手册"
+msgstr ""
+
+#: templates/admin/tab-help.php:150
+msgid "体检与排障"
+msgstr ""
+
+#: templates/admin/tab-help.php:151
+#: templates/admin/tab-help.php:183
+msgid "常见问题速答"
+msgstr ""
+
+#: templates/admin/tab-help.php:159
+msgid "后台页面"
+msgstr ""
+
+#: templates/admin/tab-help.php:160
+msgid "概览、设置、工具各负责什么。"
+msgstr ""
+
+#: templates/admin/tab-help.php:165
+msgid "当前连接状态、对外地址、本地备份与运行体检摘要。"
+msgstr ""
+
+#: templates/admin/tab-help.php:168
+msgid "设置 · 简单"
+msgstr ""
+
+#: templates/admin/tab-help.php:169
+msgid "当前组合与日常开关；保存后即时生效。"
+msgstr ""
+
+#: templates/admin/tab-help.php:172
+msgid "设置 · 高级"
+msgstr ""
+
+#: templates/admin/tab-help.php:173
+msgid "云厂商、桶名、区域、密钥、对象前缀、图片样式等完整选项。"
+msgstr ""
+
+#: templates/admin/tab-help.php:177
+msgid "分日常、排障、迁移三组。高危操作须勾选并弹窗确认。"
+msgstr ""
+
+#: templates/admin/tab-help.php:185
+msgid "最常见的六个使用与排障问题。"
+msgstr ""
+
+#: templates/admin/tab-help.php:186
+msgid "最常见的六个问题；完整排障见文档。"
+msgstr ""
+
+#: templates/admin/tab-help.php:190
+msgid "上传后前台图片无法显示"
+msgstr ""
+
+#: templates/admin/tab-help.php:191
+msgid "公开读模式下确认桶允许匿名访问或已配 HTTPS 自定义域名；签名模式由插件生成签名 URL。匿名 403 属预期。"
+msgstr ""
+
+#: templates/admin/tab-help.php:194
+msgid "已有附件如何进桶"
+msgstr ""
+
+#: templates/admin/tab-help.php:195
+msgid "工具 → 日常 → 开始补传。一次传一个，可暂停，关页后台继续。"
+msgstr ""
+
+#: templates/admin/tab-help.php:198
+msgid "为什么点图片变成下载"
+msgstr ""
+
+#: templates/admin/tab-help.php:199
+msgid "阿里云 2019 年后默认域名常强制下载。绑定 HTTPS 自定义域名或改签名访问。"
+msgstr ""
+
+#: templates/admin/tab-help.php:202
+msgid "文章里仍是旧的 uploads 地址"
+msgstr ""
+
+#: templates/admin/tab-help.php:203
+msgid "插件渲染期会自动改写已进桶附件的地址；要把地址写进数据库，用迁移页的改写工具，先预览再写入。"
+msgstr ""
+
+#: templates/admin/tab-help.php:206
+msgid "拉回会不会删掉桶里的文件"
+msgstr ""
+
+#: templates/admin/tab-help.php:207
+msgid "默认不会。勾选删除会出现红色警示与三步核对，桶里没有回收站，确认后再操作。"
+msgstr ""
+
+#: templates/admin/tab-help.php:210
+msgid "想停用插件但先不删桶"
+msgstr ""
+
+#: templates/admin/tab-help.php:211
+msgid "用「解除进桶标记」。插件不再改写这些附件，对象留在桶里。"
+msgstr ""
+
+#: templates/admin/tab-help.php:219
+msgid "在已激活插件的站点上可用。"
+msgstr ""
+
+#: templates/admin/tab-help.php:223
+msgid "常用命令"
+msgstr ""
+
+#: templates/admin/tab-help.php:227
+msgid "复制命令"
+msgstr ""
+
+#: templates/admin/tab-help.php:229
+msgid "密钥请通过环境文件配置，不要在命令行明文传递。"
+msgstr ""
+
+#: templates/admin/tab-help.php:235
+msgid "支持范围说明"
+msgstr ""
+
+#: templates/admin/tab-help.php:236
+msgid "使用前可先了解以下运行条件与大文件边界。"
+msgstr ""
+
+#: templates/admin/tab-help.php:240
+msgid "单站点运行"
+msgstr ""
+
+#: templates/admin/tab-help.php:241
+msgid "当前面向单站点 WordPress 环境，请在具体站点后台启用，避免在多站点网络层启用。"
+msgstr ""
+
+#: templates/admin/tab-help.php:244
+msgid "大文件分片上传"
+msgstr ""
+
+#: templates/admin/tab-help.php:245
+msgid "阿里云 OSS 与 S3 兼容厂商支持 32MB 以上分片上传；COS / OBS / 七牛云采用单请求上传（超时按体积放大），百兆以上文件建议选用 OSS 或 S3 兼容存储。"
+msgstr ""
+
+#: templates/admin/tab-help.php:266
+msgid "提供菜单收纳与品牌白标继承，并在服务页与诊断页汇总对象存储状态。"
+msgstr ""
+
+#: templates/admin/tab-help.php:267
+msgid "承接文本与媒体内容安全审核，审核请求与用量在文派心思统一统计。"
+msgstr ""
+
+#: templates/admin/tab-help.php:268
+msgid "接入对象存储状态查询、只读体检与异步补传等远程运维工具。"
+msgstr ""
+
+#: templates/admin/tab-help.php:269
+msgid "本地字体切片包变动时自动上传或清理至对象存储与加速域。"
+msgstr ""
+
+#: templates/admin/tab-help.php:270
+msgid "导入模板图片进入媒体库时自动同步至对象存储并输出加速地址。"
+msgstr ""
+
+#: templates/admin/tab-overview.php:25
+msgid "尚未连接存储桶"
+msgstr ""
+
+#: templates/admin/tab-overview.php:25
+msgid "跟随 4 步设置向导填写桶与密钥，或在高级设置中手动配置。"
+msgstr ""
+
+#: templates/admin/tab-overview.php:25
+msgid "高级设置"
+msgstr ""
+
+#: templates/admin/tab-overview.php:29
+msgid "运行状态"
+msgstr ""
+
+#: templates/admin/tab-overview.php:33
+#: templates/admin/tab-settings.php:159
+#: templates/admin/tab-setup.php:216
+msgid "存储桶"
+msgstr ""
+
+#: templates/admin/tab-overview.php:40
+#: templates/admin/tab-settings.php:172
+msgid "填写自定义域名"
+msgstr ""
+
+#: templates/admin/tab-overview.php:46
+#: templates/admin/tab-settings.php:177
+msgid "对外地址"
+msgstr ""
+
+#: templates/admin/tab-overview.php:47
+#: templates/admin/tab-settings.php:169
+msgid "未设置自定义域名时，前台将使用存储桶默认域名。"
+msgstr ""
+
+#: templates/admin/tab-overview.php:56
+#: templates/admin/tab-settings.php:185
+msgid "文件进桶后仍留在 uploads"
+msgstr ""
+
+#: templates/admin/tab-overview.php:56
+msgid "仅对象存储中保留文件"
+msgstr ""
+
+#: templates/admin/tab-overview.php:64
+msgid "补传"
+msgstr ""
+
+#: templates/admin/tab-overview.php:70
+msgid "媒体库附件"
+msgstr ""
+
+#: templates/admin/tab-overview.php:77
+msgid "开关与密钥在设置页。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:31
+msgid "桶与密钥保存后生效；开关仍即时生效。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:31
+msgid "开关即时生效。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:34
+msgid "首次配置？"
+msgstr ""
+
+#: templates/admin/tab-settings.php:37
+msgid "走 4 步设置向导"
+msgstr ""
+
+#: templates/admin/tab-settings.php:51
+msgid "显示"
+msgstr ""
+
+#: templates/admin/tab-settings.php:54
+msgid "简单"
+msgstr ""
+
+#: templates/admin/tab-settings.php:55
+msgid "高级"
+msgstr ""
+
+#: templates/admin/tab-settings.php:60
+#: templates/admin/tab-settings.php:279
+msgid "保存设置"
+msgstr ""
+
+#: templates/admin/tab-settings.php:69
+msgid "恢复已保存值"
+msgstr ""
+
+#: templates/admin/tab-settings.php:82
+msgid "仅调整推荐厂商列表，不会更改已保存的存储桶。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:106
+msgid "应用所选场景"
+msgstr ""
+
+#: templates/admin/tab-settings.php:116
+msgid "请选择与存储桶对应的厂商。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:122
+msgid "点击更换厂商"
+msgstr ""
+
+#: templates/admin/tab-settings.php:124
+msgid "更换"
+msgstr ""
+
+#: templates/admin/tab-settings.php:124
+msgid "收起"
+msgstr ""
+
+#: templates/admin/tab-settings.php:152
+msgid "当前组合"
+msgstr ""
+
+#: templates/admin/tab-settings.php:153
+msgid "更换云厂商或密钥，请切换到高级模式。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:163
+msgid "未设置"
+msgstr ""
+
+#: templates/admin/tab-settings.php:186
+msgid "默认开启以保障故障可恢复；如需关闭请前往高级模式操作。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:190
+msgid "同时上传缩略图"
+msgstr ""
+
+#: templates/admin/tab-settings.php:192
+msgid "开启后，附件生成的各尺寸缩略图也会一并上传至存储桶。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:197
+msgid "须先在高级设置填写图片样式，否则不生效。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:198
+msgid "开启后，媒体库与文章中的原图也会追加图片样式，避免直接打开未处理原图。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:205
+msgid "关闭本地备份须到「设置 → 高级」操作；关闭后服务器不再保留副本，故障时无法从本地恢复"
+msgstr ""
+
+#: templates/admin/tab-settings.php:207
+msgid "须先在高级设置填写图片样式"
+msgstr ""
+
+#: templates/admin/tab-settings.php:234
+msgid "使用签名 URL，私有桶也可正常访问"
+msgstr ""
+
+#: templates/admin/tab-settings.php:234
+msgid "公开读；若桶禁止匿名访问，前台图片可能无法显示"
+msgstr ""
+
+#: templates/admin/tab-settings.php:244
+msgid "前台使用带时效的签名地址，适合私有桶。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:245
+msgid "公开读要求存储桶允许匿名访问。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:253
+#: templates/admin/tab-setup.php:143
+msgid "桶与密钥"
+msgstr ""
+
+#: templates/admin/tab-settings.php:254
+msgid "建议使用子用户密钥，并仅授予当前存储桶权限。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:265
+msgid "访问与处理"
+msgstr ""
+
+#: templates/admin/tab-settings.php:266
+msgid "访客看到的地址，以及上传后的命名与图片处理。"
+msgstr ""
+
+#: templates/admin/tab-settings.php:278
+msgid "密钥留空保存时保持不变。"
+msgstr ""
+
+#: templates/admin/tab-setup.php:19
+msgid "国内云"
+msgstr ""
+
+#: templates/admin/tab-setup.php:20
+msgid "国际与兼容云"
+msgstr ""
+
+#: templates/admin/tab-setup.php:25
+msgid "国内站点常用"
+msgstr ""
+
+#: templates/admin/tab-setup.php:26
+msgid "适合已有腾讯云 COS 桶"
+msgstr ""
+
+#: templates/admin/tab-setup.php:27
+msgid "对外访问须配置自定义域名"
+msgstr ""
+
+#: templates/admin/tab-setup.php:28
+msgid "适合已有华为云 OBS 桶"
+msgstr ""
+
+#: templates/admin/tab-setup.php:29
+msgid "适合已有火山引擎 TOS 桶"
+msgstr ""
+
+#: templates/admin/tab-setup.php:30
+msgid "兼容 AWS、Cloudflare R2、MinIO"
+msgstr ""
+
+#: templates/admin/tab-setup.php:31
+msgid "适合 Google Cloud 存储桶"
+msgstr ""
+
+#: templates/admin/tab-setup.php:34
+msgid "仅填写桶名，不含域名后缀"
+msgstr ""
+
+#: templates/admin/tab-setup.php:35
+msgid "格式 name-APPID"
+msgstr ""
+
+#: templates/admin/tab-setup.php:36
+msgid "仅填写空间名称"
+msgstr ""
+
+#: templates/admin/tab-setup.php:39
+#: templates/admin/tab-setup.php:40
+msgid "仅填写桶名；Endpoint 可在高级设置调整"
+msgstr ""
+
+#: templates/admin/tab-setup.php:53
+msgid "连接存储"
+msgstr ""
+
+#: templates/admin/tab-setup.php:54
+#: templates/admin/tab-setup.php:182
+msgid "已为你配置"
+msgstr ""
+
+#: templates/admin/tab-setup.php:55
+msgid "完成"
+msgstr ""
+
+#: templates/admin/tab-setup.php:60
+msgid "设置向导步骤"
+msgstr ""
+
+#: templates/admin/tab-setup.php:79
+msgid "选择站点场景"
+msgstr ""
+
+#: templates/admin/tab-setup.php:80
+msgid "用于调整推荐云厂商顺序；不会自动创建或绑定存储桶。"
+msgstr ""
+
+#: templates/admin/tab-setup.php:98
+#: templates/admin/tab-setup.php:204
+msgid "下一步"
+msgstr ""
+
+#: templates/admin/tab-setup.php:99
+msgid "稍后再说"
+msgstr ""
+
+#: templates/admin/tab-setup.php:104
+msgid "连接存储桶"
+msgstr ""
+
+#: templates/admin/tab-setup.php:105
+msgid "填写与存储桶对应的云厂商、区域与访问密钥。保存后可随时在高级设置调整。"
+msgstr ""
+
+#: templates/admin/tab-setup.php:110
+#, php-format
+msgid "正在预览「%s」，尚未保存。当前生效：「%s」。"
+msgstr ""
+
+#: templates/admin/tab-setup.php:144
+msgid "存储桶名称"
+msgstr ""
+
+#: templates/admin/tab-setup.php:148
+msgid "（当前保存）"
+msgstr ""
+
+#: templates/admin/tab-setup.php:161
+msgid "R2 Account ID"
+msgstr ""
+
+#: templates/admin/tab-setup.php:161
+msgid "用于拼接服务 Endpoint。"
+msgstr ""
+
+#: templates/admin/tab-setup.php:161
+msgid "若桶名已含 APPID 可留空。"
+msgstr ""
+
+#: templates/admin/tab-setup.php:163
+#, php-format
+msgid "已保存 · 末四位 %s"
+msgstr ""
+
+#: templates/admin/tab-setup.php:163
+msgid "RAM 子用户 AccessKey ID"
+msgstr ""
+
+#: templates/admin/tab-setup.php:164
+msgid "已保存；留空保存时保持不变。"
+msgstr ""
+
+#: templates/admin/tab-setup.php:164
+msgid "不会在页面中显示"
+msgstr ""
+
+#: templates/admin/tab-setup.php:165
+msgid "公开读适合静态资源；私有桶可选签名访问。"
+msgstr ""
+
+#: templates/admin/tab-setup.php:176
+msgid "保存并继续"
+msgstr ""
+
+#: templates/admin/tab-setup.php:177
+msgid "上一步"
+msgstr ""
+
+#: templates/admin/tab-setup.php:183
+msgid "以下默认项已就绪；细项可在设置页调整。"
+msgstr ""
+
+#: templates/admin/tab-setup.php:205
+msgid "修改桶与密钥"
+msgstr ""
+
+#: templates/admin/tab-setup.php:209
+msgid "可以开始用了"
+msgstr ""
+
+#: templates/admin/tab-setup.php:210
+msgid "建议先测试连通，再上传媒体或补传历史附件。"
+msgstr ""
+
+#: templates/admin/tab-setup.php:232
+msgid "完成向导"
+msgstr ""
+
+#: templates/admin/tab-setup.php:240
+msgid "打开工具页"
+msgstr ""
+
+#: templates/admin/tab-tools.php:25
+msgid "补传、连通测试与最近记录。"
+msgstr ""
+
+#: templates/admin/tab-tools.php:26
+msgid "图片无法显示、主机不对或桶里对象缺失时使用。"
+msgstr ""
+
+#: templates/admin/tab-tools.php:27
+msgid "拉回、改写、解除标记。高危操作会再确认一次。"
+msgstr ""
+
+#: templates/admin/tab-tools.php:30
+msgid "日常"
+msgstr ""
+
+#: templates/admin/tab-tools.php:31
+msgid "排障"
+msgstr ""
+
+#: templates/admin/tab-tools.php:32
+msgid "迁移"
+msgstr ""
+
+#: templates/admin/tab-tools.php:39
+msgid "工具分组"
+msgstr ""

@@ -13,7 +13,7 @@ jobs:
       runs_on: ubuntu-latest
       plugin_slug: wpsss
       test_command: "php tests/run.php"
-      include_paths: "assets includes lib templates wpsss.php uninstall.php readme.txt LICENSE NOTICE"
+      include_paths: "assets includes languages lib templates wpsss.php uninstall.php readme.txt LICENSE NOTICE"
       publish_package: true
     secrets:
       RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}

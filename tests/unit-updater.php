@@ -229,6 +229,8 @@ $main_src = (string) file_get_contents(dirname(__DIR__) . '/wpsss.php');
 $assert(strpos($main_src, 'Tested up to: 7.2') !== false, 'wpsss.php declares Tested up to: 7.2');
 $assert(strpos($main_src, 'Update URI: https://updates.wenpai.net') !== false, 'wpsss.php keeps Update URI');
 $assert(strpos($main_src, 'Plugin Name: 文派智储') !== false, 'wpsss.php keeps Plugin Name');
+$assert(strpos($main_src, 'Text Domain: wpsss') !== false, 'wpsss.php keeps Text Domain: wpsss');
+$assert(strpos($main_src, 'Domain Path: /languages') !== false, 'wpsss.php declares Domain Path: /languages');
 $assert(!file_exists(dirname(__DIR__) . '/part-tools-check.php'), 'redundant root part-tools-check.php removed');
 
 // 加载主文件验证 wpsss_is_available() 行为（未配置 -> false，AK 配置 -> true，RAM 配置 -> true）
