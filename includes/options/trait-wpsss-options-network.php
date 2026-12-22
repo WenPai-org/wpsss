@@ -332,7 +332,9 @@ trait Wpsss_Options_Network
     {
         $defaults = self::defaults();
         $raw_net = self::get_network_raw();
-        if (!self::is_network_config_enabled($raw_net)) {
+        $ms_store = class_exists('Wpsss_Multisite_Store', false) ? Wpsss_Multisite_Store::store() : null;
+        $ms_net = $ms_store !== null ? $ms_store->read_raw(true) : [];
+        if (!self::is_network_config_enabled($raw_net) && empty($ms_net['enabled'])) {
             return array_merge($defaults, $local_stored);
         }
 
@@ -340,6 +342,9 @@ trait Wpsss_Options_Network
         $net_base = $defaults;
         foreach ($defaults as $k => $v) {
             unset($v);
+            if (array_key_exists($k, $ms_net) && !is_array($ms_net[$k]) && !in_array($k, ['access_key_id', 'access_key_secret'], true)) {
+                $net_base[$k] = is_bool($ms_net[$k]) ? ($ms_net[$k] ? '1' : '0') : (string) $ms_net[$k];
+            }
             if (array_key_exists($k, $raw_net) && isset($net[$k])) {
                 $net_base[$k] = $net[$k];
             }
@@ -366,9 +371,10 @@ trait Wpsss_Options_Network
             return $merged;
         }
 
+        $explicit_locks = class_exists('Wpsss_Multisite_Store', false) ? Wpsss_Multisite_Store::get_locked_keys() : [];
         $merged = $net_base;
         foreach ($local_stored as $k => $val) {
-            if (!array_key_exists($k, $defaults) || is_array($val) || is_object($val)) {
+            if (!array_key_exists($k, $defaults) || is_array($val) || is_object($val) || in_array((string) $k, $explicit_locks, true)) {
                 continue;
             }
             $str = (string) $val;
