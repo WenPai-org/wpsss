@@ -33,7 +33,7 @@ $expected_headers = [
     'Plugin Name' => '文派智储',
     'Plugin URI' => 'https://wpcy.com/wpsss',
     'Version' => '0.9.3',
-    'Requires at least' => '6.0',
+    'Requires at least' => '6.2',
     'Tested up to' => '7.2',
     'Requires PHP' => '7.4',
     'Text Domain' => 'wpsss',
@@ -57,7 +57,7 @@ $assert(
 );
 
 $expected_readme = [
-    'Requires at least' => '6.0',
+    'Requires at least' => '6.2',
     'Tested up to' => '7.2',
     'Requires PHP' => '7.4',
     'Stable tag' => '0.9.3',
