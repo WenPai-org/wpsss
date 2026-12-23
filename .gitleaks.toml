@@ -1,0 +1,13 @@
+title = "wpsss gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+  [[rules.allowlists]]
+  description = "Synthetic dummy bucket/key redaction fixtures in wpsss offline unit tests only"
+  paths = [
+    '''^tests/unit-ecosystem-ui\.php$''',
+  ]
