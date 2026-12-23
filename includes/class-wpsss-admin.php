@@ -79,7 +79,11 @@ final class Wpsss_Admin
 
     public function enqueue(string $hook): void
     {
-        $media = in_array($hook, ['upload.php', 'post.php', 'media-new.php'], true);
+        $media = in_array($hook, ['upload.php', 'media-new.php'], true);
+        if ($hook === 'post.php') {
+            $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+            $media = (bool) ($screen && isset($screen->post_type) && 'attachment' === $screen->post_type);
+        }
         if (!$this->is_screen() && !$media) {
             return;
         }

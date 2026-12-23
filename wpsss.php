@@ -4,7 +4,7 @@
  * Plugin URI: https://wpcy.com/wpsss
  * Description: 文派智储（WPSSS）：将媒体库附件自动同步至阿里云、腾讯云、S3 等对象存储与自定义加速域名，支持本地备份与原图保护。
  * Version: 0.9.3
- * Requires at least: 6.0
+ * Requires at least: 6.2
  * Tested up to: 7.2
  * Requires PHP: 7.4
  * Author: 文派开源
