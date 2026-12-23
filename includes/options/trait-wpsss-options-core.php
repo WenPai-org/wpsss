@@ -101,6 +101,8 @@ trait Wpsss_Options_Core
             'cache_control' => '',
             'auto_offload' => '1',
             'force_multisite_prefix' => '0',
+            'wpcy_suite_acceleration' => '0',
+            'wpmind_moderation_enabled' => '0',
         ];
     }
 
@@ -267,6 +269,18 @@ trait Wpsss_Options_Core
             'force_multisite_prefix' => array_key_exists('force_multisite_prefix', $input)
                 ? (((string) $input['force_multisite_prefix'] === '1' || $input['force_multisite_prefix'] === true) ? '1' : '0')
                 : (((string) ($current['force_multisite_prefix'] ?? '0') === '1') ? '1' : '0'),
+            'wpcy_suite_acceleration' => self::sanitize_gated_toggle(
+                $input,
+                $current,
+                'wpcy_suite_acceleration',
+                'wp-china-yes'
+            ),
+            'wpmind_moderation_enabled' => self::sanitize_gated_toggle(
+                $input,
+                $current,
+                'wpmind_moderation_enabled',
+                'wpmind'
+            ),
         ];
 
         self::sync_upload_url_path($out['custom_domain']);
@@ -382,5 +396,27 @@ trait Wpsss_Options_Core
             return;
         }
         $clean();
+    }
+
+    /**
+     * Server-side S2 unlock gate guard: preserve stored value when hub plugin is inactive.
+     *
+     * @param array<string, mixed> $input
+     * @param array<string, mixed> $current
+     */
+    private static function sanitize_gated_toggle(array $input, array $current, string $key, string $required_plugin): string
+    {
+        $prev = ((string) ($current[$key] ?? '0') === '1') ? '1' : '0';
+        $active = class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'is_required_plugin_active')
+            ? (bool) Wenpai_Admin_UI::is_required_plugin_active($required_plugin)
+            : false;
+        if (!$active) {
+            return $prev;
+        }
+        if (!array_key_exists($key, $input)) {
+            return $prev;
+        }
+        $val = $input[$key];
+        return ($val === true || $val === 1 || (string) $val === '1' || (string) $val === 'yes' || (string) $val === 'on') ? '1' : '0';
     }
 }

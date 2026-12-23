@@ -257,6 +257,28 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
     ]);
     ?>
   </section>
+  <section class="card" id="wpsss-ecosystem-gates">
+    <h2 class="section-title"><?php echo esc_html__('生态协同与 AI 审核', 'wpsss'); ?></h2>
+    <p class="section-desc"><?php echo esc_html__('云商连接、自动同步与回源改写保持免费独立可用；安装生态中枢后可按需解锁以下协同能力。', 'wpsss'); ?></p>
+    <?php
+    $wpsss_display = class_exists('Wpsss_Ecosystem', false) ? Wpsss_Ecosystem::display() : [];
+    $wpsss_wl = !empty($wpsss_display['whitelabel']);
+    if (class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'unlock_gate')) {
+        Wenpai_Admin_UI::unlock_gate([
+            'requires_plugin' => 'wp-china-yes',
+            'feature_title' => __('套件国内加速策略与全套白标协同', 'wpsss'),
+            'feature_desc' => __('启用文派叶子后自动匹配国内优选加速策略并继承全套白标交付配置。', 'wpsss'),
+            'whitelabel' => $wpsss_wl,
+        ]);
+        Wenpai_Admin_UI::unlock_gate([
+            'requires_plugin' => 'wpmind',
+            'feature_title' => __('上传文本与媒体 AI 内容安全审核', 'wpsss'),
+            'feature_desc' => __('启用文派心思（WPMind）后复用统一审核通道对文本与媒体执行安全复核。', 'wpsss'),
+            'whitelabel' => $wpsss_wl,
+        ]);
+    }
+    ?>
+  </section>
   <?php else : ?>
   <section class="card" id="wpsss-fields">
     <h2 class="section-title"><?php echo esc_html__('桶与密钥', 'wpsss'); ?></h2>
@@ -282,6 +304,17 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
     ?>
       <input type="hidden" name="<?php echo esc_attr($key); ?>[keep_local]" value="<?php echo esc_attr($opts['keep_local']); ?>" />
       <input type="hidden" name="<?php echo esc_attr($key); ?>[upload_thumbs]" value="<?php echo esc_attr($opts['upload_thumbs']); ?>" />
+  </section>
+  <section class="card" id="wpsss-ecosystem-gates">
+    <h2 class="section-title"><?php echo esc_html__('生态协同与 AI 审核', 'wpsss'); ?></h2>
+    <p class="section-desc"><?php echo esc_html__('各云商存储桶连接、自动同步与回源改写保持免费独立可用；安装对应生态中枢后解锁下列跨套件开关。', 'wpsss'); ?></p>
+    <?php
+    if ($fw) {
+        foreach (['wpcy_suite_acceleration', 'wpmind_moderation_enabled'] as $fid) {
+            echo $fw->field_html($fid);
+        }
+    }
+    ?>
   </section>
   <div class="wpsss-savebar">
     <span class="meta js-wpsss-save-meta"><?php echo esc_html__('密钥留空保存时保持不变。', 'wpsss'); ?></span>

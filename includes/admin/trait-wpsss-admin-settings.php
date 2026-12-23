@@ -351,6 +351,30 @@ trait Wpsss_Admin_Settings
                 'default' => false,
                 'label' => __('内容审核', 'wpsss'),
             ],
+            'wpcy_suite_acceleration' => [
+                'type' => 'toggle',
+                'default' => false,
+                'label' => __('文派叶子套件加速与白标协同', 'wpsss'),
+                'tip' => __('启用文派叶子后自动匹配国内优选加速策略并继承全套白标；本地免费对象存储与各云商连接不受影响。', 'wpsss'),
+                'requires_plugin' => 'wp-china-yes',
+                'requires_plugin_args' => [
+                    'feature_desc' => __('协同文派叶子对象存储国内加速策略与全套白标隐藏规则。', 'wpsss'),
+                    'cta_label' => __('了解文派叶子', 'wpsss'),
+                    'manage_label' => __('前往管理', 'wpsss'),
+                ],
+            ],
+            'wpmind_moderation_enabled' => [
+                'type' => 'toggle',
+                'default' => false,
+                'label' => __('上传文本与媒体 AI 内容安全审核', 'wpsss'),
+                'tip' => __('复用文派心思（WPMind）审核通道对内容进行安全复核，未启用时自动回退原有审核链路。', 'wpsss'),
+                'requires_plugin' => 'wpmind',
+                'requires_plugin_args' => [
+                    'feature_desc' => __('复用文派心思统一审核通道执行文本与媒体安全复核，未安装不影响基础对象存储。', 'wpsss'),
+                    'cta_label' => __('了解文派心思（WPMind）', 'wpsss'),
+                    'manage_label' => __('前往管理', 'wpsss'),
+                ],
+            ],
         ];
     }
 

@@ -84,7 +84,8 @@ final class Wpsss_Admin
             $screen = function_exists('get_current_screen') ? get_current_screen() : null;
             $media = (bool) ($screen && isset($screen->post_type) && 'attachment' === $screen->post_type);
         }
-        if (!$this->is_screen() && !$media) {
+        $is_screen = $this->is_screen();
+        if (!$is_screen && !$media) {
             return;
         }
         $base = plugin_dir_url(WPSSS_FILE);
@@ -92,16 +93,18 @@ final class Wpsss_Admin
             wenpai_admin_ui_boot();
         }
         if (class_exists('Wenpai_Admin_Loader', false)) {
-            Wenpai_Admin_Loader::enqueue(array('full' => $this->is_screen()));
+            Wenpai_Admin_Loader::enqueue(array('full' => $is_screen));
         }
-        wp_enqueue_style('wpsss-admin', $base . 'assets/css/admin.css', array('wenpai-admin-ui'), (string) filemtime(WPSSS_DIR . 'assets/css/admin.css'));
-        $admin_parts = [
+        $embed_handle = class_exists('Wenpai_Admin_Loader', false) ? Wenpai_Admin_Loader::EMBED_HANDLE : 'wenpai-admin-ui-embed';
+        $style_deps = $is_screen ? array('wenpai-admin-ui') : array($embed_handle);
+        wp_enqueue_style('wpsss-admin', $base . 'assets/css/admin.css', $style_deps, (string) filemtime(WPSSS_DIR . 'assets/css/admin.css'));
+        $admin_parts = $is_screen ? [
             'wpsss-admin-dom' => 'assets/js/admin-parts/01-dom-and-draft.js',
             'wpsss-admin-vendor' => 'assets/js/admin-parts/02-vendor-settings.js',
             'wpsss-admin-pull' => 'assets/js/admin-parts/03-pull-controls.js',
             'wpsss-admin-queues' => 'assets/js/admin-parts/04-transfer-queues.js',
-        ];
-        $admin_deps = array('wenpai-admin-ui');
+        ] : ['wpsss-admin-dom' => 'assets/js/admin-parts/01-dom-and-draft.js'];
+        $admin_deps = $is_screen ? array('wenpai-admin-ui') : array();
         foreach ($admin_parts as $part_handle => $part_rel) {
             wp_register_script($part_handle, $base . $part_rel, $admin_deps, (string) filemtime(WPSSS_DIR . $part_rel), true);
             $admin_deps[] = $part_handle;
@@ -113,7 +116,7 @@ final class Wpsss_Admin
             'offloadNonce' => wp_create_nonce('wpsss_offload_tick'),
             'pullNonce' => wp_create_nonce('wpsss_pull_tick'),
         ];
-        if ($this->is_screen()) {
+        if ($is_screen) {
             $ui = array_merge($ui, Wpsss_Options::admin_ui(Wpsss_Options::get()));
         } else {
             $ui['copy'] = Wpsss_Options::admin_ui(Wpsss_Options::get())['copy'] ?? [];

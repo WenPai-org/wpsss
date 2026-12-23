@@ -22,7 +22,7 @@ class Wpsss_Ci
     public function filter_comment($approved, $commentdata)
     {
         $opts = class_exists('Wpsss_Options') ? Wpsss_Options::get() : [];
-        if (($opts['ci_audit'] ?? '0') !== '1') {
+        if (($opts['ci_audit'] ?? '0') !== '1' && ($opts['wpmind_moderation_enabled'] ?? '0') !== '1') {
             return $approved;
         }
         if (($opts['driver'] ?? '') !== 'qcloud-cos') {
