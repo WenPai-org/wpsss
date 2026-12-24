@@ -1,19 +1,21 @@
-## 0.9.3（2026-11-01）
+# 更新日志（文派智储 WPSSS）
 
-### WPFonts 联动
-- 监听 `wpfonts_package_installed` / `wpfonts_package_deleted`（WPFonts ≥2.0.0-rc.9），把 `uploads/wpfonts/packages/*` 同步进当前驱动；MIME：css→text/css、woff2→font/woff2。
-- `wp sss upload` 改为扩展名优先，避免 `.css` 被标成 text/plain。
-- 版本号 0.9.2 → 0.9.3。联调依赖 WPFonts rc.9；**不自动部署 wpcy 生产**。
+## [0.9.3] - 2026-12-25
 
-## Unreleased
+### 界面与双核依赖
+- 升级后台界面并内嵌双核依赖至 `wenpai-admin-ui 0.18.4` 与 `wenpai-plugin-core 0.4.2`（样式句柄 `wenpai-admin-ui`，前缀统一为 `.wenpai-*`，移除根目录 `e.css` 加载）。
+- 接入原生 S2 解锁门控、赛博论坛反馈入口、白标显示契约 `wenpai_plugin_display` 与演示数据夹具，修复移动端顶栏及 `full=false` 嵌入句柄问题。
 
-### 界面
-- 后台壳 vendor `lib/wenpai-admin-ui/` **0.1.0**（handle `wenpai-admin-ui`）。`.wpcy-*` 改 `.wenpai-*`。根目录 `e.css` 不再 enqueue。
+### 生态联动与多站点
+- 联动 WPFonts（≥2.0.0-rc.9）：监听 `wpfonts_package_installed` / `wpfonts_package_deleted`，将 `uploads/wpfonts/packages/*` 同步至当前驱动（`css -> text/css`、`woff2 -> font/woff2`）；`wp sss upload` 改为扩展名优先识别 MIME。
+- 支持文派多站点 M1 模式：`sites/{blog_id}/` 前缀隔离、网络共享存储桶配置与 4 项 `wpsss/*` WordPress 6.9+ Abilities 工具。
+- 接入 `PluginCore UpdaterClient`（`Update URI: https://updates.wenpai.net`）、`wpsss_is_available` 探针、`wpmind_moderate` 文本审核联动与 `SuiteRegistrar` 诊断注册。
 
-## Unreleased
-
-### 许可
-- 插件头 / readme.txt / LICENSE 更正为 GPLv2 or later（此前误写 Apache-2.0）。
+### 工程、许可与修复
+- 许可证更正为 `GPLv2 or later`（同步插件头、`readme.txt` 与 `LICENSE`），插件主页统一为 `https://wpcy.com/wpsss`，兼容声明对齐 `Tested up to: 7.2`。
+- 补齐 `Domain Path: /languages` 与 `languages/wpsss.pot` 翻译模板，新增 `wenpai-plugin.json`、`scripts/gate.sh`、`SECURITY.md` 与多站点分页卸载清理。
+- 按模块拆分 `Wpsss_Admin`、`Wpsss_Offload`、`Wpsss_Options`、`Wpsss_CLI`、`Wpsss_Library` 与 `assets/js/admin.js`，收窄 `post.php` 脚本加载范围至附件编辑页。
+- 修复文派聚合菜单重定向循环、附件页 301 重定向媒体域名白名单及缩略图延迟队列重试计数问题；发版包排除开发脚本与内部文件。
 
 ## 0.9.2（2026-09-21）
 
