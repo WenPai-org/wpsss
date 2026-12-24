@@ -13,6 +13,7 @@ jobs:
       runs_on: ubuntu-latest
       plugin_slug: wpsss
       test_command: "php tests/run.php"
+      build_command: 'python3 scripts/build-candidate.py --version "${VERSION}" --output-dir "${RELEASE_DIR}" --archive-name "${ZIP_NAME}"'
       include_paths: "assets includes languages lib templates wpsss.php uninstall.php readme.txt LICENSE NOTICE"
       publish_package: true
     secrets:

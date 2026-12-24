@@ -68,7 +68,7 @@ class Wpsss_Plugin
 class Wpsss_Offload
 {
     /** @var int */
-    public $delay_us = 80000;
+    public $delay_us = 180000;
 
     /** @var int[] */
     public $calls = [];
@@ -77,7 +77,7 @@ class Wpsss_Offload
     {
         $until = microtime(true) + ($this->delay_us / 1000000);
         while (microtime(true) < $until) {
-            // Deterministic wall-clock wait immune to macOS background timer coalescing (>50ms jitter on usleep).
+            usleep(5000);
         }
         $this->calls[] = (int) $id;
         return true;
@@ -97,7 +97,7 @@ wpsss_assert($all['cursor'] === 96, 'cursor is last processed id');
 wpsss_assert($offload->calls === [100, 99, 98, 97, 96], 'no budget order');
 
 $offload->calls = [];
-$sliced = $lib->offload_batch(5, false, 0, 'pending', 0, 0.12);
+$sliced = $lib->offload_batch(5, false, 0, 'pending', 0, 0.30);
 wpsss_assert($sliced['ok'] === 2 && $sliced['stopped'] === true, 'budget stops after first items');
 wpsss_assert($sliced['cursor'] === 99, 'cursor does not jump to min of unused ids');
 wpsss_assert($offload->calls === [100, 99], 'budget processed only two');
