@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".wordpress-org/og-1200x630-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset=".wordpress-org/og-1200x630.png">
+    <img alt="文派智储（WPSSS）" src=".wordpress-org/og-1200x630.png" width="100%">
+  </picture>
+</p>
+
 # WPSSS · 文派智储
 
 一个 WordPress 插件，四个对象存储 driver：阿里云 OSS / 腾讯云 COS / 七牛 KODO / 华为云 OBS。自定义域名以后接 CyberCDN。**网页仍从自己的服务器打开。**
