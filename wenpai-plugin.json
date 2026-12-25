@@ -36,5 +36,10 @@
     "languages",
     "lib",
     "templates"
-  ]
+  ],
+  "visual": {
+    "store_assets_dir": ".wordpress-org",
+    "accent": "#3FA8A4",
+    "archetype": "multicloud-isometric-layers"
+  }
 }
