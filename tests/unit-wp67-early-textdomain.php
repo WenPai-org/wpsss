@@ -77,6 +77,10 @@ function esc_html__($text, $domain = "default"): string { return htmlspecialchar
 function esc_attr__($text, $domain = "default"): string { return htmlspecialchars(wpsss_et_record_i18n((string) $text, is_string($domain) ? $domain : null), ENT_QUOTES, "UTF-8"); }
 function plugin_dir_path($file): string { return rtrim(dirname((string) $file), "/\\") . "/"; }
 function plugin_basename($file): string { unset($file); return "wpsss/wpsss.php"; }
+function load_plugin_textdomain(string $domain, $deprecated = false, $rel_path = false): bool {
+    $GLOBALS["wpsss_et_state"]["textdomains"][] = ["domain" => $domain, "rel_path" => $rel_path, "init_count" => did_action("init")];
+    return true;
+}
 function register_deactivation_hook($file, $cb): void { unset($file, $cb); }
 function is_multisite(): bool { return false; }
 function get_option($name, $default = false) { return $GLOBALS["wpsss_et_state"]["options"][(string) $name] ?? $default; }
@@ -125,6 +129,8 @@ $assert(\WenPai\PluginCore\Ecosystem\SuiteRegistrar::beacon("wpsss") !== null, "
 $post_meta = \WenPai\PluginCore\Ecosystem\SuiteRegistrar::display_meta("wpsss");
 $assert(($post_meta["name"] ?? "") === "文派智储", "Post-init SuiteRegistrar display_meta resolves 文派智储");
 $assert(in_array("文派智储", $GLOBALS["wpsss_et_state"]["post_init_i18n"], true), "Post-init SuiteRegistrar resolves name via __() once init has fired");
+$td_calls = $GLOBALS["wpsss_et_state"]["textdomains"] ?? [];
+$assert(count($td_calls) === 1 && ($td_calls[0]["domain"] ?? "") === "wpsss" && ($td_calls[0]["rel_path"] ?? "") === "wpsss/languages" && ($td_calls[0]["init_count"] ?? 0) >= 1, "load_plugin_textdomain(wpsss) fires strictly on init@1, never plugins_loaded");
 $assert($GLOBALS["wpsss_et_state"]["early_i18n"] === [], "Zero early wpsss textdomain calls across full plugins_loaded -> init lifecycle");
 $assert($php_issues === [], "Zero PHP notices/warnings during plugins_loaded -> init boot" . ($php_issues ? ": " . implode("; ", $php_issues) : ""));
 

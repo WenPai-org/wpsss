@@ -17,7 +17,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 == Changelog ==
 
 = 0.9.3 =
-* 升级内嵌双核依赖至 `wenpai-admin-ui 0.18.6` 与 `wenpai-plugin-core 0.4.4`，统一 `.wenpai-*` 后台界面与原生 S2 解锁门控。
+* 升级内嵌双核依赖至 `wenpai-admin-ui v0.18.7` 与 `wenpai-plugin-core v0.4.5`，统一 `.wenpai-*` 后台界面与原生 S2 解锁门控；WPMind 未配置 AI 服务商时 AI 审核开关原生禁用，`load_plugin_textdomain` 在 `init@1` 挂载。
 * 新增 WPFonts 字体包同步联动、文派多站点 `sites/{blog_id}/` 前缀隔离、4 项 `wpsss/*` Abilities 工具与 `PluginCore` 更新器（`Update URI: https://updates.wenpai.net`）。
 * 许可证更正为 `GPLv2 or later`，补齐 `languages/wpsss.pot` 翻译模板与多站点分页卸载清理，插件主页更新为 `https://wpcy.com/wpsss`。
 * 模块化拆分核心类与前端脚本，收窄 `post.php` 静态资源加载范围，修复文派菜单重定向循环与延迟缩略图重试计数问题。

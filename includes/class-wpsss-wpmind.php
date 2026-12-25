@@ -17,6 +17,9 @@ final class Wpsss_Wpmind
     /** @var bool */
     private static $registered = false;
 
+    /** @var bool */
+    private static $gate_filter_registered = false;
+
     public function register(): void
     {
         self::$registered = true;
@@ -25,6 +28,74 @@ final class Wpsss_Wpmind
         }
         add_filter('wpsss_ci_audit_text', [self::class, 'filter_audit_text'], 10, 3);
         add_filter('wpmind_ecosystem_integrations', [self::class, 'filter_ecosystem_integrations'], 10, 2);
+        self::ensure_gate_filter();
+    }
+
+    /**
+     * 注册作用域受限的解锁门控过滤器：当 WPSSS 要求 WPMind 已配置服务商时生效。
+     */
+    public static function ensure_gate_filter(): void
+    {
+        if (self::$gate_filter_registered || !function_exists('add_filter')) {
+            return;
+        }
+        self::$gate_filter_registered = true;
+        add_filter('wenpai_is_wpmind_active', [self::class, 'filter_required_plugin_active'], 20, 3);
+    }
+
+    /**
+     * 判断 WPMind 插件本体是否已激活（不要求已配置 AI 服务商）。
+     */
+    public static function is_plugin_active(): bool
+    {
+        if (class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'is_required_plugin_active')) {
+            return (bool) Wenpai_Admin_UI::is_required_plugin_active('wpmind');
+        }
+        return function_exists('wpmind_is_available') && function_exists('wpmind_moderate');
+    }
+
+    /**
+     * 判断 WPMind 是否已激活且至少配置了一个可用的 AI 服务商。
+     */
+    public static function is_moderation_ready(): bool
+    {
+        return self::is_plugin_active() && self::is_available();
+    }
+
+    /**
+     * 仅在 WPSSS 传入 wpsss_require_provider 标记时，将「已激活但 0 服务商」判定为未解锁。
+     *
+     * @param mixed $active
+     * @param mixed $slug
+     * @param mixed $args
+     */
+    public static function filter_required_plugin_active($active, $slug = '', $args = []): bool
+    {
+        unset($slug);
+        if (!$active) {
+            return false;
+        }
+        if (!is_array($args) || empty($args['wpsss_require_provider'])) {
+            return true;
+        }
+        return self::is_available();
+    }
+
+    /**
+     * 获取文派心思（WPMind）后台配置页链接。
+     */
+    public static function wpmind_settings_url(): string
+    {
+        if (class_exists('Wenpai_Admin_Menu', false) && method_exists('Wenpai_Admin_Menu', 'url')) {
+            return (string) Wenpai_Admin_Menu::url('wpmind');
+        }
+        if (class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'affiliated_plugins_catalog')) {
+            $catalog = Wenpai_Admin_UI::affiliated_plugins_catalog();
+            if (!empty($catalog['wpmind']['settings_url']) && is_string($catalog['wpmind']['settings_url'])) {
+                return $catalog['wpmind']['settings_url'];
+            }
+        }
+        return '';
     }
 
     /**

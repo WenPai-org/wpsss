@@ -83,8 +83,9 @@ $assert(
     'wpsss.pot declares Project-Id-Version: 文派智储 0.9.3'
 );
 $assert(
-    strpos($pot_src, '"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpsss\n"') !== false,
-    'wpsss.pot declares canonical Report-Msgid-Bugs-To slug'
+    strpos($pot_src, '"Report-Msgid-Bugs-To: https://meta.cyberforums.com/c/wenpai/2\n"') !== false
+        && strpos($pot_src, 'wordpress.org') === false,
+    'wpsss.pot declares CyberForums Report-Msgid-Bugs-To and zero wordpress.org leaks'
 );
 $assert(
     strpos($pot_src, '"X-Domain: wpsss\n"') !== false,

@@ -209,6 +209,7 @@ require_once dirname(__DIR__) . '/includes/class-wpsss-copy.php';
 require_once dirname(__DIR__) . '/includes/class-wpsss-options.php';
 require_once dirname(__DIR__) . '/includes/class-wpsss-driver.php';
 require_once dirname(__DIR__) . '/includes/drivers/class-wpsss-driver-aliyun-oss.php';
+require_once dirname(__DIR__) . '/includes/class-wpsss-wpmind.php';
 require_once dirname(__DIR__) . '/includes/class-wpsss-plugin.php';
 require_once dirname(__DIR__) . '/includes/class-wpsss-admin.php';
 
@@ -227,8 +228,12 @@ $wpmind_active = false;
 add_filter('wenpai_is_wp_china_yes_active', static function () use (&$wpcy_active) {
     return $wpcy_active;
 });
+$wpmind_available = false;
 add_filter('wenpai_is_wpmind_active', static function () use (&$wpmind_active) {
     return $wpmind_active;
+});
+add_filter('wpmind_is_available', static function () use (&$wpmind_available) {
+    return $wpmind_available;
 });
 
 $plugin = new Wpsss_Plugin();
@@ -278,9 +283,27 @@ $assert(
     'Wenpai_Admin_Settings::sanitize also rejects locked S2 fields when hubs inactive'
 );
 
-// 3. Unlocked state: active hubs -> enabled controls, unlocked gate pill, sanitize accepts mutation
+// 2b. Q4: WPMind plugin active BUT 0 AI providers configured -> toggle stays natively disabled & cannot toggle ON
 $wpcy_active = true;
 $wpmind_active = true;
+$wpmind_available = false;
+$wpmind_no_provider_html = $fw->field_html('wpmind_moderation_enabled');
+$assert(
+    strpos($wpmind_no_provider_html, 'data-wenpai-plugin-locked="1"') !== false
+        && strpos($wpmind_no_provider_html, ' disabled') !== false,
+    'Q4: wpmind_moderation_enabled renders disabled when wpmind active with 0 AI providers configured'
+);
+$san_no_provider = Wpsss_Options::sanitize(['wpmind_moderation_enabled' => '1']);
+$fw_san_no_provider = $fw->sanitize(['wpmind_moderation_enabled' => '1']);
+$assert(
+    $san_no_provider['wpmind_moderation_enabled'] === '0' && empty($fw_san_no_provider['wpmind_moderation_enabled']),
+    'Q4: sanitize blocks toggling wpmind_moderation_enabled ON when wpmind has 0 AI providers'
+);
+
+// 3. Unlocked state: active hubs (+ WPMind provider configured) -> enabled controls, unlocked gate pill, sanitize accepts mutation
+$wpcy_active = true;
+$wpmind_active = true;
+$wpmind_available = true;
 $wpcy_unlocked_html = $fw->field_html('wpcy_suite_acceleration');
 $wpmind_unlocked_html = $fw->field_html('wpmind_moderation_enabled');
 $assert(
