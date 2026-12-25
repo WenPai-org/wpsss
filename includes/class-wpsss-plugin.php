@@ -54,7 +54,11 @@ final class Wpsss_Plugin
             (new Wpsss_Wpmind())->register();
         }
         if (class_exists('Wpsss_Telemetry')) {
-            Wpsss_Telemetry::register_suite();
+            if (defined('WPINC') && function_exists('add_action') && function_exists('did_action') && !did_action('init')) {
+                add_action('init', ['Wpsss_Telemetry', 'register_suite'], 5);
+            } else {
+                Wpsss_Telemetry::register_suite();
+            }
         }
         if (class_exists('Wpsss_Ecosystem')) {
             (new Wpsss_Ecosystem($this))->register();

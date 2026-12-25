@@ -82,7 +82,7 @@ if (!class_exists('Wpsss_Telemetry', false)) {
             }
             \WenPai\PluginCore\Ecosystem\SuiteRegistrar::register([
                 'slug' => 'wpsss',
-                'name' => __('文派智储', 'wpsss'),
+                'name' => (function_exists('did_action') && did_action('init')) ? __('文派智储', 'wpsss') : '文派智储',
                 'plugin_name' => 'WPSSS',
                 'version' => defined('WPSSS_VERSION') ? (string) WPSSS_VERSION : '',
                 'homepage_url' => 'https://wpcy.com/wpsss',
