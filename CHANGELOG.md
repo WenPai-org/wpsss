@@ -3,7 +3,7 @@
 ## [0.9.3] - 2026-12-25
 
 ### 界面与双核依赖
-- 升级后台界面并内嵌双核依赖至 `wenpai-admin-ui 0.18.6` 与 `wenpai-plugin-core 0.4.4`（样式句柄 `wenpai-admin-ui`，前缀统一为 `.wenpai-*`，移除根目录 `e.css` 加载）。
+- 升级后台界面并内嵌双核依赖至 `wenpai-admin-ui v0.18.7` 与 `wenpai-plugin-core v0.4.5`（样式句柄 `wenpai-admin-ui`，前缀统一为 `.wenpai-*`，移除根目录 `e.css` 加载）。
 - 接入原生 S2 解锁门控、赛博论坛反馈入口、白标显示契约 `wenpai_plugin_display` 与演示数据夹具，修复移动端顶栏及 `full=false` 嵌入句柄问题。
 
 ### 生态联动与多站点

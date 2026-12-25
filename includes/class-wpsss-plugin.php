@@ -28,6 +28,9 @@ final class Wpsss_Plugin
 
     public function boot(): void
     {
+        if (function_exists('add_action')) {
+            add_action('init', [$this, 'load_textdomain'], 1);
+        }
         $this->register_driver(new Wpsss_Driver_Aliyun_Oss());
         $this->register_driver(new Wpsss_Driver_Qcloud_Cos());
         $this->register_driver(new Wpsss_Driver_Qiniu_Kodo());
@@ -110,6 +113,17 @@ final class Wpsss_Plugin
     public function drivers(): array
     {
         return $this->drivers;
+    }
+
+    public function load_textdomain(): void
+    {
+        if (!function_exists('load_plugin_textdomain') || !function_exists('plugin_basename')) {
+            return;
+        }
+        $plugin_file = defined('WPSSS_PLUGIN_FILE')
+            ? (string) constant('WPSSS_PLUGIN_FILE')
+            : (defined('WPSSS_FILE') ? (string) constant('WPSSS_FILE') : dirname(__DIR__) . '/wpsss.php');
+        load_plugin_textdomain('wpsss', false, dirname(plugin_basename($plugin_file)) . '/languages');
     }
 
     public function register_settings(): void

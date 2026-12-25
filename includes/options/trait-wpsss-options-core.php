@@ -279,7 +279,8 @@ trait Wpsss_Options_Core
                 $input,
                 $current,
                 'wpmind_moderation_enabled',
-                'wpmind'
+                'wpmind',
+                true
             ),
         ];
 
@@ -404,14 +405,25 @@ trait Wpsss_Options_Core
      * @param array<string, mixed> $input
      * @param array<string, mixed> $current
      */
-    private static function sanitize_gated_toggle(array $input, array $current, string $key, string $required_plugin): string
-    {
+    private static function sanitize_gated_toggle(
+        array $input,
+        array $current,
+        string $key,
+        string $required_plugin,
+        bool $require_wpmind_provider = false
+    ): string {
         $prev = ((string) ($current[$key] ?? '0') === '1') ? '1' : '0';
         $active = class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'is_required_plugin_active')
-            ? (bool) Wenpai_Admin_UI::is_required_plugin_active($required_plugin)
+            ? (bool) Wenpai_Admin_UI::is_required_plugin_active(
+                $required_plugin,
+                $require_wpmind_provider ? ['wpsss_require_provider' => true] : []
+            )
             : false;
+        if ($active && $require_wpmind_provider && class_exists('Wpsss_Wpmind', false)) {
+            $active = Wpsss_Wpmind::is_available();
+        }
         if (!$active) {
-            return $prev;
+            return $require_wpmind_provider ? '0' : $prev;
         }
         if (!array_key_exists($key, $input)) {
             return $prev;

@@ -270,12 +270,23 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
             'feature_desc' => __('启用文派叶子后自动匹配国内优选加速策略并继承全套白标交付配置。', 'wpsss'),
             'whitelabel' => $wpsss_wl,
         ]);
-        Wenpai_Admin_UI::unlock_gate([
+        $wpsss_wpmind_plugin_active = class_exists('Wpsss_Wpmind', false) && Wpsss_Wpmind::is_plugin_active();
+        $wpsss_wpmind_ready = class_exists('Wpsss_Wpmind', false) && Wpsss_Wpmind::is_moderation_ready();
+        $wpsss_wpmind_gate = [
             'requires_plugin' => 'wpmind',
+            'wpsss_require_provider' => true,
+            'active' => $wpsss_wpmind_ready,
             'feature_title' => __('上传文本与媒体 AI 内容安全审核', 'wpsss'),
-            'feature_desc' => __('启用文派心思（WPMind）后复用统一审核通道对文本与媒体执行安全复核。', 'wpsss'),
+            'feature_desc' => $wpsss_wpmind_plugin_active && !$wpsss_wpmind_ready
+                ? __('已启用文派心思（WPMind），但尚未配置可用的 AI 服务商；请先配置至少一个服务商后解锁。', 'wpsss')
+                : __('启用文派心思（WPMind）后复用统一审核通道对文本与媒体执行安全复核。', 'wpsss'),
             'whitelabel' => $wpsss_wl,
-        ]);
+        ];
+        if ($wpsss_wpmind_plugin_active && !$wpsss_wpmind_ready) {
+            $wpsss_wpmind_gate['cta_label'] = __('前往配置 AI 服务商', 'wpsss');
+            $wpsss_wpmind_gate['cta_url'] = Wpsss_Wpmind::wpmind_settings_url();
+        }
+        Wenpai_Admin_UI::unlock_gate($wpsss_wpmind_gate);
     }
     ?>
   </section>
@@ -311,7 +322,22 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
     <?php
     if ($fw) {
         foreach (['wpcy_suite_acceleration', 'wpmind_moderation_enabled'] as $fid) {
-            echo $fw->field_html($fid);
+            $field_html = $fw->field_html($fid);
+            if ($fid === 'wpmind_moderation_enabled' && (!class_exists('Wpsss_Wpmind', false) || !Wpsss_Wpmind::is_moderation_ready())) {
+                $field_html = (string) preg_replace(
+                    '/<input\b([^>]*?)\sdisabled(?!=)([^>]*?)>/',
+                    '<input$1 disabled="disabled"$2>',
+                    $field_html
+                );
+                if (strpos($field_html, 'disabled="disabled"') === false) {
+                    $field_html = (string) preg_replace(
+                        '/<input\b(?![^>]*\sdisabled(?=[\s>=\/]))/',
+                        '<input disabled="disabled"',
+                        $field_html
+                    );
+                }
+            }
+            echo $field_html;
         }
     }
     ?>
