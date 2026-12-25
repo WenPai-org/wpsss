@@ -297,7 +297,7 @@ $GLOBALS['wpsss_test_filters']['wenpai_plugin_display'] = [
 ];
 $wl_display = Wpsss_Ecosystem::display();
 wpsss_assert($wl_display['brand'] === '云端媒体存储', 'whitelabel display overrides brand');
-wpsss_assert($wl_display['menu_label'] === '云端媒体存储', 'whitelabel menu_label follows custom brand without leaking default');
+wpsss_assert($wl_display['menu_label'] === '存储', 'whitelabel menu_label defaults to functional 存储 instead of duplicating brand');
 wpsss_assert($wl_display['whitelabel'] === true, 'whitelabel flag is true');
 wpsss_assert($wl_display['hide_links'] === true, 'whitelabel sets hide_links to true');
 wpsss_assert($wl_display['homepage_url'] === '', 'whitelabel clears default homepage_url');
@@ -372,6 +372,89 @@ wpsss_assert($custom_wl['menu_label'] === '对象存储', 'custom menu_label ove
 wpsss_assert($custom_wl['docs_url'] === 'https://docs.client.example/storage', 'custom docs_url survives hide_links');
 wpsss_assert($custom_wl['feedback_url'] === '', 'unmodified feedback_url is still cleared under hide_links');
 wpsss_assert(Wpsss_Ecosystem::footer_plugin_name($custom_wl) === 'EnterpriseOSS', 'custom plugin_name is used in footer');
+
+// DB White-Label brand-only override (without explicit whitelabel/menu_label flags)
+$GLOBALS['wpsss_test_filters']['wenpai_plugin_display'] = [
+    [
+        'callback' => static function ($display, $slug) {
+            if ($slug !== 'wpsss') {
+                return $display;
+            }
+            $display['brand'] = '测试数字工坊';
+            return $display;
+        },
+        'priority' => 10,
+        'args' => 2,
+    ],
+];
+$db_brand_only = Wpsss_Ecosystem::display();
+wpsss_assert($db_brand_only['whitelabel'] === true, 'DB brand override alone enables whitelabel');
+wpsss_assert($db_brand_only['hide_links'] === true, 'DB brand override without explicit hide_links defaults hide_links to true');
+wpsss_assert($db_brand_only['menu_label'] === '存储', 'DB brand override defaults menu_label to 存储 to prevent duplicate sidebar menus');
+wpsss_assert(Wpsss_Ecosystem::footer_plugin_name($db_brand_only) === '测试数字工坊', 'DB brand override footer uses custom brand instead of WPSSS');
+wpsss_assert($db_brand_only['homepage_url'] === '' && $db_brand_only['docs_url'] === '' && $db_brand_only['feedback_url'] === '', 'DB brand override suppresses default wpcy.com links');
+
+// DB White-Label full metadata propagation (help_url, icon_style, logo_url, hide_logo, explicit hide_links=false)
+$GLOBALS['wpsss_test_filters']['wenpai_plugin_display'] = [
+    [
+        'callback' => static function ($display, $slug) {
+            if ($slug !== 'wpsss') {
+                return $display;
+            }
+            $display['brand'] = '测试数字工坊 · 存储';
+            $display['whitelabel'] = true;
+            $display['hide_links'] = false;
+            $display['help_url'] = 'https://agency.example.com/help';
+            $display['docs_url'] = 'https://agency.example.com/docs';
+            $display['feedback_url'] = 'https://agency.example.com/feedback';
+            $display['icon_style'] = 'font';
+            $display['logo_url'] = 'https://agency.example.com/logo.svg';
+            $display['hide_logo'] = false;
+            return $display;
+        },
+        'priority' => 10,
+        'args' => 2,
+    ],
+];
+$full_wl = Wpsss_Ecosystem::display();
+wpsss_assert($full_wl['whitelabel'] === true && $full_wl['hide_links'] === false, 'explicit hide_links=false is honored under DB white-label');
+wpsss_assert($full_wl['help_url'] === 'https://agency.example.com/help', 'custom help_url is propagated');
+wpsss_assert($full_wl['icon_style'] === 'font' && $full_wl['logo_url'] === 'https://agency.example.com/logo.svg' && $full_wl['hide_logo'] === false, 'icon_style, logo_url, hide_logo are propagated');
+wpsss_assert(strpos(Wpsss_Ecosystem::mark_html($full_wl), 'https://agency.example.com/logo.svg') !== false, 'mark_html renders custom logo_url');
+$full_wl_hide = $full_wl;
+$full_wl_hide['hide_logo'] = true;
+wpsss_assert(Wpsss_Ecosystem::mark_html($full_wl_hide) === '', 'mark_html returns empty string when hide_logo=true');
+$full_wl_font = $full_wl;
+$full_wl_font['logo_url'] = '';
+wpsss_assert(strpos(Wpsss_Ecosystem::mark_html($full_wl_font), '<svg') !== false, 'mark_html renders monochrome SVG under icon_style=font');
+
+// plugins.php row meta stripping under DB white-label hide_links=true (even with empty brand)
+$stripped_meta = Wpsss_Ecosystem::strip_official_row_meta([
+    '<a href="https://wpcy.com/wpsss">插件主页</a>',
+    '<a href="https://wpcy.com/document">文档</a>',
+    '<a href="https://docs.agency.example/storage">企业文档</a>',
+]);
+wpsss_assert(count($stripped_meta) === 1 && strpos($stripped_meta[0], 'docs.agency.example') !== false, 'strip_official_row_meta removes wpcy.com links while preserving custom agency docs');
+
+// Empty brand with hide_links=true avoids WPSSS leak in footer and strips official links
+$GLOBALS['wpsss_test_filters']['wenpai_plugin_display'] = [
+    [
+        'callback' => static function ($display, $slug) {
+            if ($slug !== 'wpsss') {
+                return $display;
+            }
+            $display['whitelabel'] = true;
+            $display['hide_links'] = true;
+            return $display;
+        },
+        'priority' => 10,
+        'args' => 2,
+    ],
+];
+$eb_wl = Wpsss_Ecosystem::display();
+wpsss_assert($eb_wl['menu_label'] === '存储', 'empty-brand white-label menu_label uses functional 存储');
+wpsss_assert(Wpsss_Ecosystem::footer_plugin_name($eb_wl) === '对象存储', 'empty-brand white-label footer falls back to neutral 对象存储');
+wpsss_assert($eb_wl['homepage_url'] === '' && $eb_wl['docs_url'] === '' && $eb_wl['feedback_url'] === '', 'empty-brand hide_links=true strips all default wpcy.com links');
 
 // WPCY_WHITELABEL_HIDE_LINKS constant support (without filter)
 $GLOBALS['wpsss_test_filters']['wenpai_plugin_display'] = [];

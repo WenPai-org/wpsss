@@ -52,18 +52,10 @@ final class Wpsss_Admin
 
     public function register_plugin_links(): void
     {
-        if (!defined('WPSSS_FILE') || !class_exists('Wenpai_Admin_Shell', false)) {
+        if (!defined('WPSSS_FILE') || !class_exists('Wpsss_Ecosystem', false)) {
             return;
         }
-        Wenpai_Admin_Shell::register_plugin_links(
-            WPSSS_FILE,
-            [
-                'slug' => 'wpsss',
-                'menu_slug' => 'wpsss',
-                'homepage_url' => 'https://wpcy.com/wpsss',
-                'docs_url' => 'https://wpcy.com/document',
-            ]
-        );
+        Wpsss_Ecosystem::register_plugin_links(WPSSS_FILE);
     }
 
     public function body_class(string $classes): string
@@ -242,14 +234,14 @@ final class Wpsss_Admin
         $shell = [
             'slug' => 'wpsss',
             'name' => $display['brand'],
-            'mark_html' => Wpsss_Icons::svg('cloud'),
+            'mark_html' => Wpsss_Ecosystem::mark_html($display),
             'row_icon_style' => 'bare',
             'current' => $tab,
             'version' => Wpsss_Ecosystem::footer_plugin_name($display) . ' ' . WPSSS_VERSION,
             'whitelabel' => $display['whitelabel'],
             'doc_url' => $display['docs_url'],
             'doc_label' => __('使用文档', 'wpsss'),
-            'help_url' => $this->url('help'),
+            'help_url' => !empty($display['help_url']) ? $display['help_url'] : $this->url('help'),
             'help_label' => __('帮助', 'wpsss'),
             'help_icon_html' => Wpsss_Icons::svg('help'),
             'feedback_url' => $display['feedback_url'],

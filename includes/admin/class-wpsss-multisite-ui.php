@@ -214,14 +214,16 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
 
             $shell = [
                 'slug' => 'wpsss',
-                'name' => $display['brand'] . ' · ' . __('文派多站点', 'wpsss'),
-                'mark_html' => class_exists('Wpsss_Icons', false) ? Wpsss_Icons::svg('cloud') : '',
+                'name' => $display['brand'] . ' · ' . (!empty($display['whitelabel']) ? __('多站点', 'wpsss') : __('文派多站点', 'wpsss')),
+                'mark_html' => Wpsss_Ecosystem::mark_html($display),
                 'row_icon_style' => 'bare',
                 'current' => 'network',
                 'version' => Wpsss_Ecosystem::footer_plugin_name($display) . ' ' . (defined('WPSSS_VERSION') ? WPSSS_VERSION : ''),
                 'whitelabel' => $display['whitelabel'],
                 'doc_url' => $display['docs_url'],
                 'doc_label' => __('使用文档', 'wpsss'),
+                'help_url' => !empty($display['help_url']) ? $display['help_url'] : '',
+                'help_label' => __('帮助', 'wpsss'),
                 'feedback_url' => $display['feedback_url'],
                 'feedback_label' => __('反馈', 'wpsss'),
                 'tabs' => [
