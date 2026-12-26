@@ -20,6 +20,10 @@
 - **WP-CLI 运维命令**：内置完整的 `wp sss` 命令行工具（`status`、`probe`、`doctor`、`offload`、`pull`、`scan`、`rewrite` 等），便于批量迁移、连通性检测与自动化巡检。
 - **单站点与兼容边界**：单站点开箱即用，多站点环境支持 `sites/{blog_id}/` 路径隔离与网络级默认配置；腾讯云 COS、华为云 OBS 与七牛云 KODO 的大文件上传目前采用单请求方式，百兆以上大文件建议优先使用阿里云 OSS 或 S3 兼容存储。
 
+## 界面预览
+
+![文派智储概览工作台](.wordpress-org/screenshot-1.png)
+
 ## 运行要求
 
 - WordPress 6.2 及以上（已测试至 7.2）
