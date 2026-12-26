@@ -200,7 +200,7 @@ Wenpai_Admin_Shell::page_head(
         'keep_local' => [
             'title' => __('本地备份', 'wpsss'),
             'desc' => __('文件进桶后仍留在 uploads', 'wpsss'),
-            'tip' => __('默认开启以保障故障可恢复；如需关闭请前往高级模式操作。', 'wpsss'),
+            'tip' => __('默认开启以保障故障可恢复；可在高级模式中关闭。', 'wpsss'),
             'icon' => 'plug',
         ],
         'upload_thumbs' => [
@@ -304,7 +304,7 @@ Wenpai_Admin_Shell::page_head(
   Wenpai_Admin_UI::card_open([
       'attrs' => ['id' => 'wpsss-ecosystem-gates'],
       'title' => __('生态协同与 AI 审核', 'wpsss'),
-      'sub' => __('云商连接、自动同步与回源改写保持免费独立可用；安装生态中枢后可按需解锁以下协同能力。', 'wpsss'),
+      'sub' => __('安装对应生态中枢后，可按需解锁以下协同能力。', 'wpsss'),
       'tile' => false,
   ]);
   ?>
@@ -315,7 +315,9 @@ Wenpai_Admin_Shell::page_head(
         Wenpai_Admin_UI::unlock_gate([
             'requires_plugin' => 'wp-china-yes',
             'feature_title' => __('套件国内加速策略与全套白标协同', 'wpsss'),
-            'feature_desc' => __('启用文派叶子后自动匹配国内优选加速策略并继承全套白标交付配置。', 'wpsss'),
+            'feature_desc' => __('启用文派叶子后解锁国内优选策略与全套白标。', 'wpsss'),
+            'active_desc' => __('已联动文派叶子，加速策略与白标已就绪。', 'wpsss'),
+            'manage_label' => __('打开设置', 'wpsss'),
             'whitelabel' => $wpsss_wl,
         ]);
         $wpsss_wpmind_plugin_active = class_exists('Wpsss_Wpmind', false) && Wpsss_Wpmind::is_plugin_active();
@@ -325,12 +327,14 @@ Wenpai_Admin_Shell::page_head(
             'active' => $wpsss_wpmind_ready,
             'feature_title' => __('上传文本与媒体 AI 内容安全审核', 'wpsss'),
             'feature_desc' => $wpsss_wpmind_plugin_active && !$wpsss_wpmind_ready
-                ? __('已启用文派心思（WPMind），但尚未配置可用的 AI 服务商；请先配置至少一个服务商后解锁。', 'wpsss')
-                : __('启用文派心思（WPMind）后复用统一审核通道对文本与媒体执行安全复核。', 'wpsss'),
+                ? __('文派心思尚未配置服务商，配置后解锁。', 'wpsss')
+                : __('启用文派心思后解锁文本与媒体安全审核。', 'wpsss'),
+            'active_desc' => __('已联动文派心思统一审核通道。', 'wpsss'),
+            'manage_label' => __('打开设置', 'wpsss'),
             'whitelabel' => $wpsss_wl,
         ];
         if ($wpsss_wpmind_plugin_active && !$wpsss_wpmind_ready) {
-            $wpsss_wpmind_gate['cta_label'] = __('前往配置 AI 服务商', 'wpsss');
+            $wpsss_wpmind_gate['cta_label'] = __('配置服务商', 'wpsss');
             $wpsss_wpmind_gate['cta_url'] = Wpsss_Wpmind::wpmind_settings_url();
         }
         Wenpai_Admin_UI::unlock_gate($wpsss_wpmind_gate);
@@ -377,7 +381,7 @@ Wenpai_Admin_Shell::page_head(
   Wenpai_Admin_UI::card_open([
       'attrs' => ['id' => 'wpsss-ecosystem-gates'],
       'title' => __('生态协同与 AI 审核', 'wpsss'),
-      'sub' => __('各云商存储桶连接、自动同步与回源改写保持免费独立可用；安装对应生态中枢后解锁下列跨套件开关。', 'wpsss'),
+      'sub' => __('安装对应生态中枢后，可按需解锁以下跨套件开关。', 'wpsss'),
       'tile' => false,
   ]);
   ?>

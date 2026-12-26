@@ -358,12 +358,13 @@ trait Wpsss_Admin_Settings
                 'type' => 'toggle',
                 'default' => false,
                 'label' => __('文派叶子套件加速与白标协同', 'wpsss'),
-                'tip' => __('启用文派叶子后自动匹配国内优选加速策略并继承全套白标；本地免费对象存储与各云商连接不受影响。', 'wpsss'),
+                'tip' => __('启用文派叶子后自动匹配国内优选加速策略并继承全套白标。', 'wpsss'),
                 'requires_plugin' => 'wp-china-yes',
                 'requires_plugin_args' => [
-                    'feature_desc' => __('协同文派叶子对象存储国内加速策略与全套白标隐藏规则。', 'wpsss'),
+                    'feature_desc' => __('启用文派叶子后解锁国内优选策略与全套白标。', 'wpsss'),
+                    'active_desc' => __('已联动文派叶子，加速策略与白标已就绪。', 'wpsss'),
                     'cta_label' => __('了解文派叶子', 'wpsss'),
-                    'manage_label' => __('前往管理', 'wpsss'),
+                    'manage_label' => __('打开设置', 'wpsss'),
                 ],
             ],
             'wpmind_moderation_enabled' => [
@@ -371,22 +372,24 @@ trait Wpsss_Admin_Settings
                 'default' => false,
                 'label' => __('上传文本与媒体 AI 内容安全审核', 'wpsss'),
                 'tip' => (class_exists('Wpsss_Wpmind') && Wpsss_Wpmind::is_plugin_active() && !Wpsss_Wpmind::is_available())
-                    ? __('已启用文派心思（WPMind），但尚未配置可用的 AI 服务商；请先前往文派心思配置至少一个 AI 服务商后再开启。', 'wpsss')
-                    : __('复用文派心思（WPMind）审核通道对内容进行安全复核，未启用时自动回退原有审核链路。', 'wpsss'),
+                    ? __('已启用文派心思，请先在文派心思中配置至少一个 AI 服务商后再开启。', 'wpsss')
+                    : __('复用文派心思审核通道对内容进行安全复核，未启用时自动回退原有审核链路。', 'wpsss'),
                 'requires_plugin' => 'wpmind',
                 'requires_plugin_args' => (class_exists('Wpsss_Wpmind') && Wpsss_Wpmind::is_plugin_active() && !Wpsss_Wpmind::is_available())
                     ? [
                         'wpsss_require_provider' => true,
-                        'feature_desc' => __('已启用文派心思，但尚未配置可用的 AI 服务商；请先配置至少一个服务商以解锁 AI 审核开关。', 'wpsss'),
-                        'cta_label' => __('前往配置 AI 服务商', 'wpsss'),
+                        'feature_desc' => __('文派心思尚未配置服务商，配置后解锁。', 'wpsss'),
+                        'active_desc' => __('已联动文派心思统一审核通道。', 'wpsss'),
+                        'cta_label' => __('配置服务商', 'wpsss'),
                         'cta_url' => Wpsss_Wpmind::wpmind_settings_url(),
-                        'manage_label' => __('前往管理', 'wpsss'),
+                        'manage_label' => __('打开设置', 'wpsss'),
                     ]
                     : [
                         'wpsss_require_provider' => true,
-                        'feature_desc' => __('复用文派心思统一审核通道执行文本与媒体安全复核，未安装不影响基础对象存储。', 'wpsss'),
-                        'cta_label' => __('了解文派心思（WPMind）', 'wpsss'),
-                        'manage_label' => __('前往管理', 'wpsss'),
+                        'feature_desc' => __('启用文派心思后解锁文本与媒体安全审核。', 'wpsss'),
+                        'active_desc' => __('已联动文派心思统一审核通道。', 'wpsss'),
+                        'cta_label' => __('了解文派心思', 'wpsss'),
+                        'manage_label' => __('打开设置', 'wpsss'),
                     ],
             ],
         ];

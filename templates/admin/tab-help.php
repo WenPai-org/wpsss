@@ -107,7 +107,7 @@ $groups = [
             [
                 'title' => __('测试连通', 'wpsss'),
                 'body_html' => '<p>' . esc_html__('在工具页写入并删除探测对象，确认密钥与权限正确。', 'wpsss') . ' '
-                    . '<a href="' . esc_url($url('tools', ['panel' => 'daily'])) . '">' . esc_html__('前往工具', 'wpsss') . '</a></p>',
+                    . '<a href="' . esc_url($url('tools', ['panel' => 'daily'])) . '">' . esc_html__('打开工具', 'wpsss') . '</a></p>',
             ],
             [
                 'title' => __('上传媒体', 'wpsss'),
