@@ -5,12 +5,15 @@
 
   function bindOffload(form) {
     var cfg = getCfg();
-    var runBtn = form.querySelector(".js-wpsss-offload-run");
+    var runBtns = form.querySelectorAll(".js-wpsss-offload-run");
+    var mainRunBtn = form.querySelector('button[name="wpsss_offload"]') || form.querySelector(".js-wpsss-offload-run");
+    var retryBtn = form.querySelector(".js-wpsss-offload-retry");
     var stopBtn = form.querySelector(".js-wpsss-offload-stop");
+    var taskWrap = form.querySelector(".js-wpsss-offload-task");
     var progress = form.querySelector(".js-wpsss-offload-progress") || form.querySelector(".wenpai-task-meta");
     var bar = form.querySelector(".js-wpsss-offload-bar") || form.querySelector(".wenpai-task-bar");
     var barFill = bar ? (bar.querySelector("i") || bar.querySelector("span")) : null;
-    if (!runBtn || !cfg.ajaxUrl || !cfg.offloadNonce) {
+    if (!runBtns.length || !cfg.ajaxUrl || !cfg.offloadNonce) {
       return;
     }
     var running = false;
@@ -18,18 +21,32 @@
     var failStreak = 0;
     var totals = { ok: 0, fail: 0, skip: 0 };
     var baseline = 0;
+    var activeSource = "pending";
+    var savedDisabled = [];
+    var latestCounts = null;
+
+    function showTask() {
+      if (taskWrap) {
+        taskWrap.hidden = false;
+      }
+    }
 
     function setBar(done, remaining) {
+      showTask();
       if (!bar || !barFill) {
         return;
       }
       bar.hidden = false;
-      var pct = baseline > 0 ? Math.min(100, Math.round((done / baseline) * 100)) : 0;
+      var total = baseline > 0 ? baseline : (done + (remaining || 0));
+      var pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
       barFill.style.width = pct + "%";
+      bar.setAttribute("aria-valuenow", String(done));
+      bar.setAttribute("aria-valuemax", String(total));
       return pct;
     }
 
     function setProgress(text) {
+      showTask();
       if (progress) {
         progress.textContent = text;
       }
@@ -38,11 +55,19 @@
     function idle() {
       running = false;
       form.classList.remove("is-busy");
-      form.querySelectorAll("button").forEach(function (btn) {
+      form.querySelectorAll("button").forEach(function (btn, idx) {
         if (btn === stopBtn) {
           return;
         }
-        btn.disabled = false;
+        if (latestCounts && btn === mainRunBtn) {
+          btn.disabled = (latestCounts.pending || 0) <= 0;
+          return;
+        }
+        if (latestCounts && btn === retryBtn) {
+          btn.disabled = (latestCounts.failed || 0) <= 0;
+          return;
+        }
+        btn.disabled = !!savedDisabled[idx];
       });
       if (stopBtn) {
         stopBtn.hidden = true;
@@ -53,6 +78,9 @@
     function tick() {
       if (!running || halt) {
         idle();
+        if (bar && halt) {
+          bar.classList.add("is-stopped");
+        }
         if (halt && (totals.ok + totals.fail + totals.skip) > 0) {
           setProgress("已暂停。本轮成功 " + totals.ok + "，失败 " + totals.fail + "，跳过 " + totals.skip + "。");
         }
@@ -61,7 +89,7 @@
       var body = new URLSearchParams();
       body.set("action", "wpsss_offload_tick");
       body.set("nonce", cfg.offloadNonce);
-      if (form.querySelector('[name="wpsss_retry"]') || (form.querySelector('[name="source"]') && form.querySelector('[name="source"]').value === "failed")) {
+      if (activeSource === "failed") {
         body.set("source", "failed");
       }
       fetch(cfg.ajaxUrl, {
@@ -77,6 +105,9 @@
           if (!json || !json.success) {
             running = false;
             idle();
+            if (bar) {
+              bar.classList.add("is-bad");
+            }
             setProgress((json && json.data && json.data.message) || "补传已停止：服务器没有返回结果，请稍后重试。");
             return;
           }
@@ -86,10 +117,11 @@
             window.setTimeout(tick, 2500);
             return;
           }
+          latestCounts = { pending: data.pending || 0, failed: data.failed || 0 };
           totals.ok += data.ok || 0;
           totals.fail += data.fail || 0;
           totals.skip += data.skip || 0;
-          var left = body.get("source") === "failed" ? (data.failed || 0) : (data.pending || 0);
+          var left = activeSource === "failed" ? (data.failed || 0) : (data.pending || 0);
           var processed = totals.ok + totals.fail + totals.skip;
           if (baseline === 0 && (processed + left) > 0) {
             baseline = processed + left;
@@ -103,6 +135,9 @@
           if (failStreak >= 5) {
             running = false;
             idle();
+            if (bar) {
+              bar.classList.add("is-bad");
+            }
             setProgress("页面补传连续 5 轮失败，已暂停。请到「工具 → 排障」查明原因后再重试。");
             return;
           }
@@ -117,14 +152,16 @@
               barFill.style.width = "100%";
             }
             setProgress("本轮结束：成功 " + totals.ok + "，失败 " + totals.fail + "，跳过 " + totals.skip + "。");
+            var card = form.closest ? form.closest(".card") : form.parentNode;
+            var stalledBanner = card && card.querySelector(".js-wpsss-stalled-notice");
+            if (stalledBanner && (data.failed || 0) === 0) {
+              stalledBanner.hidden = true;
+            }
             var hint = form.querySelector(".js-wpsss-offload-hint");
-            if (hint && (left || 0) === 0) {
+            if (hint && (data.pending || 0) === 0) {
               hint.textContent = (data.failed || 0) > 0
                 ? "待补传已清完，剩 " + (data.failed || 0) + " 个失败项。到「工具 → 排障」查明原因，再点「重试失败项」。"
                 : "全部附件已进桶，新上传会自动进桶。";
-            }
-            if (runBtn && (left || 0) === 0) {
-              runBtn.disabled = true;
             }
             return;
           }
@@ -134,6 +171,9 @@
         .catch(function () {
           running = false;
           idle();
+          if (bar) {
+            bar.classList.add("is-bad");
+          }
           setProgress("网络中断，已暂停。可再点「开始补传」继续。");
         });
     }
@@ -170,23 +210,35 @@
         if (running) {
           return;
         }
+        activeSource = (btn && (btn.getAttribute("data-source") === "failed" || btn.name === "wpsss_retry"))
+          ? "failed"
+          : "pending";
+        savedDisabled = [];
+        form.querySelectorAll("button").forEach(function (b, idx) {
+          savedDisabled[idx] = b.disabled;
+          if (b !== stopBtn) {
+            b.disabled = true;
+          }
+        });
         totals = { ok: 0, fail: 0, skip: 0 };
         failStreak = 0;
         baseline = 0;
+        if (bar) {
+          bar.classList.remove("is-stopped", "is-bad");
+          bar.hidden = false;
+        }
         if (barFill) {
           barFill.style.width = "0%";
         }
         halt = false;
         running = true;
         form.classList.add("is-busy");
-        if (runBtn) {
-          runBtn.disabled = true;
-        }
         if (stopBtn) {
           stopBtn.hidden = false;
           stopBtn.disabled = false;
         }
-        setProgress("开始补传…");
+        showTask();
+        setProgress(activeSource === "failed" ? "开始重试失败项…" : "开始补传…");
         tick();
       },
       true
@@ -237,7 +289,7 @@
     }
 
     function isBatchScope() {
-      var checked = form.querySelector(".js-wpsss-pull-scope:checked");
+      var checked = form.querySelector('input[name="wpsss_pull_scope"]:checked');
       return !checked || checked.value !== "one";
     }
 

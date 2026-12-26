@@ -46,6 +46,10 @@ trait Wpsss_Admin_Transfer
         }
         $source = !empty($_POST['wpsss_retry']) ? 'failed' : 'pending';
         $result = $this->run_offload_slice($source, 20);
+        delete_transient('wpsss_stats_snapshot');
+        if ($source === 'failed' || (int) ($this->plugin->library()->stats()['failed'] ?? 0) === 0) {
+            delete_transient('wpsss_stalled_notice');
+        }
         $verb = $source === 'failed' ? '重试' : '补传';
         $msg = sprintf('%s完成：成功 %d，失败 %d，跳过 %d。', $verb, $result['ok'], $result['fail'], $result['skip']);
         if (!empty($result['stopped'])) {
@@ -82,12 +86,16 @@ trait Wpsss_Admin_Transfer
         }
         $result = $this->run_offload_slice($source, 1);
         Wpsss_Library::run_lock_release($token);
+        delete_transient('wpsss_stats_snapshot');
         $stats = $this->plugin->library()->stats();
         $processed = (int) $result['ok'] + (int) $result['fail'] + (int) $result['skip'];
         $remaining = $source === 'failed' ? (int) $stats['failed'] : (int) $stats['pending'];
         $done = $remaining === 0 || $processed === 0;
         if ($done) {
             Wpsss_Library::disarm_offload_cron();
+        }
+        if ($source === 'failed' || $done || (int) $stats['failed'] === 0) {
+            delete_transient('wpsss_stalled_notice');
         }
         wp_send_json_success($this->offload_tick_payload(
             (int) $result['ok'],
@@ -135,6 +143,9 @@ trait Wpsss_Admin_Transfer
         if (!$this->plugin->active_driver()->is_configured(Wpsss_Options::get())) {
             wp_send_json_error(['message' => '先保存桶名和密钥再拉回。']);
         }
+        if (isset($_POST['wpsss_pull_scope']) && trim((string) wp_unslash($_POST['wpsss_pull_scope'])) === 'one') {
+            wp_send_json_error(['message' => __('单个附件拉回不走批量队列，请重新提交表单。', 'wpsss')]);
+        }
         $on_exist = Wpsss_Offload::sanitize_on_exist(isset($_POST['wpsss_pull_exist']) ? (string) wp_unslash($_POST['wpsss_pull_exist']) : 'skip');
         $delete = !empty($_POST['wpsss_pull_delete']);
         if ($delete && $on_exist === 'skip') {
@@ -148,6 +159,7 @@ trait Wpsss_Admin_Transfer
         }
         $before = (int) get_transient($this->pull_cursor_key());
         $result = $this->plugin->library()->pull_batch(1, false, 0, $delete, $on_exist, $before, 12.0);
+        delete_transient('wpsss_stats_snapshot');
         $cursor = (int) ($result['cursor'] ?? 0);
         $more = $cursor > 0 && $this->plugin->library()->offloaded_ids(1, $cursor) !== [];
         if ($more) {
@@ -181,6 +193,7 @@ trait Wpsss_Admin_Transfer
             exit;
         }
         $result = $this->plugin->library()->offload_batch(1, false, $id);
+        delete_transient('wpsss_stats_snapshot');
         $ok = $result['fail'] === 0 && $result['ok'] > 0;
         $this->redirect_media($id, 'wpsss_offload', $ok);
     }
@@ -218,6 +231,9 @@ trait Wpsss_Admin_Transfer
         $before = $only_id > 0 ? 0 : (int) get_transient($this->pull_cursor_key());
         $budget = ($apply && $only_id === 0) ? 12.0 : 0.0;
         $result = $this->plugin->library()->pull_batch(20, !$apply, $only_id, $apply && $delete, $on_exist, $before, $budget);
+        if ($apply) {
+            delete_transient('wpsss_stats_snapshot');
+        }
         if ($apply && $only_id === 0) {
             $cursor = (int) ($result['cursor'] ?? 0);
             if ($cursor > 0) {
@@ -281,6 +297,7 @@ trait Wpsss_Admin_Transfer
             exit;
         }
         $result = $this->plugin->library()->pull_batch(1, false, $id, false, 'rename');
+        delete_transient('wpsss_stats_snapshot');
         $ok = $result['fail'] === 0 && $result['ok'] > 0;
         $this->redirect_media($id, 'wpsss_pull', $ok);
     }
@@ -317,7 +334,7 @@ trait Wpsss_Admin_Transfer
                 $result['changed'],
                 $result['meta_scanned'],
                 $result['meta_changed'],
-                $apply ? ' 会改正文、摘要和 post meta（含序列化）。不改 options / theme_mods / 磁盘 CSS。请清页面缓存和 CDN。' : ''
+                $apply ? ' 会改正文、摘要和自定义字段（含序列化），不改站点与主题配置及磁盘样式文件。请清页面缓存和 CDN。' : ''
             ),
             'move'
         );

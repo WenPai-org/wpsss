@@ -76,29 +76,14 @@ trait Wpsss_Admin_Settings
         }
     }
 
-    /**
-     * depends_on 'hide' tree helpers.
-     */
-    private static function depRule(string $field, $value): array
-    {
-        return ['field' => $field, 'value' => $value];
-    }
-
-    private static function depAnd(array $rules): array
-    {
-        return ['mode' => 'hide', 'relation' => 'AND', 'rules' => $rules];
-    }
-
-    private static function depOr(array $rules): array
-    {
-        return ['mode' => 'hide', 'relation' => 'OR', 'rules' => $rules];
-    }
+    /** depends_on 'hide' tree helpers. */
+    private static function depRule(string $field, $value): array { return ['field' => $field, 'value' => $value]; }
+    private static function depAnd(array $rules): array { return ['mode' => 'hide', 'relation' => 'AND', 'rules' => $rules]; }
+    private static function depOr(array $rules): array { return ['mode' => 'hide', 'relation' => 'OR', 'rules' => $rules]; }
 
     /**
      * Schema for every key of wpsss_options that the advanced form edits.
-     * site_mode / driver are registered for depends_on triggers and kit
-     * flatten; their widgets stay custom (instant scene form, vendor grid).
-     * keep_local / upload_thumbs stay hidden inputs (instant toggles own them).
+     * site_mode / driver are registered for depends_on triggers and kit flatten.
      *
      * @return array<string, array<string, mixed>>
      */
@@ -107,6 +92,7 @@ trait Wpsss_Admin_Settings
         $s3 = [Wpsss_Options::DRIVER_S3, Wpsss_Options::DRIVER_TOS, Wpsss_Options::DRIVER_GCS];
         $aliyun = Wpsss_Options::DRIVER_ALIYUN;
         $cos = Wpsss_Options::DRIVER_COS;
+        $signed_drivers = array_merge([$aliyun], $s3);
 
         $region_choices = static function () {
             $opts = Wpsss_Options::get();
@@ -188,6 +174,12 @@ trait Wpsss_Admin_Settings
                 'desc' => __('公开读须存储桶允许匿名访问。', 'wpsss'),
                 'tip' => __('签名访问支持阿里云 OSS 与 S3 / TOS / GCS，其余厂商请使用公开读。', 'wpsss'),
                 'choices' => ['public' => __('公开读', 'wpsss'), 'signed' => __('签名访问', 'wpsss')],
+                'depends_on' => [
+                    'mode' => 'disable',
+                    'field' => 'driver',
+                    'value' => $signed_drivers,
+                    'reason' => __('当前云厂商仅支持公开读。', 'wpsss'),
+                ],
             ],
             'signed_ttl' => [
                 'type' => 'number',
@@ -280,6 +272,21 @@ trait Wpsss_Admin_Settings
                     self::depRule('driver', $aliyun),
                     self::depRule('oss_auth', 'ram'),
                 ]),
+            ],
+            'keep_local' => [
+                'type' => 'toggle',
+                'default' => '1',
+                'values' => ['1', '0'],
+                'label' => __('本地备份', 'wpsss'),
+                'desc' => __('文件进桶后仍在 uploads 保留副本；关闭须先勾选风险确认。', 'wpsss'),
+                'tip' => __('默认开启以保障故障可恢复；关闭后新上传媒体同步进桶将删除服务器本地副本。', 'wpsss'),
+            ],
+            'upload_thumbs' => [
+                'type' => 'toggle',
+                'default' => '1',
+                'values' => ['1', '0'],
+                'label' => __('同时上传缩略图', 'wpsss'),
+                'tip' => __('开启后，附件生成的各尺寸缩略图也会一并上传至存储桶。', 'wpsss'),
             ],
             'custom_domain' => [
                 'type' => 'url',
@@ -378,27 +385,14 @@ trait Wpsss_Admin_Settings
             'wpmind_moderation_enabled' => [
                 'type' => 'toggle',
                 'default' => false,
-                'label' => __('上传文本与媒体 AI 内容安全审核', 'wpsss'),
+                'label' => __('评论文本 AI 内容安全审核', 'wpsss'),
                 'tip' => (class_exists('Wpsss_Wpmind') && Wpsss_Wpmind::is_plugin_active() && !Wpsss_Wpmind::is_available())
                     ? __('已启用文派心思，请先在文派心思中配置至少一个 AI 服务商后再开启。', 'wpsss')
-                    : __('复用文派心思审核通道对内容进行安全复核，未启用时自动回退原有审核链路。', 'wpsss'),
+                    : __('复用文派心思审核通道对新评论文本进行安全复核，未启用时自动回退原有审核链路。', 'wpsss'),
                 'requires_plugin' => 'wpmind',
                 'requires_plugin_args' => (class_exists('Wpsss_Wpmind') && Wpsss_Wpmind::is_plugin_active() && !Wpsss_Wpmind::is_available())
-                    ? [
-                        'wpsss_require_provider' => true,
-                        'feature_desc' => __('文派心思尚未配置服务商，配置后解锁。', 'wpsss'),
-                        'active_desc' => __('已联动文派心思统一审核通道。', 'wpsss'),
-                        'cta_label' => __('配置服务商', 'wpsss'),
-                        'cta_url' => Wpsss_Wpmind::wpmind_settings_url(),
-                        'manage_label' => __('打开设置', 'wpsss'),
-                    ]
-                    : [
-                        'wpsss_require_provider' => true,
-                        'feature_desc' => __('启用文派心思后解锁文本与媒体安全审核。', 'wpsss'),
-                        'active_desc' => __('已联动文派心思统一审核通道。', 'wpsss'),
-                        'cta_label' => __('了解文派心思', 'wpsss'),
-                        'manage_label' => __('打开设置', 'wpsss'),
-                    ],
+                    ? ['wpsss_require_provider' => true, 'feature_desc' => __('文派心思尚未配置服务商，配置后解锁。', 'wpsss'), 'active_desc' => __('已联动文派心思统一审核通道。', 'wpsss'), 'cta_label' => __('配置服务商', 'wpsss'), 'cta_url' => Wpsss_Wpmind::wpmind_settings_url(), 'manage_label' => __('打开设置', 'wpsss')]
+                    : ['wpsss_require_provider' => true, 'feature_desc' => __('启用文派心思后解锁评论文本 AI 内容安全审核。', 'wpsss'), 'active_desc' => __('已联动文派心思统一审核通道。', 'wpsss'), 'cta_label' => __('了解文派心思', 'wpsss'), 'manage_label' => __('打开设置', 'wpsss')],
             ],
         ];
     }

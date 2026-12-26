@@ -206,13 +206,18 @@ trait Wpsss_Library_Batch
             delete_transient(self::CURSOR_KEY);
         }
         self::run_lock_release('cron');
+        delete_transient('wpsss_stats_snapshot');
+        $after_stats = $this->stats();
         $worked = ((int) $result['ok'] + (int) $result['fail'] + (int) $result['skip']) > 0;
-        $more = $this->pending_ids(1, $cursor) !== [] || (int) ($this->stats()['thumbs_pending'] ?? 0) > 0;
+        $more = $this->pending_ids(1, $cursor) !== [] || (int) ($after_stats['thumbs_pending'] ?? 0) > 0;
         if (!$worked || !$more) {
             self::disarm_offload_cron();
-            // 队列排干但统计上还有待传：余下全是连续失败退避项，别静默停车。
-            if ($worked && (int) $stats['pending'] > 0) {
-                set_transient('wpsss_stalled_notice', (int) $stats['pending'], DAY_IN_SECONDS);
+            // 队列排干但统计上还有待传/失败：余下全是连续失败退避项，别静默停车。
+            $stalled_cnt = (int) ($after_stats['failed'] ?? 0);
+            if ($stalled_cnt === 0) {
+                delete_transient('wpsss_stalled_notice');
+            } elseif ($worked && (int) $stats['pending'] > 0) {
+                set_transient('wpsss_stalled_notice', $stalled_cnt, DAY_IN_SECONDS);
             }
         }
     }

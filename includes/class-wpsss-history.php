@@ -96,6 +96,8 @@ class Wpsss_History
             'pull' => __('拉回', 'wpsss'),
             'delete' => __('删除桶内对象', 'wpsss'),
             'fail' => __('失败', 'wpsss'),
+            'wpfonts_upload' => __('字体包上传', 'wpsss'),
+            'wpfonts_delete' => __('字体包删除', 'wpsss'),
         ];
 
         return $labels[$event] ?? $event;
@@ -109,6 +111,8 @@ class Wpsss_History
             'pull' => 'ok',
             'delete' => 'warn',
             'fail' => 'bad',
+            'wpfonts_upload' => 'ok',
+            'wpfonts_delete' => 'warn',
         ];
 
         return $tones[$event] ?? '';
@@ -156,7 +160,7 @@ class Wpsss_History
             return self::attachment_detail((int) $m[1], $suffix);
         }
 
-        if ($event === 'upload' || $event === 'delete') {
+        if (in_array($event, ['upload', 'delete', 'wpfonts_upload', 'wpfonts_delete'], true)) {
             return self::short_key($detail);
         }
 

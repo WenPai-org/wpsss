@@ -62,6 +62,10 @@ $collapsed = Wpsss_History::collapsed([
     ['event' => 'fail', 'detail' => '附件 #9 · 权限不足', 't' => '2026-09-19 03:48:00'],
 ]);
 wpsss_assert(count($collapsed) === 2 && (int) $collapsed[0]['count'] === 2, 'collapsed merges consecutive same events');
+wpsss_assert(Wpsss_History::event_label('wpfonts_upload') === '字体包上传', 'wpfonts_upload has Chinese label');
+wpsss_assert(Wpsss_History::event_label('wpfonts_delete') === '字体包删除', 'wpfonts_delete has Chinese label');
+wpsss_assert(Wpsss_History::event_tone('wpfonts_upload') === 'ok', 'wpfonts_upload tone is ok');
+wpsss_assert(Wpsss_History::event_tone('wpfonts_delete') === 'warn', 'wpfonts_delete tone is warn');
 
 if ($failed > 0) {
     fwrite(STDERR, $failed . " failed\n");

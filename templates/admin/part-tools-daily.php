@@ -44,22 +44,15 @@ Wenpai_Admin_UI::card_open([
       ),
   ]);
   ?>
-    <?php if ((int) ($stalled ?? 0) > 0) : ?>
+    <?php if ($failed > 0 && (int) ($stalled ?? 0) > 0) : ?>
+      <div class="js-wpsss-stalled-notice">
       <?php
       Wenpai_Admin_UI::notice([
           'level' => 'warn',
           'text' => sprintf(__('后台自动补传已停：剩 %d 个附件连续失败 3 次以上。请到「工具 → 排障」查明原因，再用下方按钮重试。', 'wpsss'), (int) $stalled),
       ]);
       ?>
-    <?php endif; ?>
-    <?php if ($failed > 0) : ?>
-    <form id="wpsss-retry-failed-form" class="js-wpsss-offload-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-      <input type="hidden" name="action" value="wpsss_offload" />
-      <input type="hidden" name="wpsss_retry" value="1" />
-      <input type="hidden" name="source" value="failed" />
-      <input type="hidden" name="wpsss_tools_panel" value="<?php echo esc_attr($panel); ?>" />
-      <?php wp_nonce_field('wpsss_offload'); ?>
-    </form>
+      </div>
     <?php endif; ?>
     <form class="js-wpsss-offload-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
       <input type="hidden" name="action" value="wpsss_offload" />
@@ -69,7 +62,7 @@ Wenpai_Admin_UI::card_open([
       echo Wenpai_Admin_UI::task_html([
           'now' => 0,
           'total' => 0,
-          'meta' => '',
+          'meta_html' => '<span class="js-wpsss-offload-progress">' . esc_html__('准备中…', 'wpsss') . '</span>',
           'class' => 'js-wpsss-offload-task',
           'attrs' => ['hidden' => true],
       ]);
@@ -90,8 +83,12 @@ Wenpai_Admin_UI::card_open([
               'label' => __('重试失败项', 'wpsss'),
               'variant' => 'ghost',
               'type' => 'submit',
-              'form' => 'wpsss-retry-failed-form',
-              'class' => 'js-wpsss-offload-run',
+              'class' => 'js-wpsss-offload-run js-wpsss-offload-retry',
+              'attrs' => [
+                  'name' => 'wpsss_retry',
+                  'value' => '1',
+                  'data-source' => 'failed',
+              ],
           ];
       }
       if ($pending > 0 && (int) ($offload_cursor ?? 0) > 0) {

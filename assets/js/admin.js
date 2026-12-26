@@ -14,6 +14,7 @@
   var field = P.field;
   var restoreDraft = P.restoreDraft;
   var syncProtect = P.syncProtect;
+  var syncKeepLocal = P.syncKeepLocal;
   var currentDriver = P.currentDriver;
   var syncAppId = P.syncAppId;
   var applyScene = P.applyScene;
@@ -48,14 +49,35 @@
     filter.addEventListener(
       "submit",
       function (event) {
-        var action = filter.querySelector('select[name="action"]');
-        var value = action ? action.value : "";
-        if (value === "wpsss_pull" && !askConfirm(copy.confirmBulkPull || "确认批量拉回所选附件？本地已有同名文件时会先改名保留。", filter)) {
+        var submitter = event.submitter;
+        var actionTop = filter.querySelector('select[name="action"]');
+        var actionBot = filter.querySelector('select[name="action2"]');
+        var isBottom = !!(submitter && submitter.id === "doaction2");
+        var primary = isBottom ? actionBot : actionTop;
+        var fallback = isBottom ? actionTop : actionBot;
+        var value = (primary && primary.value && primary.value !== "-1")
+          ? primary.value
+          : ((fallback && fallback.value && fallback.value !== "-1") ? fallback.value : "");
+        var anchor = (submitter && closest(submitter, ".tablenav"))
+          || filter.querySelector(".tablenav.top")
+          || filter;
+        if (value === "wpsss_pull" && !askConfirm(copy.confirmBulkPull || "确认批量拉回所选附件？本地已有同名文件时会先改名保留。", anchor)) {
           event.preventDefault();
           return;
         }
-        if ((value === "delete" || value === "delete_all") && filter.querySelector("[data-wpsss-offloaded]")) {
-          if (!askConfirm(copy.confirmBulkDelete || "所选附件若已进桶，永久删除会同时删掉桶内对象，没有回收站。先确认本地还有副本。仍要删除吗？", filter)) {
+        if (value === "delete" || value === "delete_all") {
+          var checkedBoxes = filter.querySelectorAll('tbody input[type="checkbox"][name="media[]"]:checked, #the-list input[type="checkbox"]:checked');
+          var hasOffloaded = false;
+          checkedBoxes.forEach(function (cb) {
+            var tr = closest(cb, "tr");
+            if (tr && tr.querySelector("[data-wpsss-offloaded], a[href*='wpsss_pull_one']")) {
+              hasOffloaded = true;
+            }
+          });
+          if (!hasOffloaded && value === "delete_all" && checkedBoxes.length === 0) {
+            hasOffloaded = !!filter.querySelector("tbody [data-wpsss-offloaded], tbody a[href*='wpsss_pull_one']");
+          }
+          if (hasOffloaded && !askConfirm(copy.confirmBulkDelete || "所选附件若已进桶，永久删除会同时删掉桶内对象，没有回收站。先确认本地还有副本。仍要删除吗？", anchor)) {
             event.preventDefault();
           }
         }
@@ -209,6 +231,28 @@
     bindPullQueue(pullForm);
   }
 
+  var settingsFormGate = document.getElementById("wpsss-settings-form");
+  if (settingsFormGate) {
+    settingsFormGate.addEventListener(
+      "submit",
+      function (event) {
+        var keepBox = settingsFormGate.querySelector('input[type="checkbox"][name$="[keep_local]"]');
+        var gate = settingsFormGate.querySelector(".js-wpsss-no-local-gate");
+        var allow = gate ? gate.querySelector('input[type="checkbox"][name$="[_allow_no_local]"]') : null;
+        if (keepBox && !keepBox.disabled && !keepBox.checked && gate && allow && !allow.checked) {
+          gate.hidden = false;
+          if (typeof window.wenpaiToast === "function") {
+            window.wenpaiToast("关闭本地备份须先勾选下方风险确认项。", "warn");
+          }
+          allow.focus();
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },
+      true
+    );
+  }
+
   app.querySelectorAll("form").forEach(function (form) {
     form.addEventListener(
       "submit",
@@ -281,7 +325,16 @@
     applyScene(settingsForm);
     applyDriver(settingsForm);
     syncProtect(settingsForm);
+    if (typeof syncKeepLocal === "function") {
+      syncKeepLocal(settingsForm);
+    }
     fillCosAppId(settingsForm);
+    var keepBox = settingsForm.querySelector('input[type="checkbox"][name$="[keep_local]"]');
+    if (keepBox && typeof syncKeepLocal === "function") {
+      keepBox.addEventListener("change", function () {
+        syncKeepLocal(settingsForm);
+      });
+    }
     var revert = document.querySelector(".js-wpsss-revert");
     if (revert) {
       revert.addEventListener("click", function (event) {

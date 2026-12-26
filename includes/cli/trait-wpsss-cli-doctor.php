@@ -279,6 +279,7 @@ trait Wpsss_CLI_Doctor
             'bucket 已配置' => '存储桶已配置',
             'keep_local=0。关闭须管理员批准。' => '本地备份已关闭，须管理员批准',
             'keep_local=1' => '本地备份已开启',
+            'oss_auth=ram' => '凭证方式：ECS 实例 RAM 角色',
             '密钥未齐。wp sss set --from-env' => '访问密钥尚未配置完整',
             '密钥已配置（不回显）' => '访问密钥已保存',
             'site_mode=domestic' => '站点场景：国内站',
@@ -294,8 +295,29 @@ trait Wpsss_CLI_Doctor
         if (isset($map[$line])) {
             return $map[$line];
         }
+        if (strpos($line, 'multisite_prefix=') === 0) {
+            return '多站点路径隔离前缀：' . substr($line, strlen('multisite_prefix='));
+        }
+        if (strpos($line, 'multisite_prefix_collision_risk:') === 0) {
+            $detail = trim(substr($line, strlen('multisite_prefix_collision_risk:')));
+            if (preg_match('/blog_id=(\d+).*object_prefix\s*\(([^)]+)\)/u', $detail, $m) === 1) {
+                return sprintf('当前子站（站点 #%d）配置的对象路径前缀（%s）指向其他子站目录，存在覆盖风险', (int) $m[1], $m[2]);
+            }
+            if (preg_match('/blog_id=(\d+).*生效前缀\s*\(([^)]*)\).*sites\/(\d+)/u', $detail, $m) === 1) {
+                return sprintf('当前子站（站点 #%d）生效的对象路径前缀（%s）缺少 sites/%d/ 隔离段，存在撞键风险', (int) $m[1], $m[2], (int) $m[3]);
+            }
+            if (strpos($detail, 'force_multisite_prefix') !== false) {
+                return '多站点主站处于共享存储桶模式，尚未设置对象路径前缀或开启主站独立路径隔离，根路径存在重名覆盖风险';
+            }
+            $plain = str_replace(
+                ['blog_id=', 'object_prefix', 'force_multisite_prefix'],
+                ['站点编号 ', '对象路径前缀', '主站独立路径隔离'],
+                $detail
+            );
+            return $plain !== '' ? $plain : '多站点路径前缀存在撞键风险，请检查对象路径前缀设置';
+        }
         if (strpos($line, 'site_mode=') === 0) {
-            return $line;
+            return '站点场景：' . substr($line, strlen('site_mode='));
         }
         return $line;
     }

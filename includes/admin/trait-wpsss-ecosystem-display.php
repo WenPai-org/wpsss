@@ -201,11 +201,16 @@ trait Wpsss_Ecosystem_Display
             ? $display['docs_url']
             : ($display['docs_url'] !== '' ? $display['docs_url'] : 'https://wpcy.com/document');
 
+        $network_settings_url = class_exists('Wpsss_Multisite_UI', false)
+            ? Wpsss_Multisite_UI::network_settings_url()
+            : (function_exists('network_admin_url') ? network_admin_url('settings.php?page=wpsss-network') : '');
+
         Wenpai_Admin_Shell::register_plugin_links(
             $plugin_file,
             [
                 'slug' => 'wpsss',
                 'menu_slug' => 'wpsss',
+                'network_settings_url' => $network_settings_url,
                 'homepage_url' => $homepage_url,
                 'docs_url' => $docs_url,
                 'support_url' => $display['feedback_url'],

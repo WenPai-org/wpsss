@@ -112,7 +112,7 @@
     }
     var radio = form.querySelector('.choice input[name$="[driver]"][value="' + driver + '"]');
     var src = radio ? closest(radio, ".choice") : null;
-    var mark = src ? src.querySelector(".vendor-tile") : null;
+    var mark = src ? src.querySelector(".wpsss-vendor-badge, .vendor-tile") : null;
     if (tile && mark) {
       tile.innerHTML = mark.innerHTML;
     }
@@ -210,6 +210,23 @@
     syncPreview(form);
   }
 
+  function syncUrlAccess(form, driver) {
+    var cfg = getCfg();
+    var select = form.querySelector('select[name$="[url_access]"]');
+    if (!select || !Array.isArray(cfg.signedDrivers)) {
+      return;
+    }
+    var supports = cfg.signedDrivers.indexOf(driver) !== -1;
+    var signedOpt = select.querySelector('option[value="signed"]');
+    if (signedOpt) {
+      signedOpt.disabled = !supports;
+    }
+    if (!supports && select.value === "signed") {
+      select.value = "public";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
+
   function applyDriver(form) {
     if (!form) {
       return;
@@ -228,6 +245,7 @@
     }
     syncS3Preset(form, driver);
     syncAppId(form, driver);
+    syncUrlAccess(form, driver);
     updateVendorSummary(form, driver);
     revealChoiceHelp(form, "driver");
     syncPreview(form);

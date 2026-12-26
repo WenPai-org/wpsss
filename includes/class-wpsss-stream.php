@@ -49,7 +49,7 @@ final class Wpsss_Stream
             $body = (string) ($r['body'] ?? '');
             $headers = isset($r['headers']) && is_array($r['headers']) ? $r['headers'] : [];
             if ($code === 200) {
-                // 服务器忽略 Range 整包返回：直接落盘收工。
+                // 服务器忽略 Range 整包返回：直接写入文件收工。
                 if (fwrite($fh, $body) !== strlen($body)) {
                     fclose($fh);
                     @unlink($dest);

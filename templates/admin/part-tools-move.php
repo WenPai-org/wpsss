@@ -240,7 +240,7 @@ Wenpai_Admin_UI::card_open([
               (int) ($result['meta_changed'] ?? 0)
           );
           if ($samples !== []) {
-              $rw_text .= ' ' . sprintf(__('示例附件 #%s', 'wpsss'), implode('、#', $samples));
+              $rw_text .= ' ' . sprintf(__('示例文章 #%s', 'wpsss'), implode('、#', $samples));
           }
           Wenpai_Admin_UI::notice(['level' => $applied ? 'ok' : 'info', 'text' => $rw_text]);
           ?>

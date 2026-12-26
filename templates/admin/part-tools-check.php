@@ -147,21 +147,29 @@ Wenpai_Admin_UI::card_open([
 ?>
     <?php if ($head !== []) : ?>
       <?php
+      $checked_cnt = (int) ($head['checked'] ?? 0);
       $missing_cnt = count($head['missing'] ?? []);
-      $head_msg = $missing_cnt === 0
-          ? sprintf(
+      if ($checked_cnt === 0) {
+          $head_level = 'info';
+          $head_msg = __('当前没有已进桶的附件可供抽检。', 'wpsss');
+      } elseif ($missing_cnt === 0) {
+          $head_level = 'ok';
+          $head_msg = sprintf(
               __('抽检 %1$d 个，远端还在 %2$d，异常 0。所抽检的对象都在桶里。', 'wpsss'),
-              (int) ($head['checked'] ?? 0),
+              $checked_cnt,
               (int) ($head['ok'] ?? 0)
-          )
-          : sprintf(
+          );
+      } else {
+          $head_level = 'warn';
+          $head_msg = sprintf(
               __('抽检 %1$d 个，远端还在 %2$d，异常 %3$d。请核对下方异常附件。', 'wpsss'),
-              (int) ($head['checked'] ?? 0),
+              $checked_cnt,
               (int) ($head['ok'] ?? 0),
               $missing_cnt
           );
+      }
       Wenpai_Admin_UI::notice([
-          'level' => $missing_cnt === 0 ? 'ok' : 'warn',
+          'level' => $head_level,
           'text' => $head_msg,
       ]);
       ?>

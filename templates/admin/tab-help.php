@@ -56,7 +56,6 @@ $cli_code = implode("\n", [
     'wp sss offload --dry-run',
     'wp sss pull --dry-run --on-exist=skip',
     'wp sss copy --to-bucket=新桶 --dry-run',
-    'wp wpsss demo status',
 ]);
 
 $quick_links = [
@@ -238,8 +237,10 @@ $groups[] = [
     'icon' => 'shield-check',
     'steps' => [
         [
-            'title' => __('文派多站点支持', 'wpsss'),
-            'body' => __('支持单站点与文派多站点网络共享存储桶（子站默认自动隔离至 sites/{站点编号}/ 前缀），可在网络后台按字段锁定或授权子站覆盖。', 'wpsss'),
+            'title' => $whitelabel ? __('多站点支持', 'wpsss') : __('文派多站点支持', 'wpsss'),
+            'body' => $whitelabel
+                ? __('支持单站点与多站点网络共享存储桶（子站默认自动隔离至 sites/{站点编号}/ 前缀），可在网络后台按字段锁定或授权子站覆盖。', 'wpsss')
+                : __('支持单站点与文派多站点网络共享存储桶（子站默认自动隔离至 sites/{站点编号}/ 前缀），可在网络后台按字段锁定或授权子站覆盖。', 'wpsss'),
         ],
         [
             'title' => __('大文件分片上传', 'wpsss'),
@@ -264,12 +265,13 @@ if (method_exists('Wenpai_Admin_UI', 'affiliated_plugins')) {
     Wenpai_Admin_UI::affiliated_plugins([
         'current_slug' => 'wpsss',
         'attrs' => ['id' => 'wpsss-affiliated-synergy'],
-        'only' => ['wp-china-yes', 'wpmind', 'wpbee', 'wpfonts'],
+        'only' => ['wp-china-yes', 'wpmind', 'wpbee', 'wpfonts', 'bisheng'],
         'synergies' => [
             'wp-china-yes' => __('提供菜单收纳与品牌白标继承，并在服务页与诊断页汇总对象存储状态。', 'wpsss'),
-            'wpmind' => __('承接文本与媒体内容安全审核，审核请求与用量在文派心思统一统计。', 'wpsss'),
+            'wpmind' => __('承接评论文本 AI 内容安全审核，审核请求与用量在文派心思统一统计。', 'wpsss'),
             'wpbee' => __('接入对象存储状态查询、只读体检与异步补传等远程运维工具。', 'wpsss'),
             'wpfonts' => __('本地字体切片包变动时自动上传或清理至对象存储与加速域。', 'wpsss'),
+            'bisheng' => __('导入模板图片进入媒体库时自动同步至对象存储并输出加速地址。', 'wpsss'),
         ],
         'show_all_drawer' => false,
         'show_partners' => false,

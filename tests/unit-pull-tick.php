@@ -270,6 +270,20 @@ function run_pull_tick(array $post)
     return [$offload, is_array($json) ? $json : null];
 }
 
+// 单个附件模式禁止进入批量拉回队列（WPSSS-P0-1 防误触红线）。
+$GLOBALS['wpsss_pull_pool'] = [300, 299];
+$GLOBALS['wpsss_transients'] = [];
+[$offload, $json] = run_pull_tick([
+    'wpsss_pull_scope' => 'one',
+    'wpsss_pull_id' => '300',
+    'wpsss_pull_exist' => 'overwrite',
+    'wpsss_pull_confirm' => '1',
+    'wpsss_pull_delete' => '1',
+    'wpsss_pull_delete_confirm' => '1',
+]);
+wpsss_assert($json !== null && $json['success'] === false, 'single-attachment scope=one rejected by ajax pull tick');
+wpsss_assert($offload->pull_calls === [], 'rejected scope=one performs zero pull/delete calls');
+
 // 删桶 + 只补缺失：拒绝。
 $GLOBALS['wpsss_pull_pool'] = [300, 299];
 $GLOBALS['wpsss_transients'] = [];

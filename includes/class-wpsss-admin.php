@@ -46,6 +46,7 @@ final class Wpsss_Admin
         add_action('admin_post_wpsss_setup', [$this, 'handle_setup']);
         add_action('admin_init', [$this, 'register_settings_framework']);
         add_filter('wp_redirect', [$this, 'after_options_redirect']);
+        add_action('update_option_' . Wpsss_Options::OPTION_KEY, [$this, 'flush_admin_caches'], 10, 2);
         add_action('admin_init', [$this, 'register_plugin_links'], 5);
     }
 

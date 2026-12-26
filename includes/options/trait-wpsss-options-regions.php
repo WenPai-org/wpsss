@@ -373,9 +373,13 @@ trait Wpsss_Options_Regions
             $defaults[$id] = self::default_region($id);
         }
         $s3_family = [];
+        $signed_drivers = [];
         foreach (array_keys(self::driver_ids()) as $id) {
             if (self::is_s3_family($id)) {
                 $s3_family[] = $id;
+            }
+            if (self::supports_signed_get($id)) {
+                $signed_drivers[] = $id;
             }
         }
 
@@ -383,6 +387,7 @@ trait Wpsss_Options_Regions
             'savedDriver' => (string) ($opts['driver'] ?? self::DRIVER_ALIYUN),
             'savedSiteMode' => self::sanitize_site_mode($opts['site_mode'] ?? 'domestic'),
             'savedRegion' => (string) ($opts['region'] ?? ''),
+            'savedKeepLocal' => (string) ($opts['keep_local'] ?? '1'),
             'configured' => ($opts['bucket'] ?? '') !== '',
             'drivers' => self::driver_ids(),
             'driverHelp' => self::driver_help(),
@@ -391,6 +396,7 @@ trait Wpsss_Options_Regions
             'regions' => $regions,
             'defaults' => $defaults,
             's3Family' => $s3_family,
+            'signedDrivers' => $signed_drivers,
             's3Presets' => self::s3_presets(),
             'lockedPreset' => [
                 self::DRIVER_TOS => 'tos',

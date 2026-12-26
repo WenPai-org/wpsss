@@ -176,7 +176,9 @@ trait Wpsss_Options_Core
             $endpoint = 'https://' . substr($endpoint, 7);
         }
 
-        $keep = (isset($input['keep_local']) && (string) $input['keep_local'] === '1') ? '1' : '0';
+        $keep = array_key_exists('keep_local', $input)
+            ? (((string) $input['keep_local'] === '1') ? '1' : '0')
+            : (((string) ($current['keep_local'] ?? '1') === '1') ? '1' : '0');
         $allow_off = isset($input['_allow_no_local']) && (string) $input['_allow_no_local'] === '1';
         if ($keep === '0' && $current['keep_local'] === '1' && !$allow_off) {
             $keep = '1';
@@ -236,7 +238,9 @@ trait Wpsss_Options_Core
             'app_id' => sanitize_text_field($input['app_id'] ?? ''),
             'custom_domain' => $custom,
             'keep_local' => $keep,
-            'upload_thumbs' => (isset($input['upload_thumbs']) && (string) $input['upload_thumbs'] === '1') ? '1' : '0',
+            'upload_thumbs' => array_key_exists('upload_thumbs', $input)
+                ? (((string) $input['upload_thumbs'] === '1') ? '1' : '0')
+                : (((string) ($current['upload_thumbs'] ?? '1') === '1') ? '1' : '0'),
             'woo_policy' => in_array((string) ($input['woo_policy'] ?? ''), ['exclude', 'private', 'off'], true) ? (string) $input['woo_policy'] : 'exclude',
             'use_internal' => (isset($input['use_internal']) && (string) $input['use_internal'] === '1') ? '1' : '0',
             'object_prefix' => $prefix,

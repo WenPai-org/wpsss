@@ -50,6 +50,8 @@ trait Wpsss_Admin_Tools
             $this->redirect_tools('error', '清除失败标记前请先勾选确认项。', 'check');
         }
         $result = (new Wpsss_Ops($this->plugin))->clear_errors(50);
+        delete_transient('wpsss_stalled_notice');
+        delete_transient('wpsss_stats_snapshot');
         $this->redirect_tools('ok', sprintf('已清除 %d 条失败标记。', $result['ok']), 'check');
     }
 
@@ -63,6 +65,7 @@ trait Wpsss_Admin_Tools
             $this->redirect_tools('error', '解除标记前请先勾选确认项。', 'move');
         }
         $result = (new Wpsss_Ops($this->plugin))->release_flags(20, true);
+        delete_transient('wpsss_stats_snapshot');
         if ($result['errors'] !== []) {
             $this->redirect_tools('error', $result['errors'][0], 'move');
         }
@@ -325,6 +328,52 @@ trait Wpsss_Admin_Tools
     }
 
     /**
+     * @param array<string, mixed> $opts
+     */
+    private static function doctor_cache_key(array $opts): string
+    {
+        return 'wpsss_doctor_' . md5((string) wp_json_encode([
+            'driver' => (string) ($opts['driver'] ?? ''),
+            'bucket' => (string) ($opts['bucket'] ?? ''),
+            'region' => (string) ($opts['region'] ?? ''),
+            'endpoint' => (string) ($opts['endpoint'] ?? ''),
+            'prefix' => (string) ($opts['object_prefix'] ?? ''),
+            'custom_domain' => (string) ($opts['custom_domain'] ?? ''),
+            'url_access' => (string) ($opts['url_access'] ?? ''),
+            'keep_local' => (string) ($opts['keep_local'] ?? ''),
+            'app_id' => (string) ($opts['app_id'] ?? ''),
+            'oss_auth' => (string) ($opts['oss_auth'] ?? ''),
+            'oss_ram_role' => (string) ($opts['oss_ram_role'] ?? ''),
+            'site_mode' => (string) ($opts['site_mode'] ?? ''),
+            'force_multisite_prefix' => (string) ($opts['force_multisite_prefix'] ?? ''),
+            'upload_url_path' => (string) get_option('upload_url_path', ''),
+            'ak_hash' => md5((string) ($opts['access_key_id'] ?? '')),
+            'sk_hash' => md5((string) ($opts['access_key_secret'] ?? '')),
+        ]));
+    }
+
+    /**
+     * 设置变更后清理概览体检与统计快照缓存。
+     *
+     * @param mixed $old_value
+     * @param mixed $new_value
+     */
+    public function flush_admin_caches($old_value = null, $new_value = null): void
+    {
+        delete_transient('wpsss_stats_snapshot');
+        foreach ([$old_value, $new_value] as $opts) {
+            if (is_array($opts)) {
+                delete_transient(self::doctor_cache_key($opts));
+            }
+        }
+        $last_key = (string) get_transient('wpsss_doctor_last_key');
+        if ($last_key !== '') {
+            delete_transient($last_key);
+            delete_transient('wpsss_doctor_last_key');
+        }
+    }
+
+    /**
      * 体检要对样本对象发匿名 HEAD，桶端慢时同步跑会把概览页拖住十几秒；
      * 按当前桶身份缓存一分钟，改设置自动换键。
      *
@@ -336,19 +385,14 @@ trait Wpsss_Admin_Tools
         if (class_exists('Wpsss_Demo_Fixtures', false) && ($demo_doc = Wpsss_Demo_Fixtures::overlay_doctor()) !== null) {
             return $demo_doc;
         }
-        $key = 'wpsss_doctor_' . md5((string) wp_json_encode([
-            'driver' => $opts['driver'] ?? '',
-            'bucket' => $opts['bucket'] ?? '',
-            'region' => $opts['region'] ?? '',
-            'endpoint' => $opts['endpoint'] ?? '',
-            'prefix' => $opts['object_prefix'] ?? '',
-        ]));
+        $key = self::doctor_cache_key($opts);
         $hit = get_transient($key);
         if (is_array($hit)) {
             return $hit;
         }
         $report = Wpsss_CLI::doctor_report($opts, false);
         set_transient($key, $report, MINUTE_IN_SECONDS);
+        set_transient('wpsss_doctor_last_key', $key, MINUTE_IN_SECONDS);
         return $report;
     }
 

@@ -132,6 +132,25 @@ $cos_opts = [
     'region' => 'ap-guangzhou',
     'access_key_id' => 'AKIDtest',
     'access_key_secret' => 'test-secret',
+    'wpmind_moderation_enabled' => '1',
+];
+$cos_only_opts = [
+    'driver' => 'qcloud-cos',
+    'bucket' => 'demo-1250000000',
+    'region' => 'ap-guangzhou',
+    'access_key_id' => 'AKIDtest',
+    'access_key_secret' => 'test-secret',
+    'ci_audit' => '1',
+    'wpmind_moderation_enabled' => '0',
+];
+$oss_wpmind_opts = [
+    'driver' => 'aliyun-oss',
+    'bucket' => 'oss-demo-bucket',
+    'region' => 'oss-cn-hangzhou',
+    'access_key_id' => 'OSSAKtest',
+    'access_key_secret' => 'oss-secret',
+    'ci_audit' => '0',
+    'wpmind_moderation_enabled' => '1',
 ];
 
 // 1. WPMind absent (no global functions, no filters registered yet).
@@ -246,9 +265,32 @@ $cos_calls = 0;
 wpsss_assert(Wpsss_Ci::audit_text('buy cheap links now', $cos_opts) === 'block', 'wpmind_moderate flagged high score -> block');
 wpsss_assert($cos_calls === 0, 'wpmind block skips cos transport');
 
-update_option('wpsss_options', array_merge($cos_opts, ['ci_audit' => '1']));
+update_option('wpsss_options', array_merge($cos_opts, ['ci_audit' => '1', 'wpmind_moderation_enabled' => '1']));
 $ci = new Wpsss_Ci();
 wpsss_assert($ci->filter_comment(1, ['comment_content' => 'buy cheap links now']) === 'spam', 'filter_comment maps wpmind block to spam');
+
+// 3b-2. WPSSS-P0-3: WPMind moderation runs on non-COS drivers (e.g. aliyun-oss, s3-compat) without touching COS CI.
+$GLOBALS['wpsss_test_wpmind_calls'] = [];
+$cos_calls = 0;
+update_option('wpsss_options', $oss_wpmind_opts);
+wpsss_assert($ci->filter_comment(1, ['comment_content' => 'oss spam comment']) === 'spam', 'non-COS driver aliyun-oss runs wpmind moderation block');
+wpsss_assert($cos_calls === 0, 'non-COS driver never invokes COS CI transport');
+wpsss_assert(count($GLOBALS['wpsss_test_wpmind_calls']) === 1, 'wpmind_moderate called once on aliyun-oss');
+
+$s3_wpmind_opts = array_merge($oss_wpmind_opts, ['driver' => 's3-compat']);
+update_option('wpsss_options', $s3_wpmind_opts);
+wpsss_assert($ci->filter_comment(1, ['comment_content' => 's3 spam comment']) === 'spam', 'non-COS driver s3-compat runs wpmind moderation block');
+
+// 3b-3. WPSSS-P0-3: Disabling wpmind_moderation_enabled never hijacks COS CI.
+$GLOBALS['wpsss_test_wpmind_calls'] = [];
+$cos_calls = 0;
+update_option('wpsss_options', $cos_only_opts);
+wpsss_assert($ci->filter_comment(1, ['comment_content' => 'cos native spam']) === 'spam', 'COS CI runs when wpmind_moderation_enabled=0');
+wpsss_assert(count($GLOBALS['wpsss_test_wpmind_calls']) === 0, 'disabled wpmind_moderation_enabled never hijacks COS CI');
+wpsss_assert($cos_calls === 1, 'COS CI transport invoked when wpmind_moderation_enabled=0');
+
+// Restore COS + WPMind enabled for remaining assertions.
+update_option('wpsss_options', array_merge($cos_opts, ['ci_audit' => '1', 'wpmind_moderation_enabled' => '1']));
 
 // 3c. Flagged review case (moderate score < 0.7).
 $GLOBALS['wpsss_test_wpmind_result'] = [
@@ -291,6 +333,9 @@ wpsss_assert(Wpsss_Ci::audit_text('text on wp_error', $cos_opts) === 'block', 'W
 wpsss_assert($cos_calls === 1, 'cos transport called after WP_Error');
 wpsss_assert(count($GLOBALS['wpsss_test_wpmind_calls']) === 1, 'wpmind_moderate attempted before WP_Error fallback');
 wpsss_assert(Wpsss_Ci::audit_text('text on wp_error no cos', []) === 'pass', 'WP_Error without cos falls back to pass');
+$cos_calls = 0;
+wpsss_assert(Wpsss_Ci::audit_text('text on wp_error oss', $oss_wpmind_opts) === 'pass', 'WP_Error on non-COS driver fails open without calling COS');
+wpsss_assert($cos_calls === 0, 'WP_Error on non-COS driver makes zero COS transport calls');
 
 // 3h. Malformed response (empty array) -> graceful fallback.
 $GLOBALS['wpsss_test_wpmind_result'] = [];

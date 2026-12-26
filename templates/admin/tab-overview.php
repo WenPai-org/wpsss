@@ -13,6 +13,7 @@ $doctor = isset($view['doctor']) && is_array($view['doctor']) ? $view['doctor'] 
 $stats = isset($view['stats']) && is_array($view['stats']) ? $view['stats'] : [];
 $public_base = (string) ($view['public_base'] ?? '');
 $pending = (int) ($stats['pending'] ?? 0);
+$failed = (int) ($stats['failed'] ?? 0);
 Wenpai_Admin_Shell::page_head(
     __('概览', 'wpsss'),
     __('媒体进桶，网页仍从自己的服务器打开。', 'wpsss')
@@ -36,7 +37,7 @@ Wenpai_Admin_UI::card_open([
   <?php
 ob_start();
 ?><?php echo Wenpai_Admin_UI::pill_html(array('state' => 'ok', 'text' => __('已连接', 'wpsss'))); ?><?php
-echo Wenpai_Admin_UI::row_html( array( 'attrs' => array('id' => 'wpsss-overview-bucket'), 'icon_html' => Wpsss_Icons::svg($opts['driver']), 'state' => 'ok', 'title' => __( '存储桶', 'wpsss' ), 'desc' => sprintf('%s · %s · %s', $view['driver']->label(), $region_label, $opts['bucket']), 'control_html' => (string) ob_get_clean() ) );
+echo Wenpai_Admin_UI::row_html( array( 'attrs' => array('id' => 'wpsss-overview-bucket'), 'icon_html' => Wpsss_Icons::vendor($opts['driver'], 'wenpai-ico'), 'state' => 'ok', 'title' => __( '存储桶', 'wpsss' ), 'desc' => sprintf('%s · %s · %s', $view['driver']->label(), $region_label, $opts['bucket']), 'control_html' => (string) ob_get_clean() ) );
 ?>
   <?php
   ob_start();
@@ -68,15 +69,24 @@ echo Wenpai_Admin_UI::row_html( array( 'attrs' => array('id' => 'wpsss-overview-
   <?php if ($stats !== []) : ?>
   <?php
   ob_start();
-  if ($pending > 0) : ?>
+  if ($failed > 0) : ?>
+    <a class="btn btn-ghost" href="<?php echo esc_url($url('tools', ['panel' => 'daily'])); ?>"><?php echo esc_html__('查看失败项', 'wpsss'); ?></a>
+  <?php elseif ($pending > 0) : ?>
     <a class="btn btn-ghost" href="<?php echo esc_url($url('tools', ['panel' => 'daily'])); ?>"><?php echo esc_html__('补传附件', 'wpsss'); ?></a>
   <?php endif;
   $wpsss_stats_right = (string) ob_get_clean();
+  $wpsss_stats_desc = sprintf(__('已进桶 %1$d / 共 %2$d', 'wpsss'), (int) ($stats['offloaded'] ?? 0), (int) ($stats['total'] ?? 0));
+  if ($pending > 0) {
+      $wpsss_stats_desc .= sprintf(__(' · 待上传 %d', 'wpsss'), $pending);
+  }
+  if ($failed > 0) {
+      $wpsss_stats_desc .= sprintf(__(' · 失败 %d', 'wpsss'), $failed);
+  }
   echo Wenpai_Admin_UI::row_html(array(
     'icon_html' => Wpsss_Icons::svg('server'),
-    'state' => $pending === 0 && (int) ($stats['failed'] ?? 0) === 0 ? 'ok' : ($pending > 0 ? '' : 'warn'),
+    'state' => $pending === 0 && $failed === 0 ? 'ok' : ($failed > 0 ? 'warn' : ''),
     'title' => __('媒体库附件', 'wpsss'),
-    'desc' => sprintf('已进桶 %d / 共 %d', (int) ($stats['offloaded'] ?? 0), (int) ($stats['total'] ?? 0)) . ($pending > 0 ? sprintf(' · 待上传 %d', $pending) : ''),
+    'desc' => $wpsss_stats_desc,
     'right_html' => $wpsss_stats_right,
   ));
   ?>

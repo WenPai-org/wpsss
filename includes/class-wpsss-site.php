@@ -44,7 +44,7 @@ final class Wpsss_Site
     /**
      * 附件一般已在当前 blog。多站点下若能拿到 get_current_blog_id 就够。
      * 提供挂钩给 C：with_attachment_blog($post_id, $fn) 目前 = $fn()，
-     * 除非 is_multisite 且函数 get_object_term 等——不要猜 blog_id。
+     * 除非 is_multisite 且函数 get_object_term 等，不要猜 blog_id。
      * 只包一层 with_blog(self::blog_id(), $fn) 即可。
      */
     public static function with_attachment_blog(int $post_id, callable $fn)

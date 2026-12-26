@@ -222,21 +222,13 @@ Wenpai_Admin_Shell::page_head(
         ],
     ] as $field => $copy) {
         $on = $opts[$field] === '1';
+        $field_locked = class_exists('Wpsss_Multisite_Store', false) && Wpsss_Multisite_Store::is_key_locked($field);
         ob_start();
-        if ($field === 'keep_local' && $on) :
+        if ($field_locked || ($field === 'keep_local' && $on) || ($field === 'origin_protect' && !$has_style && !$on)) :
             echo Wenpai_Admin_Settings::switch_html([
                 'id' => 'wpsss-sw-' . $field,
                 'name' => $field,
-                'checked' => true,
-                'disabled' => true,
-                'on' => __('已开启', 'wpsss'),
-                'off' => __('未开启', 'wpsss'),
-            ]);
-        elseif ($field === 'origin_protect' && !$has_style && !$on) :
-            echo Wenpai_Admin_Settings::switch_html([
-                'id' => 'wpsss-sw-' . $field,
-                'name' => $field,
-                'checked' => false,
+                'checked' => $on,
                 'disabled' => true,
                 'on' => __('已开启', 'wpsss'),
                 'off' => __('未开启', 'wpsss'),
@@ -271,35 +263,50 @@ Wenpai_Admin_Shell::page_head(
         ]);
     }
 
+    $supports_signed = Wpsss_Options::supports_signed_get($driver);
+    $url_locked = class_exists('Wpsss_Multisite_Store', false) && Wpsss_Multisite_Store::is_key_locked('url_access');
+    $effective_signed = $supports_signed && $url_access === 'signed';
     ob_start();
-    ?>
+    if ($url_locked || !$supports_signed) :
+        echo Wenpai_Admin_Settings::switch_html([
+            'id' => 'wpsss-sw-url-access',
+            'name' => '_wpsss_ui_url_access',
+            'checked' => $effective_signed,
+            'disabled' => true,
+            'on' => __('签名访问', 'wpsss'),
+            'off' => __('公开读', 'wpsss'),
+        ]);
+    else : ?>
       <form class="wpsss-toggle-form js-wpsss-switch-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="wpsss_quick" />
         <?php wp_nonce_field('wpsss_quick'); ?>
         <input type="hidden" name="url_access" value="<?php echo esc_attr($url_access); ?>" data-on-val="signed" data-off-val="public" />
         <?php
         echo Wenpai_Admin_Settings::switch_html([
-            'attrs' => ['id' => 'wpsss-sw-url-access'],
+            'id' => 'wpsss-sw-url-access',
             'name' => '_wpsss_ui_url_access',
-            'checked' => $url_access === 'signed',
+            'checked' => $effective_signed,
             'on' => __('签名访问', 'wpsss'),
             'off' => __('公开读', 'wpsss'),
         ]);
         ?>
       </form>
-    <?php
+    <?php endif;
     $access_ctl = (string) ob_get_clean();
     $url_prov = class_exists('Wpsss_Multisite_UI', false) ? Wpsss_Multisite_UI::provenance_badge_html('url_access') : '';
     $access_ctl = trim($url_prov . ' ' . $access_ctl);
+    $access_desc = !$supports_signed
+        ? __('当前云厂商仅支持公开读，存储桶须允许匿名访问。', 'wpsss')
+        : ($effective_signed
+            ? __('前台使用带时效的签名地址，适合私有桶。', 'wpsss')
+            : __('公开读要求存储桶允许匿名访问。', 'wpsss'));
     echo Wenpai_Admin_UI::row_html([
         'class' => 'is-action',
         'attrs' => ['id' => 'wpsss-row-url_access'],
         'icon_html' => Wpsss_Icons::svg('eye'),
-        'state' => $url_access === 'signed' ? 'ok' : '',
+        'state' => $effective_signed ? 'ok' : '',
         'title' => __('对象访问', 'wpsss'),
-        'desc' => $url_access === 'signed'
-            ? __('前台使用带时效的签名地址，适合私有桶。', 'wpsss')
-            : __('公开读要求存储桶允许匿名访问。', 'wpsss'),
+        'desc' => $access_desc,
         'tip' => __('签名访问支持阿里云 OSS 与 S3 / TOS / GCS，其余厂商请使用公开读。', 'wpsss'),
         'control_html' => $access_ctl,
     ]);
@@ -317,7 +324,7 @@ Wenpai_Admin_Shell::page_head(
       'feature_title' => __('文派心思', 'wpsss'),
       'feature_desc' => $wpsss_wpmind_plugin_active && !$wpsss_wpmind_ready
           ? __('文派心思尚未配置服务商，配置后解锁。', 'wpsss')
-          : __('启用文派心思后解锁文本与媒体安全审核。', 'wpsss'),
+          : __('启用文派心思后解锁评论文本 AI 内容安全审核。', 'wpsss'),
       'active_desc' => __('已联动文派心思统一审核通道。', 'wpsss'),
       'manage_label' => __('打开设置', 'wpsss'),
       'whitelabel' => $wpsss_wl,
@@ -375,13 +382,25 @@ Wenpai_Admin_Shell::page_head(
   ?>
     <?php
     if ($fw) {
-        foreach (['custom_domain', 'object_prefix', 'auto_rename', 'image_style', 'origin_protect', 'exclude_ext', 'woo_policy', 'skip_exist', 'cache_control', 'rewrite_from', 'ci_group'] as $fid) {
+        echo $fw->field_html('keep_local');
+        $keep_locked = class_exists('Wpsss_Multisite_Store', false) && Wpsss_Multisite_Store::is_key_locked('keep_local');
+        if ($opts['keep_local'] === '1' && !$keep_locked) {
+            echo '<div class="wpsss-caution js-wpsss-no-local-gate" hidden>';
+            Wenpai_Admin_UI::notice([
+                'level' => 'warn',
+                'text' => __('关闭本地备份后，新上传媒体同步进桶将删除服务器本地副本，故障或误删时无法从本地恢复。请确认已有桶端备份或容灾方案。', 'wpsss'),
+            ]);
+            Wenpai_Admin_UI::gate([
+                'name' => $key . '[_allow_no_local]',
+                'label' => __('我已确认风险，允许关闭服务器本地备份', 'wpsss'),
+            ]);
+            echo '</div>';
+        }
+        foreach (['upload_thumbs', 'custom_domain', 'object_prefix', 'auto_rename', 'image_style', 'origin_protect', 'exclude_ext', 'woo_policy', 'skip_exist', 'cache_control', 'rewrite_from', 'ci_group'] as $fid) {
             echo $fw->field_html($fid);
         }
     }
     ?>
-      <input type="hidden" name="<?php echo esc_attr($key); ?>[keep_local]" value="<?php echo esc_attr($opts['keep_local']); ?>" />
-      <input type="hidden" name="<?php echo esc_attr($key); ?>[upload_thumbs]" value="<?php echo esc_attr($opts['upload_thumbs']); ?>" />
   <?php
   Wenpai_Admin_UI::card_close();
   Wenpai_Admin_UI::card_open([

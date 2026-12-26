@@ -245,8 +245,10 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
                 'doc_label' => __('使用文档', 'wpsss'),
                 'help_url' => $help_url,
                 'help_label' => __('帮助', 'wpsss'),
+                'help_icon_html' => class_exists('Wpsss_Icons', false) ? Wpsss_Icons::svg('help') : '',
                 'feedback_url' => $display['feedback_url'],
                 'feedback_label' => __('反馈', 'wpsss'),
+                'feedback_icon_html' => class_exists('Wpsss_Icons', false) ? Wpsss_Icons::svg('feedback') : '',
                 'tabs' => [
                     ['id' => 'network', 'label' => __('网络', 'wpsss'), 'url' => self::network_settings_url()],
                 ],
@@ -264,9 +266,10 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
                 ])
             );
 
+            $wl = !empty($display['whitelabel']);
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status query flag.
             if (!empty($_GET['updated'])) {
-                Wenpai_Admin_UI::notice(['level' => 'ok', 'text' => __('文派多站点网络设置已保存。', 'wpsss')]);
+                Wenpai_Admin_UI::notice(['level' => 'ok', 'text' => $wl ? __('多站点网络设置已保存。', 'wpsss') : __('文派多站点网络设置已保存。', 'wpsss')]);
             }
 
             echo '<div class="wenpai-stack">';
@@ -278,7 +281,7 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
             }
 
             Wenpai_Admin_UI::card_open([
-                'title' => __('文派多站点策略与菜单可见性', 'wpsss'),
+                'title' => $wl ? __('多站点策略与菜单可见性', 'wpsss') : __('文派多站点策略与菜单可见性', 'wpsss'),
                 'icon' => 'layout',
             ]);
 

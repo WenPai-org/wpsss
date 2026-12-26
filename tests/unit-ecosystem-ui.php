@@ -275,7 +275,7 @@ wpsss_assert(strpos($help_normal_html, '文派叶子') !== false, 'normal affili
 wpsss_assert(strpos($help_normal_html, '文派心思') !== false, 'normal affiliated list includes wpmind');
 wpsss_assert(strpos($help_normal_html, '文派小蜜蜂') !== false, 'normal affiliated list includes wpbee');
 wpsss_assert(strpos($help_normal_html, '文派字库') !== false, 'normal affiliated list includes wpfonts');
-wpsss_assert(strpos($help_normal_html, '笔笙编辑器') === false, 'normal affiliated list omits phantom bisheng');
+wpsss_assert(strpos($help_normal_html, '笔笙编辑器') !== false, 'normal affiliated list includes bisheng');
 wpsss_assert(strpos($help_normal_html, '浏览更多文派联属插件') === false, 'affiliated_plugins keeps show_all_drawer => false');
 wpsss_assert(strpos($help_normal_html, '生态伙伴插件') === false, 'affiliated_plugins keeps show_partners => false');
 wpsss_assert(strpos($help_normal_html, 'wpcy.com') !== false, 'normal help page includes official wpcy.com docs links');

@@ -22,10 +22,9 @@ class Wpsss_Ci
     public function filter_comment($approved, $commentdata)
     {
         $opts = class_exists('Wpsss_Options') ? Wpsss_Options::get() : [];
-        if (($opts['ci_audit'] ?? '0') !== '1' && ($opts['wpmind_moderation_enabled'] ?? '0') !== '1') {
-            return $approved;
-        }
-        if (($opts['driver'] ?? '') !== 'qcloud-cos') {
+        $wpmind_on = ($opts['wpmind_moderation_enabled'] ?? '0') === '1';
+        $ci_on = ($opts['ci_audit'] ?? '0') === '1' && ($opts['driver'] ?? '') === 'qcloud-cos';
+        if (!$wpmind_on && !$ci_on) {
             return $approved;
         }
         $text = trim((string) ($commentdata['comment_content'] ?? ''));
@@ -57,6 +56,12 @@ class Wpsss_Ci
             if ($via === 'pass' || $via === 'review' || $via === 'block') {
                 return $via;
             }
+        }
+        if (($opts['driver'] ?? '') !== 'qcloud-cos') {
+            return 'pass';
+        }
+        if (array_key_exists('ci_audit', $opts) && (string) $opts['ci_audit'] !== '1') {
+            return 'pass';
         }
         $http = self::request_audit($text, $opts);
         if ($http === 'pass' || $http === 'review' || $http === 'block') {

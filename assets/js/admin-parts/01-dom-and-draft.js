@@ -5,6 +5,23 @@
     return window.wpsssAdmin || {};
   }
 
+  function confirmHost(target) {
+    if (!target) {
+      return null;
+    }
+    if (target.classList && target.classList.contains("tablenav")) {
+      return target;
+    }
+    var nav = closest(target, ".tablenav");
+    if (nav) {
+      return nav;
+    }
+    if (closest(target, ".row-actions")) {
+      return closest(target, "td") || target.parentNode;
+    }
+    return target.parentNode;
+  }
+
   function askConfirm(msg, target) {
     if (!msg) {
       return true;
@@ -12,8 +29,13 @@
     if (!target || !target.getAttribute) {
       return true;
     }
+    var host = confirmHost(target);
     if (target.getAttribute("data-wpsss-armed") === "1") {
       target.removeAttribute("data-wpsss-armed");
+      var existing = host && host.querySelector(".wpsss-inline-confirm-hint");
+      if (existing) {
+        existing.hidden = true;
+      }
       return true;
     }
     target.setAttribute("data-wpsss-armed", "1");
@@ -21,19 +43,25 @@
       window.wenpaiToast(msg + "（再次点击即可确认）", "warn");
     } else {
       target.setAttribute("title", msg);
-      var hint = target.parentNode && target.parentNode.querySelector(".wpsss-inline-confirm-hint");
-      if (!hint && target.parentNode) {
-        hint = document.createElement("span");
-        hint.className = "wpsss-inline-confirm-hint description";
-        target.parentNode.appendChild(hint);
+      var hint = host && host.querySelector(".wpsss-inline-confirm-hint");
+      if (!hint && host) {
+        hint = document.createElement("div");
+        hint.className = "wpsss-inline-confirm-hint notice notice-warning inline";
+        hint.setAttribute("role", "alert");
+        host.appendChild(hint);
       }
       if (hint) {
-        hint.textContent = " " + msg + "（再次点击确认）";
+        hint.textContent = msg + "（再次点击确认）";
+        hint.hidden = false;
       }
     }
     window.setTimeout(function () {
       if (target && target.getAttribute("data-wpsss-armed") === "1") {
         target.removeAttribute("data-wpsss-armed");
+        var stale = host && host.querySelector(".wpsss-inline-confirm-hint");
+        if (stale) {
+          stale.hidden = true;
+        }
       }
     }, 6000);
     return false;
@@ -86,7 +114,7 @@
       var label = closest(radio, ".choice");
       if (label) {
         label.classList.toggle("is-on", radio.checked);
-        var tile = label.querySelector(".vendor-tile");
+        var tile = label.querySelector(".wpsss-vendor-badge, .vendor-tile");
         if (tile) {
           tile.classList.toggle("accent", radio.checked);
         }
@@ -146,7 +174,7 @@
       if (!el.name || el.type === "file") {
         return;
       }
-      if (el.name.indexOf("[access_key_secret]") !== -1) {
+      if (el.name.indexOf("[access_key_secret]") !== -1 || el.name.indexOf("[_allow_no_local]") !== -1) {
         return;
       }
       if (el.type === "hidden" && boxNames[el.name]) {
@@ -186,7 +214,7 @@
       return;
     }
     Object.keys(data).forEach(function (name) {
-      if (name.indexOf("[driver]") !== -1 || name.indexOf("[site_mode]") !== -1) {
+      if (name.indexOf("[driver]") !== -1 || name.indexOf("[site_mode]") !== -1 || name.indexOf("[_allow_no_local]") !== -1) {
         return;
       }
       var els = form.querySelectorAll('[name="' + name + '"]');
@@ -235,6 +263,23 @@
     }
   }
 
+  function syncKeepLocal(form) {
+    if (!form) {
+      return;
+    }
+    var gate = form.querySelector(".js-wpsss-no-local-gate");
+    if (!gate) {
+      return;
+    }
+    var box = form.querySelector('input[type="checkbox"][name$="[keep_local]"]');
+    var allow = gate.querySelector('input[type="checkbox"][name$="[_allow_no_local]"]');
+    var turningOff = !!(box && !box.disabled && !box.checked);
+    gate.hidden = !turningOff;
+    if (!turningOff && allow) {
+      allow.checked = false;
+    }
+  }
+
   function currentDriver(form) {
     var cfg = getCfg();
     var el = form.querySelector('[name$="[driver]"]:checked');
@@ -275,6 +320,7 @@
     stashDraft: stashDraft,
     restoreDraft: restoreDraft,
     syncProtect: syncProtect,
+    syncKeepLocal: syncKeepLocal,
     currentDriver: currentDriver,
     currentScene: currentScene,
     hasOption: hasOption,
