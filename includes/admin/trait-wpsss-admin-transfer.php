@@ -26,7 +26,7 @@ trait Wpsss_Admin_Transfer
         }
         $extra = $return_tab === 'setup' ? ['step' => '4'] : ['panel' => $this->tools_panel_from_request('daily')];
         if (is_wp_error($result)) {
-            $this->redirect($return_tab, 'error', $result->get_error_message(), $extra);
+            $this->redirect($return_tab, 'error', $this->friendly_error_message($result), $extra);
         }
         $this->redirect($return_tab, 'ok', __('已写入并删除探测对象。', 'wpsss'), $extra);
     }

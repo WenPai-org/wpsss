@@ -25,42 +25,40 @@ $driver_help = Wpsss_Options::driver_help();
 $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'public';
 ?>
 <?php $setup_done = ($opts['setup_completed_at'] ?? '') !== ''; ?>
-<div class="wenpai-page-head">
-  <div>
-    <h1 class="wenpai-h1"><?php echo esc_html__('设置', 'wpsss'); ?></h1>
-    <p class="wenpai-lede"><?php echo $adv ? esc_html__('桶与密钥保存后生效；开关仍即时生效。', 'wpsss') : esc_html__('开关即时生效。', 'wpsss'); ?></p>
-    <?php if (!$setup_done && !$view['configured']) : ?>
-      <div class="wpsss-setup-hint">
-        <span><?php echo esc_html__('首次配置？', 'wpsss'); ?></span>
-        <?php
-        echo Wenpai_Admin_UI::button_html([
-            'label' => __('走 4 步设置向导', 'wpsss'),
-            'href' => $url('setup'),
-            'variant' => 'ghost',
-            'size' => 'sm',
-            'class' => 'wpsss-setup-hint__link',
-        ]);
-        ?>
-      </div>
-    <?php endif; ?>
-  </div>
-  <div class="mode">
+<?php
+$wpsss_mode_ctrl = '<div class="mode">' . Wenpai_Admin_UI::mode_switch_html([
+    'icon' => 'eye',
+    'label' => __('显示', 'wpsss'),
+    'wrap' => false,
+    'items' => [
+        ['label' => __('简单', 'wpsss'), 'href' => $url('settings', ['mode' => 'simple']), 'current' => !$adv],
+        ['label' => __('高级', 'wpsss'), 'href' => $url('settings', ['mode' => 'advanced']), 'current' => $adv],
+    ],
+]);
+if ($adv) {
+    $wpsss_mode_ctrl .= '<button class="btn btn-primary" type="submit" form="wpsss-settings-form">' . esc_html__('保存设置', 'wpsss') . '</button>';
+}
+$wpsss_mode_ctrl .= '</div>';
+Wenpai_Admin_Shell::page_head(
+    __('设置', 'wpsss'),
+    $adv ? __('桶与密钥保存后生效；开关仍即时生效。', 'wpsss') : __('开关即时生效。', 'wpsss'),
+    $wpsss_mode_ctrl
+);
+?>
+<?php if (!$setup_done && !$view['configured']) : ?>
+  <div class="wpsss-setup-hint">
+    <span><?php echo esc_html__('首次配置？', 'wpsss'); ?></span>
     <?php
-    echo Wenpai_Admin_UI::mode_switch_html(array(
-      'icon' => 'eye',
-      'label' => __('显示', 'wpsss'),
-      'wrap' => false,
-      'items' => array(
-        array('label' => __('简单', 'wpsss'), 'href' => $url('settings', ['mode' => 'simple']), 'current' => !$adv),
-        array('label' => __('高级', 'wpsss'), 'href' => $url('settings', ['mode' => 'advanced']), 'current' => $adv),
-      ),
-    ));
+    echo Wenpai_Admin_UI::button_html([
+        'label' => __('走 4 步设置向导', 'wpsss'),
+        'href' => $url('setup'),
+        'variant' => 'ghost',
+        'size' => 'sm',
+        'class' => 'wpsss-setup-hint__link',
+    ]);
     ?>
-    <?php if ($adv) : ?>
-      <button class="btn btn-primary" type="submit" form="wpsss-settings-form"><?php echo esc_html__('保存设置', 'wpsss'); ?></button>
-    <?php endif; ?>
   </div>
-</div>
+<?php endif; ?>
 
 <?php if ($adv) : ?>
   <div class="notice info wpsss-preview-banner" hidden>
@@ -78,9 +76,14 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
 <div class="wenpai-stack">
 <?php endif; ?>
   <?php if ($adv || !$view['configured']) : ?>
-  <section class="card" id="wpsss-scene">
-    <h2 class="section-title"><?php echo Wpsss_Icons::svg('map'); ?> <?php echo esc_html__('站点场景', 'wpsss'); ?></h2>
-    <?php if ($adv) : ?><p class="section-desc"><?php echo esc_html__('仅调整推荐厂商列表，不会更改已保存的存储桶。', 'wpsss'); ?></p><?php endif; ?>
+  <?php
+  Wenpai_Admin_UI::card_open([
+      'attrs' => ['id' => 'wpsss-scene'],
+      'title' => __('站点场景', 'wpsss'),
+      'sub' => $adv ? __('仅调整推荐厂商列表，不会更改已保存的存储桶。', 'wpsss') : '',
+      'tile' => false,
+  ]);
+  ?>
     <?php if (!$adv) : ?>
     <form class="wpsss-toggle-form js-wpsss-instant" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
       <input type="hidden" name="action" value="wpsss_quick" />
@@ -108,13 +111,18 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
       </div>
     </form>
     <?php endif; ?>
-  </section>
+  <?php Wenpai_Admin_UI::card_close(); ?>
   <?php endif; ?>
 
   <?php if ($adv) : ?>
-  <section class="card" id="wpsss-vendor">
-    <h2 class="section-title"><?php echo Wpsss_Icons::svg('cloud'); ?> <?php echo esc_html__('云厂商', 'wpsss'); ?></h2>
-    <p class="section-desc"><?php echo esc_html__('请选择与存储桶对应的厂商。', 'wpsss'); ?></p>
+  <?php
+  Wenpai_Admin_UI::card_open([
+      'attrs' => ['id' => 'wpsss-vendor'],
+      'title' => __('云厂商', 'wpsss'),
+      'sub' => __('请选择与存储桶对应的厂商。', 'wpsss'),
+      'tile' => false,
+  ]);
+  ?>
     <details class="wpsss-vendor-more"<?php echo $view['configured'] ? '' : ' open'; ?>>
       <summary class="wpsss-row">
         <div class="wpsss-tile js-wpsss-vendor-tile<?php echo $view['configured'] ? ' ok' : ''; ?>"><?php echo Wpsss_Icons::vendor($driver); ?></div>
@@ -145,13 +153,18 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
         <?php endforeach; ?>
       </div>
     </details>
-  </section>
+  <?php Wenpai_Admin_UI::card_close(); ?>
   <?php endif; ?>
 
   <?php if (!$adv) : ?>
-  <section class="card" id="wpsss-simple-combo">
-    <h2 class="section-title"><?php echo esc_html__('当前组合', 'wpsss'); ?></h2>
-    <p class="section-desc"><?php echo esc_html__('更换云厂商或密钥，请切换到高级模式。', 'wpsss'); ?></p>
+  <?php
+  Wenpai_Admin_UI::card_open([
+      'attrs' => ['id' => 'wpsss-simple-combo'],
+      'title' => __('当前组合', 'wpsss'),
+      'sub' => __('更换云厂商或密钥，请切换到高级模式。', 'wpsss'),
+      'tile' => false,
+  ]);
+  ?>
     <?php
     $bucket_prov = class_exists('Wpsss_Multisite_UI', false) ? Wpsss_Multisite_UI::provenance_badge_html('bucket') : '';
     $bucket_pill = Wenpai_Admin_UI::pill_html([
@@ -205,16 +218,38 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
     ] as $field => $copy) {
         $on = $opts[$field] === '1';
         ob_start();
-        if ($field === 'keep_local' && $on) : ?>
-          <button type="button" class="toggle on is-locked" disabled title="<?php echo esc_attr__('关闭本地备份须到「设置 → 高级」操作；关闭后服务器不再保留副本，故障时无法从本地恢复', 'wpsss'); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo esc_html__('已开启', 'wpsss'); ?></button>
-        <?php elseif ($field === 'origin_protect' && !$has_style && !$on) : ?>
-          <button type="button" class="toggle is-locked" disabled title="<?php echo esc_attr__('须先在高级设置填写图片样式', 'wpsss'); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo esc_html__('未开启', 'wpsss'); ?></button>
-        <?php else : ?>
-          <form class="wpsss-toggle-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+        if ($field === 'keep_local' && $on) :
+            echo Wenpai_Admin_Settings::switch_html([
+                'id' => 'wpsss-sw-' . $field,
+                'name' => $field,
+                'checked' => true,
+                'disabled' => true,
+                'on' => __('已开启', 'wpsss'),
+                'off' => __('未开启', 'wpsss'),
+            ]);
+        elseif ($field === 'origin_protect' && !$has_style && !$on) :
+            echo Wenpai_Admin_Settings::switch_html([
+                'id' => 'wpsss-sw-' . $field,
+                'name' => $field,
+                'checked' => false,
+                'disabled' => true,
+                'on' => __('已开启', 'wpsss'),
+                'off' => __('未开启', 'wpsss'),
+            ]);
+        else : ?>
+          <form class="wpsss-toggle-form js-wpsss-switch-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <input type="hidden" name="action" value="wpsss_quick" />
             <?php wp_nonce_field('wpsss_quick'); ?>
-            <input type="hidden" name="<?php echo esc_attr($field); ?>" value="<?php echo $on ? '0' : '1'; ?>" />
-            <button type="submit" class="toggle<?php echo $on ? ' on' : ''; ?> js-wpsss-toggle" title="<?php echo esc_attr($copy['tip']); ?>" data-on="<?php echo esc_attr__('已开启', 'wpsss'); ?>" data-off="<?php echo esc_attr__('未开启', 'wpsss'); ?>"><i></i><?php echo $on ? esc_html__('已开启', 'wpsss') : esc_html__('未开启', 'wpsss'); ?></button>
+            <input type="hidden" name="<?php echo esc_attr($field); ?>" value="<?php echo $on ? '1' : '0'; ?>" data-on-val="1" data-off-val="0" />
+            <?php
+            echo Wenpai_Admin_Settings::switch_html([
+                'id' => 'wpsss-sw-' . $field,
+                'name' => '_wpsss_ui_' . $field,
+                'checked' => $on,
+                'on' => __('已开启', 'wpsss'),
+                'off' => __('未开启', 'wpsss'),
+            ]);
+            ?>
           </form>
         <?php endif;
         $toggle_ctl = (string) ob_get_clean();
@@ -233,11 +268,19 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
 
     ob_start();
     ?>
-      <form class="wpsss-toggle-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+      <form class="wpsss-toggle-form js-wpsss-switch-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="wpsss_quick" />
         <?php wp_nonce_field('wpsss_quick'); ?>
-        <input type="hidden" name="url_access" value="<?php echo $url_access === 'signed' ? 'public' : 'signed'; ?>" />
-        <button type="submit" class="toggle<?php echo $url_access === 'signed' ? ' on' : ''; ?> js-wpsss-toggle" title="<?php echo esc_attr($url_access === 'signed' ? __('使用签名 URL，私有桶也可正常访问', 'wpsss') : __('公开读；若桶禁止匿名访问，前台图片可能无法显示', 'wpsss')); ?>" data-on="<?php echo esc_attr__('签名访问', 'wpsss'); ?>" data-off="<?php echo esc_attr__('公开读', 'wpsss'); ?>"><i></i><?php echo $url_access === 'signed' ? esc_html__('签名访问', 'wpsss') : esc_html__('公开读', 'wpsss'); ?></button>
+        <input type="hidden" name="url_access" value="<?php echo esc_attr($url_access); ?>" data-on-val="signed" data-off-val="public" />
+        <?php
+        echo Wenpai_Admin_Settings::switch_html([
+            'attrs' => ['id' => 'wpsss-sw-url-access'],
+            'name' => '_wpsss_ui_url_access',
+            'checked' => $url_access === 'signed',
+            'on' => __('签名访问', 'wpsss'),
+            'off' => __('公开读', 'wpsss'),
+        ]);
+        ?>
       </form>
     <?php
     $access_ctl = (string) ob_get_clean();
@@ -256,10 +299,15 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
         'control_html' => $access_ctl,
     ]);
     ?>
-  </section>
-  <section class="card" id="wpsss-ecosystem-gates">
-    <h2 class="section-title"><?php echo esc_html__('生态协同与 AI 审核', 'wpsss'); ?></h2>
-    <p class="section-desc"><?php echo esc_html__('云商连接、自动同步与回源改写保持免费独立可用；安装生态中枢后可按需解锁以下协同能力。', 'wpsss'); ?></p>
+  <?php
+  Wenpai_Admin_UI::card_close();
+  Wenpai_Admin_UI::card_open([
+      'attrs' => ['id' => 'wpsss-ecosystem-gates'],
+      'title' => __('生态协同与 AI 审核', 'wpsss'),
+      'sub' => __('云商连接、自动同步与回源改写保持免费独立可用；安装生态中枢后可按需解锁以下协同能力。', 'wpsss'),
+      'tile' => false,
+  ]);
+  ?>
     <?php
     $wpsss_display = class_exists('Wpsss_Ecosystem', false) ? Wpsss_Ecosystem::display() : [];
     $wpsss_wl = !empty($wpsss_display['whitelabel']);
@@ -274,7 +322,6 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
         $wpsss_wpmind_ready = class_exists('Wpsss_Wpmind', false) && Wpsss_Wpmind::is_moderation_ready();
         $wpsss_wpmind_gate = [
             'requires_plugin' => 'wpmind',
-            'wpsss_require_provider' => true,
             'active' => $wpsss_wpmind_ready,
             'feature_title' => __('上传文本与媒体 AI 内容安全审核', 'wpsss'),
             'feature_desc' => $wpsss_wpmind_plugin_active && !$wpsss_wpmind_ready
@@ -289,11 +336,16 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
         Wenpai_Admin_UI::unlock_gate($wpsss_wpmind_gate);
     }
     ?>
-  </section>
+  <?php Wenpai_Admin_UI::card_close(); ?>
   <?php else : ?>
-  <section class="card" id="wpsss-fields">
-    <h2 class="section-title"><?php echo esc_html__('桶与密钥', 'wpsss'); ?></h2>
-    <p class="section-desc"><?php echo esc_html__('建议使用子用户密钥，并仅授予当前存储桶权限。', 'wpsss'); ?></p>
+  <?php
+  Wenpai_Admin_UI::card_open([
+      'attrs' => ['id' => 'wpsss-fields'],
+      'title' => __('桶与密钥', 'wpsss'),
+      'sub' => __('建议使用子用户密钥，并仅授予当前存储桶权限。', 'wpsss'),
+      'tile' => false,
+  ]);
+  ?>
     <?php
     $fw = $view['fw'] ?? null;
     if ($fw) {
@@ -302,10 +354,15 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
         }
     }
     ?>
-  </section>
-  <section class="card" id="wpsss-access">
-    <h2 class="section-title"><?php echo esc_html__('访问与处理', 'wpsss'); ?></h2>
-    <p class="section-desc"><?php echo esc_html__('访客看到的地址，以及上传后的命名与图片处理。', 'wpsss'); ?></p>
+  <?php
+  Wenpai_Admin_UI::card_close();
+  Wenpai_Admin_UI::card_open([
+      'attrs' => ['id' => 'wpsss-access'],
+      'title' => __('访问与处理', 'wpsss'),
+      'sub' => __('访客看到的地址，以及上传后的命名与图片处理。', 'wpsss'),
+      'tile' => false,
+  ]);
+  ?>
     <?php
     if ($fw) {
         foreach (['custom_domain', 'object_prefix', 'auto_rename', 'image_style', 'origin_protect', 'exclude_ext', 'woo_policy', 'skip_exist', 'cache_control', 'rewrite_from', 'ci_group'] as $fid) {
@@ -315,10 +372,15 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
     ?>
       <input type="hidden" name="<?php echo esc_attr($key); ?>[keep_local]" value="<?php echo esc_attr($opts['keep_local']); ?>" />
       <input type="hidden" name="<?php echo esc_attr($key); ?>[upload_thumbs]" value="<?php echo esc_attr($opts['upload_thumbs']); ?>" />
-  </section>
-  <section class="card" id="wpsss-ecosystem-gates">
-    <h2 class="section-title"><?php echo esc_html__('生态协同与 AI 审核', 'wpsss'); ?></h2>
-    <p class="section-desc"><?php echo esc_html__('各云商存储桶连接、自动同步与回源改写保持免费独立可用；安装对应生态中枢后解锁下列跨套件开关。', 'wpsss'); ?></p>
+  <?php
+  Wenpai_Admin_UI::card_close();
+  Wenpai_Admin_UI::card_open([
+      'attrs' => ['id' => 'wpsss-ecosystem-gates'],
+      'title' => __('生态协同与 AI 审核', 'wpsss'),
+      'sub' => __('各云商存储桶连接、自动同步与回源改写保持免费独立可用；安装对应生态中枢后解锁下列跨套件开关。', 'wpsss'),
+      'tile' => false,
+  ]);
+  ?>
     <?php
     if ($fw) {
         foreach (['wpcy_suite_acceleration', 'wpmind_moderation_enabled'] as $fid) {
@@ -341,7 +403,7 @@ $url_access = ($opts['url_access'] ?? 'public') === 'signed' ? 'signed' : 'publi
         }
     }
     ?>
-  </section>
+  <?php Wenpai_Admin_UI::card_close(); ?>
   <div class="wpsss-savebar">
     <span class="meta js-wpsss-save-meta"><?php echo esc_html__('密钥留空保存时保持不变。', 'wpsss'); ?></span>
     <button class="btn btn-primary" type="submit"><?php echo esc_html__('保存设置', 'wpsss'); ?></button>

@@ -99,7 +99,7 @@ trait Wpsss_Admin_Tools
         $in = wp_unslash($_POST);
         $result = $this->inspect_core(is_array($in) ? $in : []);
         if (is_wp_error($result)) {
-            wp_send_json_error(['message' => $result->get_error_message()]);
+            wp_send_json_error(['message' => $this->friendly_error_message($result)]);
         }
         wp_send_json_success($result);
     }

@@ -26,8 +26,13 @@ Wenpai_Admin_Shell::page_head(
 Wenpai_Admin_UI::next( array( 'icon_html' => Wpsss_Icons::svg('cloud'), 'title' => __( '尚未连接存储桶', 'wpsss' ), 'desc' => __( '跟随 4 步设置向导填写桶与密钥，或在高级设置中手动配置。', 'wpsss' ), 'actions' => array( array( 'label' => __( '开始设置向导', 'wpsss' ), 'variant' => 'primary', 'href' => $url('setup') ), array( 'label' => __( '高级设置', 'wpsss' ), 'variant' => 'ghost', 'href' => $url('settings', ['mode' => 'advanced']) ) ) ) );
 ?>
 <?php else : ?>
-<section class="card" id="wpsss-overview-status">
-  <h2 class="section-title"><?php echo esc_html__('运行状态', 'wpsss'); ?></h2>
+<?php
+Wenpai_Admin_UI::card_open([
+    'attrs' => ['id' => 'wpsss-overview-status'],
+    'title' => __('运行状态', 'wpsss'),
+    'tile' => false,
+]);
+?>
   <?php
 ob_start();
 ?><?php echo Wenpai_Admin_UI::pill_html(array('state' => 'ok', 'text' => __('已连接', 'wpsss'))); ?><?php
@@ -76,14 +81,17 @@ echo Wenpai_Admin_UI::row_html( array( 'attrs' => array('id' => 'wpsss-overview-
   ));
   ?>
   <?php endif; ?>
-  <div class="card-foot start">
-    <span class="meta"><?php echo esc_html__('开关与密钥在设置页。', 'wpsss'); ?></span>
-    <span class="wpsss-actions">
-      <a class="btn btn-secondary" href="<?php echo esc_url($url('settings')); ?>"><?php echo esc_html__('设置', 'wpsss'); ?></a>
-      <a class="btn btn-ghost" href="<?php echo esc_url($url('tools', ['panel' => 'daily'])); ?>"><?php echo esc_html__('测试连通', 'wpsss'); ?></a>
-    </span>
-  </div>
-</section>
+  <?php
+  Wenpai_Admin_UI::card_foot([
+      'start' => true,
+      'meta' => __('开关与密钥在设置页。', 'wpsss'),
+      'actions' => [
+          ['label' => __('设置', 'wpsss'), 'href' => $url('settings'), 'variant' => 'secondary'],
+          ['label' => __('测试连通', 'wpsss'), 'href' => $url('tools', ['panel' => 'daily']), 'variant' => 'ghost'],
+      ],
+  ]);
+  Wenpai_Admin_UI::card_close();
+  ?>
 <?php endif; ?>
 
 <?php if ($on && $doctor !== []) : ?>

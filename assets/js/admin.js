@@ -144,6 +144,21 @@
     });
   });
 
+  app.querySelectorAll(".js-wpsss-switch-form").forEach(function (form) {
+    var box = form.querySelector('input[type="checkbox"]');
+    var hidden = form.querySelector('input[type="hidden"][data-on-val]');
+    if (!box || !hidden) {
+      return;
+    }
+    box.addEventListener("change", function () {
+      if (box.disabled) {
+        return;
+      }
+      hidden.value = box.checked ? hidden.getAttribute("data-on-val") : hidden.getAttribute("data-off-val");
+      postForm(form);
+    });
+  });
+
   app.querySelectorAll(".js-wpsss-toggle").forEach(function (btn) {
     btn.addEventListener("click", function (event) {
       event.preventDefault();

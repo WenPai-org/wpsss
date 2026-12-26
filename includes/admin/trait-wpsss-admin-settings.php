@@ -404,7 +404,7 @@ trait Wpsss_Admin_Settings
     {
         $result = $this->inspect_core($values);
         if (is_wp_error($result)) {
-            return ['ok' => false, 'message' => $result->get_error_message()];
+            return ['ok' => false, 'message' => $this->friendly_error_message($result)];
         }
         $notes = array_values(array_filter((array) ($result['notes'] ?? [])));
         $message = $notes !== [] ? implode(' ', array_map('strval', $notes)) : __('已填入建议值，请点「保存设置」。', 'wpsss');
@@ -453,5 +453,16 @@ trait Wpsss_Admin_Settings
         }
 
         return $driver->inspect_bucket($settings);
+    }
+
+    protected function friendly_error_message(WP_Error $error): string
+    {
+        $fallback = __('暂时无法连接对象存储服务，请检查网络、地域与密钥配置后重试。', 'wpsss');
+        $code = (string) $error->get_error_code();
+        $msg = trim((string) $error->get_error_message());
+        if ($code === 'http_request_failed' || $msg === '' || preg_match('/(cURL error|SSL|timed out|Could not resolve|Connection refused|Failed to connect)/i', $msg) === 1 || preg_match('/\p{Han}/u', $msg) !== 1) {
+            return $fallback;
+        }
+        return sanitize_text_field($msg);
     }
 }
