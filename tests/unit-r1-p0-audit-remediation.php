@@ -170,7 +170,7 @@ $assert(strpos($main_js, 'media[]') !== false && strpos($main_js, '.tablenav') !
 $readme_md = (string) file_get_contents($root . '/README.md');
 $readme_txt = (string) file_get_contents($root . '/readme.txt');
 $assert(strpos($readme_md, 'c/wenpai-org/2') !== false && strpos($readme_md, 'c/wenpai/2') === false, 'Hygiene: README.md uses c/wenpai-org/2');
-$assert(strpos($readme_txt, 'wenpai-admin-ui v0.19.1') !== false, 'Hygiene: readme.txt references wenpai-admin-ui v0.19.1');
+$assert(strpos($readme_txt, 'wenpai-admin-ui v0.19.2') !== false, 'Hygiene: readme.txt references wenpai-admin-ui v0.19.2');
 $assert(strpos($help_tpl, 'wp wpsss demo status') === false, 'Hygiene: tab-help.php omits internal wp wpsss demo status');
 $assert(strpos($help_tpl, "'bisheng'") !== false, 'Hygiene: tab-help.php includes bisheng in affiliated_plugins');
 
