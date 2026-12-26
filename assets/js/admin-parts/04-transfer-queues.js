@@ -281,7 +281,7 @@
           if (failStreak >= 5) {
             running = false;
             idle();
-            setProgress("页面补传连续 5 轮失败，已暂停。请到「工具 → 排障」查明原因后再继续。");
+            setProgress("拉取队列连续 5 轮失败，已暂停。请到「工具 → 排障」查明原因后再继续。");
             return;
           }
           var line = "本轮已拉回 " + totals.ok + "，失败 " + totals.fail;

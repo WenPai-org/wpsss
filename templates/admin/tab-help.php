@@ -34,7 +34,7 @@ $doc_link = static function (string $slug, string $label) use ($docs, $docs_base
 
 Wenpai_Admin_Shell::page_head(
     __('帮助', 'wpsss'),
-    __('媒体进桶，网页仍从自己的服务器打开。', 'wpsss'),
+    '',
     $on
         ? Wenpai_Admin_UI::button_html([
             'label' => __('查看概览', 'wpsss'),
@@ -166,16 +166,16 @@ $groups[] = [
             'body' => __('当前连接状态、对外地址、本地备份与运行体检摘要。', 'wpsss'),
         ],
         [
-            'title' => __('设置 · 简单', 'wpsss'),
+            'title' => __('简单设置', 'wpsss'),
             'body' => __('当前组合与日常开关；保存后即时生效。', 'wpsss'),
         ],
         [
-            'title' => __('设置 · 高级', 'wpsss'),
+            'title' => __('高级设置', 'wpsss'),
             'body' => __('云厂商、桶名、区域、密钥、对象前缀、图片样式等完整选项。', 'wpsss'),
         ],
         [
             'title' => __('工具', 'wpsss'),
-            'body' => __('分日常、排障、迁移三组。高危操作须勾选并弹窗确认。', 'wpsss'),
+            'body' => __('分日常、排障、迁移三组。高危操作须勾选确认门。', 'wpsss'),
         ],
     ],
 ];
@@ -264,13 +264,12 @@ if (method_exists('Wenpai_Admin_UI', 'affiliated_plugins')) {
     Wenpai_Admin_UI::affiliated_plugins([
         'current_slug' => 'wpsss',
         'attrs' => ['id' => 'wpsss-affiliated-synergy'],
-        'only' => ['wp-china-yes', 'wpmind', 'wpbee', 'wpfonts', 'bisheng'],
+        'only' => ['wp-china-yes', 'wpmind', 'wpbee', 'wpfonts'],
         'synergies' => [
             'wp-china-yes' => __('提供菜单收纳与品牌白标继承，并在服务页与诊断页汇总对象存储状态。', 'wpsss'),
             'wpmind' => __('承接文本与媒体内容安全审核，审核请求与用量在文派心思统一统计。', 'wpsss'),
             'wpbee' => __('接入对象存储状态查询、只读体检与异步补传等远程运维工具。', 'wpsss'),
             'wpfonts' => __('本地字体切片包变动时自动上传或清理至对象存储与加速域。', 'wpsss'),
-            'bisheng' => __('导入模板图片进入媒体库时自动同步至对象存储并输出加速地址。', 'wpsss'),
         ],
         'show_all_drawer' => false,
         'show_partners' => false,

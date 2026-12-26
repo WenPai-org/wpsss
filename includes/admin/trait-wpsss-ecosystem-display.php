@@ -46,10 +46,10 @@ trait Wpsss_Ecosystem_Display
         $defaults = [
             'brand' => $default_brand,
             'plugin_name' => 'WPSSS',
-            'menu_label' => $default_brand,
-            'homepage_url' => defined('WPSSS_PRODUCT_URL') ? (string) constant('WPSSS_PRODUCT_URL') : 'https://wpcy.com/',
+            'menu_label' => __('智储', 'wpsss'),
+            'homepage_url' => defined('WPSSS_PRODUCT_URL') ? (string) constant('WPSSS_PRODUCT_URL') : 'https://wpcy.com/wpsss',
             'docs_url' => defined('WPSSS_DOCS_URL') ? (string) constant('WPSSS_DOCS_URL') : 'https://wpcy.com/document',
-            'feedback_url' => defined('WPSSS_SUPPORT_URL') ? (string) constant('WPSSS_SUPPORT_URL') : 'https://wpcy.com/support/',
+            'feedback_url' => defined('WPSSS_SUPPORT_URL') ? (string) constant('WPSSS_SUPPORT_URL') : 'https://meta.cyberforums.com/c/wenpai-org/2',
             'help_url' => '',
             'icon_style' => 'brand',
             'logo_url' => '',
@@ -94,15 +94,16 @@ trait Wpsss_Ecosystem_Display
             $hide_links = $whitelabel || $const_hide_links;
         }
 
+        $default_menu = $defaults['menu_label'];
         $raw_menu = isset($filtered['menu_label']) && is_scalar($filtered['menu_label'])
             ? trim((string) $filtered['menu_label'])
             : '';
         if ($whitelabel) {
-            $menu_label = ($raw_menu !== '' && $raw_menu !== $default_brand)
+            $menu_label = ($raw_menu !== '' && $raw_menu !== $default_brand && $raw_menu !== $default_menu)
                 ? $raw_menu
                 : __('存储', 'wpsss');
         } else {
-            $menu_label = $raw_menu !== '' ? $raw_menu : $default_brand;
+            $menu_label = $raw_menu !== '' ? $raw_menu : $default_menu;
         }
 
         $raw_icon_style = isset($merged['icon_style']) && is_scalar($merged['icon_style'])

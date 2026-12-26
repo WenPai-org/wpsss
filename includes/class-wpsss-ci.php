@@ -170,6 +170,7 @@ class Wpsss_Ci
         if (!function_exists('wp_remote_post')) {
             return null;
         }
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_post($url, [
             'headers' => $headers,
             'body' => $body,

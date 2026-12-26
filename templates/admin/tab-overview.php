@@ -69,7 +69,7 @@ echo Wenpai_Admin_UI::row_html( array( 'attrs' => array('id' => 'wpsss-overview-
   <?php
   ob_start();
   if ($pending > 0) : ?>
-    <a class="btn btn-ghost" href="<?php echo esc_url($url('tools', ['panel' => 'daily'])); ?>"><?php echo esc_html__('补传', 'wpsss'); ?></a>
+    <a class="btn btn-ghost" href="<?php echo esc_url($url('tools', ['panel' => 'daily'])); ?>"><?php echo esc_html__('补传附件', 'wpsss'); ?></a>
   <?php endif;
   $wpsss_stats_right = (string) ob_get_clean();
   echo Wenpai_Admin_UI::row_html(array(
@@ -86,7 +86,7 @@ echo Wenpai_Admin_UI::row_html( array( 'attrs' => array('id' => 'wpsss-overview-
       'start' => true,
       'meta' => __('开关与密钥在设置页。', 'wpsss'),
       'actions' => [
-          ['label' => __('设置', 'wpsss'), 'href' => $url('settings'), 'variant' => 'secondary'],
+          ['label' => __('打开设置', 'wpsss'), 'href' => $url('settings'), 'variant' => 'secondary'],
           ['label' => __('测试连通', 'wpsss'), 'href' => $url('tools', ['panel' => 'daily']), 'variant' => 'ghost'],
       ],
   ]);
@@ -100,4 +100,30 @@ echo Wenpai_Admin_UI::row_html( array( 'attrs' => array('id' => 'wpsss-overview-
     include WPSSS_DIR . 'templates/admin/part-doctor-card.php';
     ?>
 <?php endif; ?>
+
+<?php
+$wpsss_display = isset($view['display']) && is_array($view['display']) ? $view['display'] : (class_exists('Wpsss_Ecosystem', false) ? Wpsss_Ecosystem::display() : []);
+$wpsss_wl = !empty($wpsss_display['whitelabel']);
+if (class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'ecosystem_card')) {
+    Wenpai_Admin_UI::ecosystem_card(
+        [
+            [
+                'requires_plugin' => 'wp-china-yes',
+                'whitelabel' => $wpsss_wl,
+                'caller_slug' => 'wpsss',
+                'feature_title' => __('文派叶子', 'wpsss'),
+                'feature_desc' => __('启用文派叶子，自动收纳菜单与汇总诊断。', 'wpsss'),
+                'active_desc' => __('已自动接管菜单收纳、白标与状态诊断。', 'wpsss'),
+                'active_status_label' => __('已联动', 'wpsss'),
+                'manage_label' => __('打开设置', 'wpsss'),
+            ],
+        ],
+        [
+            'title' => __('生态联动', 'wpsss'),
+            'whitelabel' => $wpsss_wl,
+            'caller_slug' => 'wpsss',
+        ]
+    );
+}
+?>
 </div>

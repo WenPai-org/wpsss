@@ -101,7 +101,6 @@ trait Wpsss_Options_Core
             'cache_control' => '',
             'auto_offload' => '1',
             'force_multisite_prefix' => '0',
-            'wpcy_suite_acceleration' => '0',
             'wpmind_moderation_enabled' => '0',
         ];
     }
@@ -269,12 +268,6 @@ trait Wpsss_Options_Core
             'force_multisite_prefix' => array_key_exists('force_multisite_prefix', $input)
                 ? (((string) $input['force_multisite_prefix'] === '1' || $input['force_multisite_prefix'] === true) ? '1' : '0')
                 : (((string) ($current['force_multisite_prefix'] ?? '0') === '1') ? '1' : '0'),
-            'wpcy_suite_acceleration' => self::sanitize_gated_toggle(
-                $input,
-                $current,
-                'wpcy_suite_acceleration',
-                'wp-china-yes'
-            ),
             'wpmind_moderation_enabled' => self::sanitize_gated_toggle(
                 $input,
                 $current,
@@ -430,5 +423,33 @@ trait Wpsss_Options_Core
         }
         $val = $input[$key];
         return ($val === true || $val === 1 || (string) $val === '1' || (string) $val === 'yes' || (string) $val === 'on') ? '1' : '0';
+    }
+
+    /**
+     * Sanitize any WP_Error or raw exception/cURL string into safe user-facing Chinese UI copy.
+     *
+     * @param WP_Error|string $error Raw error object or message.
+     */
+    public static function sanitize_error_message($error, string $fallback = ''): string
+    {
+        if ($fallback === '') {
+            $fallback = __('暂时无法连接对象存储服务，请检查网络、地域与密钥配置后重试。', 'wpsss');
+        }
+        $code = '';
+        if ($error instanceof WP_Error) {
+            $code = (string) $error->get_error_code();
+            $msg = trim((string) $error->get_error_message());
+        } else {
+            $msg = trim((string) $error);
+        }
+        if (
+            $code === 'http_request_failed'
+            || $msg === ''
+            || preg_match('/(cURL error|SSL|timed out|Could not resolve|Connection refused|Failed to connect|AccessDenied|SignatureDoesNotMatch|InvalidAccessKeyId|NoSuchBucket|NoSuchKey|HTTP\s+[45]\d\d)/i', $msg) === 1
+            || preg_match('/\p{Han}/u', $msg) !== 1
+        ) {
+            return $fallback;
+        }
+        return sanitize_text_field($msg);
     }
 }

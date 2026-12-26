@@ -262,7 +262,7 @@ final class Wpsss_Wpmind
 
         $entry = [
             'slug' => 'wpsss',
-            'name' => __('文派智储（WPSSS）', 'wpsss'),
+            'name' => __('文派智储', 'wpsss'),
             'desc' => __('云端媒体与内容安全审核已联动文派心思。', 'wpsss'),
             'feature' => __('内容审核', 'wpsss'),
             'icon' => 'cloud',

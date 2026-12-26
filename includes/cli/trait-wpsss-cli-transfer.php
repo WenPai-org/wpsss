@@ -262,7 +262,8 @@ trait Wpsss_CLI_Transfer
                 if (is_wp_error($result)) {
                     $done = false;
                     $fail++;
-                    $errors[] = sprintf('#%d %s: %s', (int) $id, $key, $result->get_error_message());
+                    $err_msg = Wpsss_Options::sanitize_error_message($result);
+                    $errors[] = sprintf('#%d %s: %s', (int) $id, $key, $err_msg);
                     continue 2;
                 }
             }

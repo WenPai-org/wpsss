@@ -231,6 +231,7 @@ class Wpsss_Driver_Aliyun_Oss implements Wpsss_Driver
         $url = Wpsss_Oss_Signer::object_url(Wpsss_Options::api_host($settings), '') . '?' . $subresource;
         if (Wpsss_Options::oss_sign_version($settings) === 'v4') {
             $headers = $this->v4_headers($settings, 'GET', '', '', [], [$subresource => '']);
+            // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
             $response = wp_remote_request($url, [
                 'method' => 'GET',
                 'headers' => $headers,
@@ -263,6 +264,7 @@ class Wpsss_Driver_Aliyun_Oss implements Wpsss_Driver
         foreach ($oss_headers as $name => $value) {
             $headers[$name] = $value;
         }
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_request(
             $url,
             [
@@ -380,6 +382,7 @@ class Wpsss_Driver_Aliyun_Oss implements Wpsss_Driver
             sort($parts);
             $url .= '?' . implode('&', $parts);
         }
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_request(
             $url,
             [

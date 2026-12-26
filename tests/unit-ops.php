@@ -85,8 +85,8 @@ wpsss_assert(strpos($tools, 'wpsss_pull_delete_confirm') !== false, 'tools secon
 wpsss_assert(strpos($tools, '桶里没有回收站') !== false, 'tools delete has no-trash warning');
 wpsss_assert(strpos($tools, '先做完这三步') !== false, 'tools delete has backup steps');
 wpsss_assert(strpos($tools, '本地已经打开核对过') !== false, 'tools delete confirm is a backup claim');
-wpsss_assert(strpos($tools, '有数据库备份') !== false, 'tools rewrite asks for database backup');
-wpsss_assert(strpos($tools, 'data-wpsss-confirm') !== false, 'tools dialog confirm');
+wpsss_assert(strpos($tools, '数据库备份') !== false, 'tools rewrite asks for database backup');
+wpsss_assert(strpos($tools, 'data-wpsss-confirm') === false && strpos($tools, 'Wenpai_Admin_UI::gate') !== false, 'tools uses kit gate without raw dialog confirm');
 wpsss_assert(strpos($tools, '媒体体检') !== false, 'tools scan card');
 wpsss_assert(strpos($tools, '诊断一条地址') !== false, 'tools diagnose card');
 wpsss_assert(strpos($tools, '抽检远端对象') !== false, 'tools head card');
@@ -101,7 +101,7 @@ wpsss_assert(strpos($tools, '单个附件') !== false, 'tools pull one scope');
 wpsss_assert(strpos($tools, '媒体库编号') !== false, 'tools pull id is media number');
 wpsss_assert(strpos((string) file_get_contents($toolsDir . 'part-tools-move.php'), 'placeholder="<?php echo esc_attr__(\'全部\'') === false, 'tools pull no cryptic 全部 placeholder');
 wpsss_assert(strpos($tools, '序列化字段不修改') === false, 'tools rewrite no longer lies about serialized');
-wpsss_assert(strpos($tools, '含序列化') !== false, 'tools rewrite admits serialized meta');
+wpsss_assert(strpos($tools, '自定义字段') !== false, 'tools rewrite covers post custom fields without raw jargon');
 wpsss_assert(strpos($tools, '请清页面缓存') !== false, 'tools asks to flush cache');
 wpsss_assert(strpos($tools, 'WooCommerce 付费下载') !== false, 'tools delete mentions Woo when class exists');
 wpsss_assert(strpos($tools, '只补缺失') !== false, 'tools pull skip mode');
@@ -111,7 +111,7 @@ wpsss_assert(strpos($tools, 'js-wpsss-offload-form') !== false, 'tools offload a
 wpsss_assert(strpos($tools, '开始补传') !== false, 'tools offload start label');
 wpsss_assert(strpos($tools, '前缀不符') !== false, 'tools scan prefix mismatch');
 wpsss_assert(strpos($tools, '旧文件改名保留') !== false, 'tools pull rename mode');
-wpsss_assert(strpos($tools, 'name="wpsss_pull_apply"') !== false, 'tools pull preview');
+wpsss_assert(strpos($tools, "'name' => 'wpsss_pull_apply'") !== false || strpos($tools, 'name="wpsss_pull_apply"') !== false, 'tools pull preview');
 wpsss_assert(strpos($tools, '到「工具 → 迁移」，选「只补缺失」拉回') !== false, 'tools scan/diagnose cta');
 $css = (string) file_get_contents(dirname(__DIR__) . '/assets/css/admin.css');
 wpsss_assert(strpos($css, '.wpsss-gate-extra[hidden]') !== false, 'css hides extra confirm');
@@ -120,8 +120,8 @@ wpsss_assert(strpos($css, '.wpsss-backup-note') !== false, 'css backup note');
 
 $js = (string) file_get_contents(dirname(__DIR__) . '/assets/js/admin.js') . implode('', array_map('file_get_contents', glob(dirname(__DIR__) . '/assets/js/admin-parts/*.js') ?: []));
 wpsss_assert(strpos($js, 'confirmPullDelete') !== false || strpos($js, 'wpsss_pull_delete_confirm') !== false, 'js pull delete gate');
-wpsss_assert(strpos($js, 'js-wpsss-pull-exist') !== false, 'js pull exist mode');
-wpsss_assert(strpos($js, 'js-wpsss-pull-scope') !== false, 'js pull scope');
+wpsss_assert(strpos($js, 'wpsss_pull_exist') !== false, 'js pull exist mode');
+wpsss_assert(strpos($js, 'wpsss_pull_scope') !== false, 'js pull scope');
 wpsss_assert(strpos($js, 'posts-filter') !== false, 'js media bulk confirm');
 wpsss_assert(strpos($js, 'confirmMediaDelete') !== false, 'js media delete confirm');
 wpsss_assert(strpos($js, 'wpsss_offload_tick') !== false, 'js offload tick');
@@ -154,7 +154,7 @@ wpsss_assert(strpos($tools, 'js-wpsss-pull-progress') !== false, 'tools pull aja
 wpsss_assert(strpos($tools, 'js-wpsss-pull-stop') !== false, 'tools pull pause button');
 wpsss_assert(strpos($tools, '一次拉一个') !== false, 'tools pull one-at-a-time copy');
 wpsss_assert(strpos($tools, '待补传已清完') !== false, 'tools queue-drained copy');
-wpsss_assert(strpos($tools, '点「重试失败项」只处理它们') !== false, 'tools retry copy');
+wpsss_assert(strpos($tools, '重试失败项') !== false, 'tools retry copy');
 wpsss_assert(strpos($tools, '后台每分钟最多补 2 个') !== false, 'tools cron fallback copy');
 wpsss_assert(strpos($tools, 'js-wpsss-offload-bar') !== false || strpos($tools, 'js-wpsss-offload-task') !== false, 'tools offload bar element');
 wpsss_assert(strpos($tools, 'js-wpsss-pull-bar') !== false, 'tools pull bar element');

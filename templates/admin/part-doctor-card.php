@@ -25,7 +25,7 @@ if ($blockers !== []) {
     $summary = __('检查通过', 'wpsss');
 }
 ?>
-<section class="card wpsss-doctor-card<?php echo esc_attr($card_mod); ?>">
+<?php Wenpai_Admin_UI::card_open(['class' => 'wpsss-doctor-card' . $card_mod]); ?>
   <?php if (!$show_body) : ?>
   <div class="wpsss-doctor-summary">
     <span class="<?php echo esc_attr($ico_cls); ?>" aria-hidden="true"><?php echo Wpsss_Icons::svg('info'); ?></span>
@@ -71,12 +71,17 @@ if ($blockers !== []) {
         <?php endif; ?>
       </ul>
       <?php if ($show_foot) : ?>
-      <div class="card-foot start">
-        <span class="meta"><?php echo esc_html__('要验证密钥与权限，请到工具页做一次测试连通。', 'wpsss'); ?></span>
-        <a class="btn btn-secondary" href="<?php echo esc_url($url('tools', ['panel' => 'daily'])); ?>"><?php echo esc_html__('测试连通', 'wpsss'); ?></a>
-      </div>
+      <?php
+      Wenpai_Admin_UI::card_foot([
+          'start' => true,
+          'meta' => __('要验证密钥与权限，请到工具页做一次测试连通。', 'wpsss'),
+          'actions' => [
+              ['label' => __('测试连通', 'wpsss'), 'href' => $url('tools', ['panel' => 'daily']), 'variant' => 'secondary'],
+          ],
+      ]);
+      ?>
       <?php endif; ?>
     </div>
   </details>
   <?php endif; ?>
-</section>
+<?php Wenpai_Admin_UI::card_close(); ?>

@@ -100,7 +100,7 @@
     }
     var title = details.querySelector(".js-wpsss-vendor-title");
     var help = details.querySelector(".js-wpsss-vendor-help");
-    var tile = details.querySelector(".js-wpsss-vendor-tile");
+    var tile = details.querySelector(".js-wpsss-vendor-badge");
     var dirty = driver !== cfg.savedDriver;
     if (title && cfg.drivers) {
       title.textContent = cfg.drivers[driver] || driver;

@@ -12,7 +12,7 @@
     var pullExtra = pullForm.querySelector(".js-wpsss-pull-delete-confirm");
     var pullDelOk = pullForm.querySelector('input[name="wpsss_pull_delete_confirm"]');
     var pullHint = pullForm.querySelector(".js-wpsss-pull-hint");
-    var pullConfirmText = pullForm.querySelector(".js-wpsss-pull-confirm-text");
+    var pullConfirmText = pullForm.querySelector("#wpsss-pull-confirm-text, .js-wpsss-pull-confirm-text");
     var pullCopy = {
       skip: {
         hint: "仅当 uploads 目录缺少对应文件时从存储桶下载；已有文件保持不变，不修改对外 URL。",
@@ -36,12 +36,12 @@
     var pullGo = pullForm.querySelectorAll(".js-wpsss-pull-go");
 
     function pullMode() {
-      var checked = pullForm.querySelector(".js-wpsss-pull-exist:checked");
+      var checked = pullForm.querySelector('input[name="wpsss_pull_exist"]:checked');
       return checked && checked.value ? checked.value : "skip";
     }
 
     function pullScope() {
-      var checked = pullForm.querySelector(".js-wpsss-pull-scope:checked");
+      var checked = pullForm.querySelector('input[name="wpsss_pull_scope"]:checked');
       return checked && checked.value === "one" ? "one" : "batch";
     }
 
@@ -121,10 +121,10 @@
     if (pullDelOk) {
       pullDelOk.addEventListener("change", updatePull);
     }
-    pullForm.querySelectorAll(".js-wpsss-pull-exist").forEach(function (radio) {
+    pullForm.querySelectorAll('input[name="wpsss_pull_exist"]').forEach(function (radio) {
       radio.addEventListener("change", updatePull);
     });
-    pullForm.querySelectorAll(".js-wpsss-pull-scope").forEach(function (radio) {
+    pullForm.querySelectorAll('input[name="wpsss_pull_scope"]').forEach(function (radio) {
       radio.addEventListener("change", updatePull);
     });
     if (pullId) {

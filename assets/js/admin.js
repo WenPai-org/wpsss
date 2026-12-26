@@ -35,7 +35,7 @@
       if (el.tagName === "BUTTON" && el.form) {
         return;
       }
-      if (!askConfirm(el.getAttribute("data-wpsss-confirm"))) {
+      if (!askConfirm(el.getAttribute("data-wpsss-confirm"), el)) {
         event.preventDefault();
         event.stopPropagation();
       }
@@ -50,12 +50,12 @@
       function (event) {
         var action = filter.querySelector('select[name="action"]');
         var value = action ? action.value : "";
-        if (value === "wpsss_pull" && !askConfirm(copy.confirmBulkPull || "确认批量拉回所选附件？本地已有同名文件时会先改名保留。")) {
+        if (value === "wpsss_pull" && !askConfirm(copy.confirmBulkPull || "确认批量拉回所选附件？本地已有同名文件时会先改名保留。", filter)) {
           event.preventDefault();
           return;
         }
         if ((value === "delete" || value === "delete_all") && filter.querySelector("[data-wpsss-offloaded]")) {
-          if (!askConfirm(copy.confirmBulkDelete || "所选附件若已进桶，永久删除会同时删掉桶内对象，没有回收站。先确认本地还有副本。仍要删除吗？")) {
+          if (!askConfirm(copy.confirmBulkDelete || "所选附件若已进桶，永久删除会同时删掉桶内对象，没有回收站。先确认本地还有副本。仍要删除吗？", filter)) {
             event.preventDefault();
           }
         }
@@ -220,7 +220,7 @@
           if (form.querySelector('input[name="wpsss_pull_delete"]:checked')) {
             msg = copy.confirmPullDelete || msg;
           }
-          if (msg && !askConfirm(msg)) {
+          if (msg && !askConfirm(msg, btn || form)) {
             event.preventDefault();
             event.stopImmediatePropagation();
             return;

@@ -203,6 +203,7 @@ if (!function_exists('get_bloginfo')) {
     }
 }
 
+require_once dirname(__DIR__) . '/lib/wenpai-admin-ui/php/class-wenpai-admin-icons.php';
 require_once dirname(__DIR__) . '/lib/wenpai-admin-ui/php/class-wenpai-admin-ui.php';
 require_once dirname(__DIR__) . '/lib/wenpai-admin-ui/php/class-wenpai-admin-settings.php';
 require_once dirname(__DIR__) . '/includes/class-wpsss-copy.php';
@@ -242,18 +243,18 @@ $admin = new Wpsss_Admin($plugin);
 $fw = $admin->getFramework();
 $assert($fw instanceof Wenpai_Admin_Settings, 'getFramework returns Wenpai_Admin_Settings');
 
-// 1. Locked state: inactive wp-china-yes & wpmind -> locked gate + disabled inputs
+// 1. Locked state: inactive wp-china-yes & wpmind -> dead wpcy_suite_acceleration removed, wpmind locked & disabled
 $wpcy_active = false;
 $wpmind_active = false;
-$wpcy_html = $fw->field_html('wpcy_suite_acceleration');
-$wpmind_html = $fw->field_html('wpmind_moderation_enabled');
-
+$defaults = Wpsss_Options::defaults();
+$assert(!array_key_exists('wpcy_suite_acceleration', $defaults), 'dead wpcy_suite_acceleration toggle removed from defaults (#20581)');
+$eco_locked = Wenpai_Admin_UI::ecosystem_card_html([['requires_plugin' => 'wp-china-yes', 'feature_title' => '文派叶子', 'feature_desc' => '启用文派叶子，自动收纳菜单与汇总诊断。']]);
 $assert(
-    strpos($wpcy_html, 'data-wenpai-unlock-state="locked"') !== false
-        && strpos($wpcy_html, 'data-wenpai-plugin-locked="1"') !== false
-        && strpos($wpcy_html, ' disabled') !== false,
-    'wpcy_suite_acceleration renders locked gate and disabled control when wp-china-yes inactive'
+    strpos($eco_locked, 'wenpai-ecosystem-card') !== false
+        && strpos($eco_locked, 'data-wenpai-unlock-state="locked"') !== false,
+    'ecosystem_card renders honest locked WPCY linkage row when wp-china-yes inactive'
 );
+$wpmind_html = $fw->field_html('wpmind_moderation_enabled');
 $assert(
     strpos($wpmind_html, 'data-wenpai-unlock-state="locked"') !== false
         && strpos($wpmind_html, 'data-wenpai-plugin-locked="1"') !== false
@@ -265,21 +266,19 @@ $assert(
 update_option(Wpsss_Options::OPTION_KEY, Wpsss_Options::defaults());
 $san_locked = Wpsss_Options::sanitize([
     'bucket' => 'free-bucket',
-    'wpcy_suite_acceleration' => '1',
     'wpmind_moderation_enabled' => '1',
 ]);
 $assert(
     $san_locked['bucket'] === 'free-bucket'
-        && $san_locked['wpcy_suite_acceleration'] === '0'
+        && !array_key_exists('wpcy_suite_acceleration', $san_locked)
         && $san_locked['wpmind_moderation_enabled'] === '0',
     'Wpsss_Options::sanitize preserves free bucket and rejects locked S2 fields when hubs inactive'
 );
 $fw_san_locked = $fw->sanitize([
-    'wpcy_suite_acceleration' => '1',
     'wpmind_moderation_enabled' => '1',
 ]);
 $assert(
-    empty($fw_san_locked['wpcy_suite_acceleration']) && empty($fw_san_locked['wpmind_moderation_enabled']),
+    empty($fw_san_locked['wpmind_moderation_enabled']),
     'Wenpai_Admin_Settings::sanitize also rejects locked S2 fields when hubs inactive'
 );
 
@@ -304,25 +303,19 @@ $assert(
 $wpcy_active = true;
 $wpmind_active = true;
 $wpmind_available = true;
-$wpcy_unlocked_html = $fw->field_html('wpcy_suite_acceleration');
 $wpmind_unlocked_html = $fw->field_html('wpmind_moderation_enabled');
-$assert(
-    strpos($wpcy_unlocked_html, 'data-wenpai-plugin-locked="1"') === false
-        && strpos($wpcy_unlocked_html, ' disabled') === false,
-    'wpcy_suite_acceleration unlocks control when wp-china-yes active'
-);
 $assert(
     strpos($wpmind_unlocked_html, 'data-wenpai-plugin-locked="1"') === false
         && strpos($wpmind_unlocked_html, ' disabled') === false,
     'wpmind_moderation_enabled unlocks control when wpmind active'
 );
 
-$gate_wpcy_on = Wenpai_Admin_UI::unlock_gate_html(['requires_plugin' => 'wp-china-yes']);
+$gate_wpcy_on = Wenpai_Admin_UI::ecosystem_card_html([['requires_plugin' => 'wp-china-yes', 'feature_title' => '文派叶子', 'active_desc' => '已自动接管菜单收纳、白标与状态诊断。']]);
 $gate_wpmind_on = Wenpai_Admin_UI::unlock_gate_html(['requires_plugin' => 'wpmind']);
 $assert(
     strpos($gate_wpcy_on, 'data-wenpai-unlock-state="unlocked"') !== false
         && strpos($gate_wpcy_on, '已联动') !== false,
-    'native unlock_gate switches to unlocked + 已联动 when wp-china-yes active'
+    'ecosystem_card switches to unlocked + 已联动 when wp-china-yes active'
 );
 $assert(
     strpos($gate_wpmind_on, 'data-wenpai-unlock-state="unlocked"') !== false
@@ -331,11 +324,10 @@ $assert(
 );
 
 $san_unlocked = Wpsss_Options::sanitize([
-    'wpcy_suite_acceleration' => '1',
     'wpmind_moderation_enabled' => '1',
 ]);
 $assert(
-    $san_unlocked['wpcy_suite_acceleration'] === '1' && $san_unlocked['wpmind_moderation_enabled'] === '1',
+    $san_unlocked['wpmind_moderation_enabled'] === '1',
     'Wpsss_Options::sanitize persists S2 toggles when hubs active'
 );
 

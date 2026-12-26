@@ -141,6 +141,7 @@ class Wpsss_Driver_Huawei_Obs implements Wpsss_Driver
             $subresource
         );
         $url = Wpsss_Oss_Signer::object_url(Wpsss_Options::api_host($settings), '') . '?' . $subresource;
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_request(
             $url,
             [
@@ -212,6 +213,7 @@ class Wpsss_Driver_Huawei_Obs implements Wpsss_Driver
             $headers[$name] = $value;
         }
         $url = Wpsss_Oss_Signer::object_url(Wpsss_Options::api_host($settings), $object);
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_request(
             $url,
             [

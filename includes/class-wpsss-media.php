@@ -343,8 +343,9 @@ final class Wpsss_Media
 
     private function render_flash(string $kind, string $message): void
     {
-        $cls = in_array($kind, ['ok', 'warn', 'info'], true) ? $kind : 'info';
-        echo '<div class="wpsss-flash notice ' . esc_attr($cls) . '">';
+        $cls = in_array($kind, ['ok', 'warn', 'bad', 'info'], true) ? $kind : 'info';
+        $wp_cls = $cls === 'bad' ? 'notice-error' : ($cls === 'warn' ? 'notice-warning' : ($cls === 'ok' ? 'notice-success' : 'notice-info'));
+        echo '<div class="wpsss-flash notice ' . esc_attr($wp_cls) . ' ' . esc_attr($cls) . '">';
         echo Wpsss_Icons::svg('info');
         echo '<span>' . esc_html($message) . '</span>';
         echo '</div>';

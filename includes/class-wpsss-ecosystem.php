@@ -124,7 +124,7 @@ final class Wpsss_Ecosystem
 
         return [
             'title' => __('环境与支持信息', 'wpsss'),
-            'desc' => __('提交排查时可一键复制以下摘要', 'wpsss'),
+            'desc' => __('提交排查时可复制以下摘要', 'wpsss'),
             'meta' => sprintf('%1$s %2$s · PHP %3$s', $diag_name, $version, PHP_VERSION),
             'icon' => 'info',
             'items' => $items,

@@ -106,9 +106,14 @@ Wenpai_Admin_Shell::page_head(
       <?php endforeach; ?>
     </div>
     <?php if (!$adv) : ?>
-      <div class="card-foot wpsss-scene-foot">
-        <button class="btn btn-secondary" type="submit"><?php echo esc_html__('应用所选场景', 'wpsss'); ?></button>
-      </div>
+      <?php
+      Wenpai_Admin_UI::card_foot([
+          'class' => 'wpsss-scene-foot',
+          'actions' => [
+              ['label' => __('应用场景', 'wpsss'), 'variant' => 'secondary', 'type' => 'submit'],
+          ],
+      ]);
+      ?>
     </form>
     <?php endif; ?>
   <?php Wenpai_Admin_UI::card_close(); ?>
@@ -125,7 +130,7 @@ Wenpai_Admin_Shell::page_head(
   ?>
     <details class="wpsss-vendor-more"<?php echo $view['configured'] ? '' : ' open'; ?>>
       <summary class="wpsss-row">
-        <div class="wpsss-tile js-wpsss-vendor-tile<?php echo $view['configured'] ? ' ok' : ''; ?>"><?php echo Wpsss_Icons::vendor($driver); ?></div>
+        <div class="wpsss-vendor-badge js-wpsss-vendor-badge<?php echo $view['configured'] ? ' ok' : ''; ?>"><?php echo Wpsss_Icons::vendor($driver); ?></div>
         <div>
           <div class="t js-wpsss-vendor-title"><?php echo esc_html($drivers[$driver] ?? $driver); ?></div>
           <div class="d js-wpsss-vendor-help"><?php echo esc_html($driver_help[$driver] ?? __('点击更换厂商', 'wpsss')); ?></div>
@@ -141,7 +146,7 @@ Wenpai_Admin_Shell::page_head(
                 <?php $on = $driver === $id; ?>
                 <label class="choice<?php echo $on ? ' is-on' : ''; ?>">
                   <input type="radio" name="<?php echo esc_attr($key); ?>[driver]" value="<?php echo esc_attr($id); ?>" data-wpsss-disclose="driver" <?php checked($on); ?> />
-                  <span class="wpsss-tile vendor-tile<?php echo $on ? ' accent' : ''; ?>"><?php echo Wpsss_Icons::vendor($id); ?></span>
+                  <span class="wpsss-vendor-badge<?php echo $on ? ' accent' : ''; ?>"><?php echo Wpsss_Icons::vendor($id); ?></span>
                   <span>
                     <div class="t"><?php echo esc_html($label); ?></div>
                     <div class="d"><?php echo esc_html($driver_help[$id] ?? ''); ?></div>
@@ -301,46 +306,47 @@ Wenpai_Admin_Shell::page_head(
     ?>
   <?php
   Wenpai_Admin_UI::card_close();
-  Wenpai_Admin_UI::card_open([
-      'attrs' => ['id' => 'wpsss-ecosystem-gates'],
-      'title' => __('生态协同与 AI 审核', 'wpsss'),
-      'sub' => __('安装对应生态中枢后，可按需解锁以下协同能力。', 'wpsss'),
-      'tile' => false,
-  ]);
+  $wpsss_display = class_exists('Wpsss_Ecosystem', false) ? Wpsss_Ecosystem::display() : [];
+  $wpsss_wl = !empty($wpsss_display['whitelabel']);
+  $wpsss_wpmind_plugin_active = class_exists('Wpsss_Wpmind', false) && Wpsss_Wpmind::is_plugin_active();
+  $wpsss_wpmind_ready = class_exists('Wpsss_Wpmind', false) && Wpsss_Wpmind::is_moderation_ready();
+  $wpsss_wpmind_gate = [
+      'requires_plugin' => 'wpmind',
+      'active' => $wpsss_wpmind_ready,
+      'caller_slug' => 'wpsss',
+      'feature_title' => __('文派心思', 'wpsss'),
+      'feature_desc' => $wpsss_wpmind_plugin_active && !$wpsss_wpmind_ready
+          ? __('文派心思尚未配置服务商，配置后解锁。', 'wpsss')
+          : __('启用文派心思后解锁文本与媒体安全审核。', 'wpsss'),
+      'active_desc' => __('已联动文派心思统一审核通道。', 'wpsss'),
+      'manage_label' => __('打开设置', 'wpsss'),
+      'whitelabel' => $wpsss_wl,
+  ];
+  if ($wpsss_wpmind_plugin_active && !$wpsss_wpmind_ready) {
+      $wpsss_wpmind_gate['cta_label'] = __('配置服务商', 'wpsss');
+      $wpsss_wpmind_gate['cta_url'] = Wpsss_Wpmind::wpmind_settings_url();
+  }
+  Wenpai_Admin_UI::ecosystem_card(
+      [
+          [
+              'requires_plugin' => 'wp-china-yes',
+              'caller_slug' => 'wpsss',
+              'feature_title' => __('文派叶子', 'wpsss'),
+              'feature_desc' => __('启用文派叶子，自动收纳菜单与汇总诊断。', 'wpsss'),
+              'active_desc' => __('已自动接管菜单收纳、白标与状态诊断。', 'wpsss'),
+              'manage_label' => __('打开设置', 'wpsss'),
+              'whitelabel' => $wpsss_wl,
+          ],
+          $wpsss_wpmind_gate,
+      ],
+      [
+          'title' => __('生态联动', 'wpsss'),
+          'whitelabel' => $wpsss_wl,
+          'caller_slug' => 'wpsss',
+          'attrs' => ['id' => 'wpsss-ecosystem-gates'],
+      ]
+  );
   ?>
-    <?php
-    $wpsss_display = class_exists('Wpsss_Ecosystem', false) ? Wpsss_Ecosystem::display() : [];
-    $wpsss_wl = !empty($wpsss_display['whitelabel']);
-    if (class_exists('Wenpai_Admin_UI', false) && method_exists('Wenpai_Admin_UI', 'unlock_gate')) {
-        Wenpai_Admin_UI::unlock_gate([
-            'requires_plugin' => 'wp-china-yes',
-            'feature_title' => __('套件国内加速策略与全套白标协同', 'wpsss'),
-            'feature_desc' => __('启用文派叶子后解锁国内优选策略与全套白标。', 'wpsss'),
-            'active_desc' => __('已联动文派叶子，加速策略与白标已就绪。', 'wpsss'),
-            'manage_label' => __('打开设置', 'wpsss'),
-            'whitelabel' => $wpsss_wl,
-        ]);
-        $wpsss_wpmind_plugin_active = class_exists('Wpsss_Wpmind', false) && Wpsss_Wpmind::is_plugin_active();
-        $wpsss_wpmind_ready = class_exists('Wpsss_Wpmind', false) && Wpsss_Wpmind::is_moderation_ready();
-        $wpsss_wpmind_gate = [
-            'requires_plugin' => 'wpmind',
-            'active' => $wpsss_wpmind_ready,
-            'feature_title' => __('上传文本与媒体 AI 内容安全审核', 'wpsss'),
-            'feature_desc' => $wpsss_wpmind_plugin_active && !$wpsss_wpmind_ready
-                ? __('文派心思尚未配置服务商，配置后解锁。', 'wpsss')
-                : __('启用文派心思后解锁文本与媒体安全审核。', 'wpsss'),
-            'active_desc' => __('已联动文派心思统一审核通道。', 'wpsss'),
-            'manage_label' => __('打开设置', 'wpsss'),
-            'whitelabel' => $wpsss_wl,
-        ];
-        if ($wpsss_wpmind_plugin_active && !$wpsss_wpmind_ready) {
-            $wpsss_wpmind_gate['cta_label'] = __('配置服务商', 'wpsss');
-            $wpsss_wpmind_gate['cta_url'] = Wpsss_Wpmind::wpmind_settings_url();
-        }
-        Wenpai_Admin_UI::unlock_gate($wpsss_wpmind_gate);
-    }
-    ?>
-  <?php Wenpai_Admin_UI::card_close(); ?>
   <?php else : ?>
   <?php
   Wenpai_Admin_UI::card_open([
@@ -380,31 +386,13 @@ Wenpai_Admin_Shell::page_head(
   Wenpai_Admin_UI::card_close();
   Wenpai_Admin_UI::card_open([
       'attrs' => ['id' => 'wpsss-ecosystem-gates'],
-      'title' => __('生态协同与 AI 审核', 'wpsss'),
-      'sub' => __('安装对应生态中枢后，可按需解锁以下跨套件开关。', 'wpsss'),
+      'title' => __('生态联动与 AI 审核', 'wpsss'),
       'tile' => false,
   ]);
   ?>
     <?php
     if ($fw) {
-        foreach (['wpcy_suite_acceleration', 'wpmind_moderation_enabled'] as $fid) {
-            $field_html = $fw->field_html($fid);
-            if ($fid === 'wpmind_moderation_enabled' && (!class_exists('Wpsss_Wpmind', false) || !Wpsss_Wpmind::is_moderation_ready())) {
-                $field_html = (string) preg_replace(
-                    '/<input\b([^>]*?)\sdisabled(?!=)([^>]*?)>/',
-                    '<input$1 disabled="disabled"$2>',
-                    $field_html
-                );
-                if (strpos($field_html, 'disabled="disabled"') === false) {
-                    $field_html = (string) preg_replace(
-                        '/<input\b(?![^>]*\sdisabled(?=[\s>=\/]))/',
-                        '<input disabled="disabled"',
-                        $field_html
-                    );
-                }
-            }
-            echo $field_html;
-        }
+        echo $fw->field_html('wpmind_moderation_enabled');
     }
     ?>
   <?php Wenpai_Admin_UI::card_close(); ?>

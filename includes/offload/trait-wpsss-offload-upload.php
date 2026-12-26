@@ -124,7 +124,7 @@ trait Wpsss_Offload_Upload
                     Wpsss_Library::set_main_only($aid, $sizes === []);
                 }
             } elseif ($ok->get_error_code() !== 'wpsss_skip_type' && $ok->get_error_code() !== 'wpsss_woo_exclude') {
-                $this->mark_failed($aid, $ok->get_error_message());
+                $this->mark_failed($aid, Wpsss_Options::sanitize_error_message($ok, __('上传至存储桶失败，请检查权限与网络后重试。', 'wpsss')));
             }
         }
 
@@ -185,7 +185,7 @@ trait Wpsss_Offload_Upload
                     update_post_meta($post_id, Wpsss_Library::META_LOCAL_ONLY, '1');
                     return true;
                 }
-                $this->mark_failed($post_id, $put->get_error_message());
+                $this->mark_failed($post_id, Wpsss_Options::sanitize_error_message($put, __('上传至存储桶失败，请检查权限与网络后重试。', 'wpsss')));
                 return $put;
             }
         }

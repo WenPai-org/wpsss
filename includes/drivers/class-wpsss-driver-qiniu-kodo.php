@@ -47,6 +47,7 @@ class Wpsss_Driver_Qiniu_Kodo implements Wpsss_Driver
             'token' => $token,
             'key' => $object,
         ], $object, $mime, $body);
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_post(
             Wpsss_Options::kodo_upload_host($settings['region'] ?? 'z0'),
             [
@@ -68,6 +69,7 @@ class Wpsss_Driver_Qiniu_Kodo implements Wpsss_Driver
         $path = '/copy/' . $from_entry . '/' . $to_entry;
         $host = Wpsss_Options::kodo_rs_host($to_settings['region'] ?? 'z0');
         $auth = Wpsss_Kodo_Signer::qbox($to_settings['access_key_id'], $to_settings['access_key_secret'], $path);
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_post($host . $path, [
             'headers' => [
                 'Authorization' => $auth,
@@ -110,6 +112,7 @@ class Wpsss_Driver_Qiniu_Kodo implements Wpsss_Driver
             untrailingslashit($base) . '/' . $object,
             3600
         );
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_get($url, ['timeout' => 60, 'redirection' => 0]);
         if (is_wp_error($response)) {
             return $response;
@@ -134,6 +137,7 @@ class Wpsss_Driver_Qiniu_Kodo implements Wpsss_Driver
             untrailingslashit($base) . '/' . $object,
             3600
         );
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_get($url, [
             'headers' => ['Range' => 'bytes=' . $start . '-' . $end],
             'timeout' => max(60, (int) ceil(($end - $start + 1) / 2097152) + 30),
@@ -170,6 +174,7 @@ class Wpsss_Driver_Qiniu_Kodo implements Wpsss_Driver
     {
         $path = '/v2/bucketInfo?bucket=' . rawurlencode((string) $settings['bucket']);
         $auth = Wpsss_Kodo_Signer::qbox($settings['access_key_id'], $settings['access_key_secret'], $path);
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_get(
             'https://uc.qbox.me' . $path,
             [
@@ -223,6 +228,7 @@ class Wpsss_Driver_Qiniu_Kodo implements Wpsss_Driver
     {
         $path = '/v6/domain/list?tbl=' . rawurlencode((string) $settings['bucket']);
         $auth = Wpsss_Kodo_Signer::qbox($settings['access_key_id'], $settings['access_key_secret'], $path);
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_get(
             'https://api.qiniu.com' . $path,
             [
@@ -302,6 +308,7 @@ class Wpsss_Driver_Qiniu_Kodo implements Wpsss_Driver
         $path = '/' . $op . '/' . $entry;
         $host = Wpsss_Options::kodo_rs_host($settings['region'] ?? 'z0');
         $auth = Wpsss_Kodo_Signer::qbox($settings['access_key_id'], $settings['access_key_secret'], $path);
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_post(
             $host . $path,
             [

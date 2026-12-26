@@ -86,24 +86,6 @@ trait Wpsss_Admin_Tools
         exit;
     }
 
-    public function handle_inspect(): void
-    {
-        if (!current_user_can('manage_options')) {
-            wp_send_json_error(['message' => __('没有权限。', 'wpsss')], 403);
-        }
-        check_ajax_referer('wpsss_inspect', 'nonce');
-
-        // Legacy flat-POST endpoint; the settings form now uses the kit field
-        // action (wpsss_inspect_bucket). Kept for any stale localized caller.
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- check_ajax_referer above.
-        $in = wp_unslash($_POST);
-        $result = $this->inspect_core(is_array($in) ? $in : []);
-        if (is_wp_error($result)) {
-            wp_send_json_error(['message' => $this->friendly_error_message($result)]);
-        }
-        wp_send_json_success($result);
-    }
-
     public function handle_quick(): void
     {
         if (!current_user_can('manage_options')) {

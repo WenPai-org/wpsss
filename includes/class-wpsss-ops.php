@@ -246,7 +246,11 @@ final class Wpsss_Ops
             }
             $head = $driver->head_object($opts, $key);
             if (is_wp_error($head)) {
-                $missing[] = ['id' => $id, 'key' => $key, 'message' => $head->get_error_message()];
+                $missing[] = [
+                    'id' => $id,
+                    'key' => $key,
+                    'message' => Wpsss_Options::sanitize_error_message($head, __('远端对象不存在或暂时无法访问存储桶。', 'wpsss')),
+                ];
                 continue;
             }
             $ok++;

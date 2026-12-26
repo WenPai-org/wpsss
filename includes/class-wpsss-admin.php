@@ -44,7 +44,6 @@ final class Wpsss_Admin
         add_action('admin_post_wpsss_pull_one', [$this, 'handle_pull_one']);
         add_action('admin_post_wpsss_quick', [$this, 'handle_quick']);
         add_action('admin_post_wpsss_setup', [$this, 'handle_setup']);
-        add_action('wp_ajax_wpsss_inspect', [$this, 'handle_inspect']);
         add_action('admin_init', [$this, 'register_settings_framework']);
         add_filter('wp_redirect', [$this, 'after_options_redirect']);
         add_action('admin_init', [$this, 'register_plugin_links'], 5);
@@ -104,7 +103,6 @@ final class Wpsss_Admin
         wp_enqueue_script('wpsss-admin', $base . 'assets/js/admin.js', $admin_deps, (string) filemtime(WPSSS_DIR . 'assets/js/admin.js'), true);
         $ui = [
             'ajaxUrl' => admin_url('admin-ajax.php'),
-            'inspectNonce' => wp_create_nonce('wpsss_inspect'),
             'offloadNonce' => wp_create_nonce('wpsss_offload_tick'),
             'pullNonce' => wp_create_nonce('wpsss_pull_tick'),
         ];
@@ -265,7 +263,9 @@ final class Wpsss_Admin
             $cls = 'info';
             if ($level === 'ok') {
                 $cls = 'ok';
-            } elseif ($level === 'error') {
+            } elseif ($level === 'error' || $level === 'bad') {
+                $cls = 'bad';
+            } elseif ($level === 'warn') {
                 $cls = 'warn';
             }
             echo '<div class="wpsss-notice-wrap">';

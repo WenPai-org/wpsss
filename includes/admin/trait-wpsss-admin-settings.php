@@ -10,17 +10,7 @@ trait Wpsss_Admin_Settings
     // Kit settings framework (Wenpai_Admin_Settings) for the advanced form.
     // ------------------------------------------------------------------
 
-    /**
-     * The kit settings instance for wpsss_options, registered once on
-     * admin_init (admin-ajax.php fires admin_init too, so the field action
-     * endpoint exists there).
-     *
-     * Wpsss_Plugin::register_settings() owns register_setting(), because the
-     * cross-field rules in Wpsss_Options::sanitize() cannot be expressed
-     * per-field, so the kit's own admin_init register_setting is removed.
-     *
-     * @return Wenpai_Admin_Settings|null
-     */
+    /** @return Wenpai_Admin_Settings|null */
     public function getFramework()
     {
         if (!class_exists('Wenpai_Admin_Settings')) {
@@ -31,12 +21,30 @@ trait Wpsss_Admin_Settings
         }
         $fw = Wenpai_Admin_Settings::get_instance(Wpsss_Options::OPTION_KEY);
         if (null === $fw) {
+            $locked_keys = [];
+            $provenance = [];
+            if (function_exists('is_multisite') && is_multisite() && !(function_exists('is_network_admin') && is_network_admin()) && class_exists('Wpsss_Multisite_Store', false)) {
+                $locked_keys = Wpsss_Multisite_Store::get_locked_keys();
+                if (class_exists('Wpsss_Multisite_UI', false)) {
+                    foreach (array_keys(Wpsss_Multisite_UI::lock_catalog()) as $lk) {
+                        $src = Wpsss_Multisite_UI::field_provenance($lk);
+                        if ($src !== '') {
+                            $provenance[$lk] = $src;
+                        }
+                    }
+                }
+            }
+            $display = class_exists('Wpsss_Ecosystem', false) ? Wpsss_Ecosystem::display() : [];
             $fw = Wenpai_Admin_Settings::register(
                 Wpsss_Options::OPTION_KEY,
                 $this->settingsSchema(),
                 [
                     'group' => 'wpsss',
                     'layout' => 'row',
+                    'plugin_slug' => 'wpsss',
+                    'whitelabel' => !empty($display['whitelabel']),
+                    'locked_keys' => $locked_keys,
+                    'provenance' => $provenance,
                 ]
             );
             if (function_exists('remove_action')) {
@@ -47,13 +55,25 @@ trait Wpsss_Admin_Settings
         return $fw;
     }
 
-    /**
-     * admin_init hook: build the schema instance early enough for
-     * wp_ajax_wpsss_inspect_bucket on admin-ajax.php.
-     */
+    /** Boot settings schema on wpsss screens / wpsss_inspect_bucket AJAX. */
     public function register_settings_framework(): void
     {
-        $this->getFramework();
+        if (function_exists('wp_doing_ajax') && wp_doing_ajax()) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Action routing check before booting schema.
+            $act = isset($_REQUEST['action']) ? sanitize_key((string) wp_unslash($_REQUEST['action'])) : '';
+            if ($act !== 'wpsss_inspect_bucket') {
+                return;
+            }
+            $this->getFramework();
+            return;
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Screen/form routing check before booting schema.
+        $page = isset($_GET['page']) ? sanitize_key((string) wp_unslash($_GET['page'])) : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Option page routing check.
+        $opt_page = isset($_POST['option_page']) ? sanitize_key((string) wp_unslash($_POST['option_page'])) : '';
+        if ($page === 'wpsss' || $opt_page === 'wpsss') {
+            $this->getFramework();
+        }
     }
 
     /**
@@ -216,9 +236,10 @@ trait Wpsss_Admin_Settings
                 ]),
             ],
             'access_key_id' => [
-                'type' => 'text',
+                'type' => 'secret',
                 'default' => '',
                 'label' => __('访问密钥 ID', 'wpsss'),
+                'desc' => __('不会在页面中显示；留空保存时保持不变。', 'wpsss'),
                 'tip' => __('建议使用仅授予单桶权限的 RAM 子用户 AccessKey ID。', 'wpsss'),
             ],
             'access_key_secret' => [
@@ -239,7 +260,7 @@ trait Wpsss_Admin_Settings
                 'label' => __('签名版本', 'wpsss'),
                 'tip' => __('默认 V4。部分新区域只认 V4；旧对接可改回 V1。', 'wpsss'),
                 'depends_on' => self::depAnd([self::depRule('driver', $aliyun)]),
-                'choices' => ['v4' => 'V4（推荐）', 'v1' => 'V1'],
+                'choices' => ['v4' => 'V4', 'v1' => 'V1'],
             ],
             'oss_auth' => [
                 'type' => 'select',
@@ -309,7 +330,7 @@ trait Wpsss_Admin_Settings
                 'label' => __('付费下载目录', 'wpsss'),
                 'tip' => __('作用于 uploads/woocommerce_uploads 商品文件。不进桶=留在服务器，靠本地权限拦截；私有进桶=对象不公开，下载地址带签名；照常=跟随全站设置。', 'wpsss'),
                 'choices' => [
-                    'exclude' => __('不进桶（推荐）', 'wpsss'),
+                    'exclude' => __('不进桶', 'wpsss'),
                     'private' => __('私有进桶，下载走签名', 'wpsss'),
                     'off' => __('照常进桶', 'wpsss'),
                 ],
@@ -353,19 +374,6 @@ trait Wpsss_Admin_Settings
                 'type' => 'toggle',
                 'default' => false,
                 'label' => __('内容审核', 'wpsss'),
-            ],
-            'wpcy_suite_acceleration' => [
-                'type' => 'toggle',
-                'default' => false,
-                'label' => __('文派叶子套件加速与白标协同', 'wpsss'),
-                'tip' => __('启用文派叶子后自动匹配国内优选加速策略并继承全套白标。', 'wpsss'),
-                'requires_plugin' => 'wp-china-yes',
-                'requires_plugin_args' => [
-                    'feature_desc' => __('启用文派叶子后解锁国内优选策略与全套白标。', 'wpsss'),
-                    'active_desc' => __('已联动文派叶子，加速策略与白标已就绪。', 'wpsss'),
-                    'cta_label' => __('了解文派叶子', 'wpsss'),
-                    'manage_label' => __('打开设置', 'wpsss'),
-                ],
             ],
             'wpmind_moderation_enabled' => [
                 'type' => 'toggle',
@@ -414,13 +422,7 @@ trait Wpsss_Admin_Settings
         return ['ok' => true, 'message' => $message, 'data' => $result];
     }
 
-    /**
-     * Shared inspect core for the legacy wp_ajax_wpsss_inspect handler and
-     * the kit field action. Input keys are the flat option keys.
-     *
-     * @param array<string, mixed> $in
-     * @return array<string, mixed>|WP_Error
-     */
+    /** @param array<string, mixed> $in @return array<string, mixed>|WP_Error */
     private function inspect_core(array $in)
     {
         $saved = Wpsss_Options::get();
@@ -460,12 +462,6 @@ trait Wpsss_Admin_Settings
 
     protected function friendly_error_message(WP_Error $error): string
     {
-        $fallback = __('暂时无法连接对象存储服务，请检查网络、地域与密钥配置后重试。', 'wpsss');
-        $code = (string) $error->get_error_code();
-        $msg = trim((string) $error->get_error_message());
-        if ($code === 'http_request_failed' || $msg === '' || preg_match('/(cURL error|SSL|timed out|Could not resolve|Connection refused|Failed to connect)/i', $msg) === 1 || preg_match('/\p{Han}/u', $msg) !== 1) {
-            return $fallback;
-        }
-        return sanitize_text_field($msg);
+        return Wpsss_Options::sanitize_error_message($error);
     }
 }

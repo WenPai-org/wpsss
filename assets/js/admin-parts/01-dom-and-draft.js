@@ -5,8 +5,38 @@
     return window.wpsssAdmin || {};
   }
 
-  function askConfirm(msg) {
-    return !msg || window.confirm(msg);
+  function askConfirm(msg, target) {
+    if (!msg) {
+      return true;
+    }
+    if (!target || !target.getAttribute) {
+      return true;
+    }
+    if (target.getAttribute("data-wpsss-armed") === "1") {
+      target.removeAttribute("data-wpsss-armed");
+      return true;
+    }
+    target.setAttribute("data-wpsss-armed", "1");
+    if (typeof window.wenpaiToast === "function") {
+      window.wenpaiToast(msg + "（再次点击即可确认）", "warn");
+    } else {
+      target.setAttribute("title", msg);
+      var hint = target.parentNode && target.parentNode.querySelector(".wpsss-inline-confirm-hint");
+      if (!hint && target.parentNode) {
+        hint = document.createElement("span");
+        hint.className = "wpsss-inline-confirm-hint description";
+        target.parentNode.appendChild(hint);
+      }
+      if (hint) {
+        hint.textContent = " " + msg + "（再次点击确认）";
+      }
+    }
+    window.setTimeout(function () {
+      if (target && target.getAttribute("data-wpsss-armed") === "1") {
+        target.removeAttribute("data-wpsss-armed");
+      }
+    }, 6000);
+    return false;
   }
 
   function closest(el, sel) {

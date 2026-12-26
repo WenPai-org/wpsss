@@ -46,9 +46,9 @@ define('WPSSS_VERSION', '0.9.3');
 define('WPSSS_FILE', __FILE__);
 define('WPSSS_DIR', plugin_dir_path(__FILE__));
 /* Plugin URI 占位 /object-storage；页脚「文档」走 DOCS，产品官网暂回主站（占位页未上） */
-define('WPSSS_PRODUCT_URL', 'https://wpcy.com/');
+define('WPSSS_PRODUCT_URL', 'https://wpcy.com/wpsss');
 define('WPSSS_DOCS_URL', 'https://wpcy.com/document');
-define('WPSSS_SUPPORT_URL', 'https://wpcy.com/support/');
+define('WPSSS_SUPPORT_URL', 'https://meta.cyberforums.com/c/wenpai-org/2');
 
 require_once WPSSS_DIR . 'lib/wenpai-admin-ui/php/load.php';
 require_once WPSSS_DIR . 'includes/class-wpsss-oss-signer.php';

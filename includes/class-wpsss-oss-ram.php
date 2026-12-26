@@ -101,6 +101,7 @@ class Wpsss_Oss_Ram
         if (!function_exists('wp_remote_get')) {
             return null;
         }
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_get($url, [
             'timeout' => 1,
             'redirection' => 0,

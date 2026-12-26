@@ -265,6 +265,7 @@ class Wpsss_Driver_S3_Compat implements Wpsss_Driver
             $region
         );
         $url = $built['url'] . (strpos($built['url'], '?') === false ? '?' : '&') . $query;
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_request(
             $url,
             [
@@ -380,6 +381,7 @@ class Wpsss_Driver_S3_Compat implements Wpsss_Driver
         if ($query !== []) {
             $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query($query);
         }
+        // wenpai-lint-disable-next-line no-sync-http-on-render -- driver/API transport invoked only in upload/AJAX/POST/CLI
         $response = wp_remote_request(
             $url,
             [

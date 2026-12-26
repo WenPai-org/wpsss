@@ -55,7 +55,7 @@ trait Wpsss_Admin_Transfer
             $msg .= sprintf(' 已处理到编号 %d，下一批从编号更小的附件继续。', (int) $result['cursor']);
         }
         if ($result['errors'] !== []) {
-            $msg .= ' ' . $result['errors'][0];
+            $msg .= ' ' . Wpsss_Options::sanitize_error_message((string) $result['errors'][0]);
         }
         $this->redirect_tools($result['fail'] > 0 ? 'error' : 'ok', $msg, 'daily');
     }
@@ -97,7 +97,7 @@ trait Wpsss_Admin_Transfer
             !empty($result['stopped']),
             $stats,
             $done,
-            $result['errors'][0] ?? ''
+            !empty($result['errors'][0]) ? Wpsss_Options::sanitize_error_message((string) $result['errors'][0]) : ''
         ));
     }
 
@@ -165,7 +165,7 @@ trait Wpsss_Admin_Transfer
             'cursor' => $cursor,
             'stopped' => !empty($result['stopped']),
             'done' => !$more || $processed === 0,
-            'error' => $result['errors'][0] ?? '',
+            'error' => !empty($result['errors'][0]) ? Wpsss_Options::sanitize_error_message((string) $result['errors'][0]) : '',
         ]);
     }
 
@@ -264,7 +264,7 @@ trait Wpsss_Admin_Transfer
             $msg .= sprintf(' 已处理到编号 %d，下一批从编号更小的附件继续。', (int) $result['cursor']);
         }
         if ($result['errors'] !== []) {
-            $msg .= ' ' . $result['errors'][0];
+            $msg .= ' ' . Wpsss_Options::sanitize_error_message((string) $result['errors'][0]);
         }
         $this->redirect_tools($result['fail'] > 0 ? 'error' : 'ok', $msg, 'move');
     }

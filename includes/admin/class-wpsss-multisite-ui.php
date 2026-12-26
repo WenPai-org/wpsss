@@ -37,6 +37,17 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
         public function register_network_menu(): void
         {
             $display = Wpsss_Ecosystem::display();
+            if (class_exists('Wenpai_Admin_Menu', false)) {
+                Wenpai_Admin_Menu::register([
+                    'network' => true,
+                    'slug' => self::NETWORK_SLUG,
+                    'label' => $display['menu_label'],
+                    'title' => $display['brand'],
+                    'capability' => 'manage_network_options',
+                    'render' => [$this, 'render_network_page'],
+                ]);
+                return;
+            }
             if (function_exists('add_submenu_page')) {
                 add_submenu_page(
                     'settings.php',
@@ -60,11 +71,18 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
                 wenpai_admin_ui_boot();
             }
             if (class_exists('Wenpai_Admin_Loader', false)) {
-                Wenpai_Admin_Loader::enqueue(['full' => true]);
+                Wenpai_Admin_Loader::enqueue([
+                    'full' => true,
+                    'body' => 'wpsss-admin',
+                ]);
             }
             if (defined('WPSSS_FILE') && defined('WPSSS_DIR') && function_exists('wp_enqueue_style')) {
                 $base = plugin_dir_url(WPSSS_FILE);
                 wp_enqueue_style('wpsss-admin', $base . 'assets/css/admin.css', ['wenpai-admin-ui'], (string) filemtime(WPSSS_DIR . 'assets/css/admin.css'));
+                if (function_exists('wp_enqueue_script')) {
+                    wp_enqueue_script('wpsss-admin-dom', $base . 'assets/js/admin-parts/01-dom-and-draft.js', [], (string) filemtime(WPSSS_DIR . 'assets/js/admin-parts/01-dom-and-draft.js'), true);
+                    wp_enqueue_script('wpsss-admin', $base . 'assets/js/admin.js', ['wenpai-admin-ui', 'wpsss-admin-dom'], (string) filemtime(WPSSS_DIR . 'assets/js/admin.js'), true);
+                }
             }
         }
 
@@ -212,9 +230,12 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
                 ? network_admin_url('edit.php?action=' . self::SAVE_ACTION)
                 : 'edit.php?action=' . self::SAVE_ACTION;
 
+            $help_url = !empty($display['help_url'])
+                ? (string) $display['help_url']
+                : (function_exists('admin_url') ? admin_url('options-general.php?page=wpsss&tab=help') : '');
             $shell = [
                 'slug' => 'wpsss',
-                'name' => $display['brand'] . ' · ' . (!empty($display['whitelabel']) ? __('多站点', 'wpsss') : __('文派多站点', 'wpsss')),
+                'name' => $display['brand'],
                 'mark_html' => Wpsss_Ecosystem::mark_html($display),
                 'row_icon_style' => 'bare',
                 'current' => 'network',
@@ -222,19 +243,25 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
                 'whitelabel' => $display['whitelabel'],
                 'doc_url' => $display['docs_url'],
                 'doc_label' => __('使用文档', 'wpsss'),
-                'help_url' => !empty($display['help_url']) ? $display['help_url'] : '',
+                'help_url' => $help_url,
                 'help_label' => __('帮助', 'wpsss'),
                 'feedback_url' => $display['feedback_url'],
                 'feedback_label' => __('反馈', 'wpsss'),
                 'tabs' => [
-                    ['id' => 'network', 'label' => __('多站点默认与锁定', 'wpsss'), 'url' => self::network_settings_url()],
+                    ['id' => 'network', 'label' => __('网络', 'wpsss'), 'url' => self::network_settings_url()],
                 ],
             ];
 
             Wenpai_Admin_Shell::open($shell);
             Wenpai_Admin_Shell::page_head(
-                __('文派多站点网络配置', 'wpsss'),
-                __('统一管理共享存储桶、sites/{站点编号}/ 防撞前缀与子站字段锁定策略。', 'wpsss')
+                __('网络', 'wpsss'),
+                __('统一管理共享存储桶、子站隔离与字段锁定。', 'wpsss'),
+                Wenpai_Admin_UI::button_html([
+                    'label' => __('保存设置', 'wpsss'),
+                    'variant' => 'primary',
+                    'type' => 'submit',
+                    'form' => 'wpsss-network-form',
+                ])
             );
 
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status query flag.
@@ -245,40 +272,51 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
             echo '<div class="wenpai-stack">';
             self::render_scope_banner(true);
 
-            echo '<form method="post" action="' . esc_url($action_url) . '" id="wpsss-network-form" class="wenpai-stack">';
+            echo '<form method="post" action="' . esc_url($action_url) . '" id="wpsss-network-form" class="wenpai-stack" data-wenpai-dirty-guard="1">';
             if (function_exists('wp_nonce_field')) {
                 wp_nonce_field(self::SAVE_ACTION);
             }
 
             Wenpai_Admin_UI::card_open([
-                'title' => __('网络默认策略与菜单可见性', 'wpsss'),
-                'icon' => 'layers',
+                'title' => __('文派多站点策略与菜单可见性', 'wpsss'),
+                'icon' => 'layout',
             ]);
 
-            echo Wenpai_Admin_UI::row_html([
-                'icon' => 'cloud',
-                'icon_style' => 'bare',
-                'title' => __('启用文派多站点默认配置', 'wpsss'),
-                'desc' => __('开启后，各子站默认继承网络存储桶与区域设置。', 'wpsss'),
-                'control_html' => '<input type="hidden" name="wpsss_net[enabled]" value="0" />'
-                    . '<input type="checkbox" id="wpsss_net_enabled" name="wpsss_net[enabled]" value="1"' . checked($net['enabled'] === '1', true, false) . ' />',
+            echo Wenpai_Admin_UI::field_row_html([
+                'id' => 'wpsss_net_enabled',
+                'label' => __('启用全网默认配置', 'wpsss'),
+                'tip' => __('开启后，各子站默认继承网络存储桶与区域设置。', 'wpsss'),
+                'control_html' => Wenpai_Admin_Settings::switch_html([
+                    'id' => 'wpsss_net_enabled',
+                    'name' => 'wpsss_net[enabled]',
+                    'checked' => $net['enabled'] === '1',
+                    'value' => '1',
+                    'off_value' => '0',
+                ]),
             ]);
-            echo Wenpai_Admin_UI::row_html([
-                'icon' => 'equalizer',
-                'icon_style' => 'bare',
-                'title' => __('允许子站覆盖未锁定配置', 'wpsss'),
-                'desc' => __('开启后，子站管理员可独立修改下方未锁定的配置项；若子站更换存储桶，需自行填写子站密钥。', 'wpsss'),
-                'control_html' => '<input type="hidden" name="wpsss_net[allow_subsite_override]" value="0" />'
-                    . '<input type="checkbox" id="wpsss_net_allow_override" name="wpsss_net[allow_subsite_override]" value="1"' . checked($net['allow_subsite_override'] === '1', true, false) . ' />',
+            echo Wenpai_Admin_UI::field_row_html([
+                'id' => 'wpsss_net_allow_override',
+                'label' => __('允许子站覆盖未锁定项', 'wpsss'),
+                'tip' => __('开启后，子站管理员可独立修改未锁定配置；更换存储桶时须填写子站密钥。', 'wpsss'),
+                'control_html' => Wenpai_Admin_Settings::switch_html([
+                    'id' => 'wpsss_net_allow_override',
+                    'name' => 'wpsss_net[allow_subsite_override]',
+                    'checked' => $net['allow_subsite_override'] === '1',
+                    'value' => '1',
+                    'off_value' => '0',
+                ]),
             ]);
-            echo Wenpai_Admin_UI::row_html([
-                'icon' => 'shield-check',
-                'icon_style' => 'bare',
-                'title' => __('主站强制追加 sites/1/ 路径隔离段', 'wpsss'),
-                'desc' => __('子站 (blog_id > 1) 始终自动隔离至 sites/{blog_id}/；开启此项可让主站同样使用独立前缀。', 'wpsss'),
-                'control_html' => '<input type="hidden" name="wpsss_net[force_multisite_prefix]" value="0" />'
-                    . '<input type="checkbox" id="wpsss_net_force_prefix" name="wpsss_net[force_multisite_prefix]" value="1"' . checked($net['force_multisite_prefix'] === '1', true, false) . ' />'
-                    . ' ' . self::network_lock_toggle_html('force_multisite_prefix'),
+            echo Wenpai_Admin_UI::field_row_html([
+                'id' => 'wpsss_net_force_prefix',
+                'label' => __('主站也启用独立路径隔离', 'wpsss'),
+                'tip' => __('子站默认自动按站点编号隔离路径；开启此项后主站同样使用独立前缀。', 'wpsss'),
+                'control_html' => Wenpai_Admin_Settings::switch_html([
+                    'id' => 'wpsss_net_force_prefix',
+                    'name' => 'wpsss_net[force_multisite_prefix]',
+                    'checked' => $net['force_multisite_prefix'] === '1',
+                    'value' => '1',
+                    'off_value' => '0',
+                ]) . ' ' . self::network_lock_toggle_html('force_multisite_prefix'),
             ]);
 
             if (method_exists('Wenpai_Admin_UI', 'network_hide_subsite_menu_row')) {
@@ -297,8 +335,9 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
             foreach ($drivers as $did => $dlabel) {
                 $driver_opts .= '<option value="' . esc_attr($did) . '"' . selected($net['driver'], $did, false) . '>' . esc_html($dlabel) . '</option>';
             }
-            echo Wenpai_Admin_UI::row_html([
-                'title' => __('存储驱动', 'wpsss'),
+            echo Wenpai_Admin_UI::field_row_html([
+                'id' => 'wpsss_net_driver',
+                'label' => __('存储驱动', 'wpsss'),
                 'control_html' => '<select name="wpsss_net[driver]" id="wpsss_net_driver">' . $driver_opts . '</select> ' . self::network_lock_toggle_html('driver'),
             ]);
 
@@ -309,32 +348,43 @@ if (!class_exists('Wpsss_Multisite_UI', false)) {
                 'object_prefix' => [__('对象路径前缀', 'wpsss'), $net['object_prefix'], 'text', 'wp-content/uploads'],
             ];
             foreach ($text_rows as $fk => $spec) {
-                echo Wenpai_Admin_UI::row_html([
-                    'title' => $spec[0],
+                echo Wenpai_Admin_UI::field_row_html([
+                    'id' => 'wpsss_net_' . $fk,
+                    'label' => $spec[0],
                     'control_html' => '<input type="' . esc_attr($spec[2]) . '" name="wpsss_net[' . esc_attr($fk) . ']" id="wpsss_net_' . esc_attr($fk) . '" value="' . esc_attr((string) $spec[1]) . '" placeholder="' . esc_attr($spec[3]) . '" /> '
                         . self::network_lock_toggle_html($fk),
                 ]);
             }
 
-            echo Wenpai_Admin_UI::row_html([
-                'title' => __('访问密钥 ID（留空保持不变）', 'wpsss'),
-                'control_html' => '<input type="password" name="wpsss_net[access_key_id]" autocomplete="new-password" value="" placeholder="' . esc_attr($net['access_key_id'] !== '' ? __('已加密保存', 'wpsss') : '') . '" />',
+            echo Wenpai_Admin_UI::field_row_html([
+                'id' => 'wpsss_net_access_key_id',
+                'label' => __('访问密钥 ID', 'wpsss'),
+                'desc' => __('留空保存时保持不变。', 'wpsss'),
+                'control_html' => Wenpai_Admin_UI::secret_input_html([
+                    'id' => 'wpsss_net_access_key_id',
+                    'name' => 'wpsss_net[access_key_id]',
+                    'saved' => $net['access_key_id'] !== '',
+                    'placeholder' => $net['access_key_id'] !== '' ? __('已加密保存', 'wpsss') : '',
+                ]),
             ]);
-            echo Wenpai_Admin_UI::row_html([
-                'title' => __('访问密钥 Secret（留空保持不变）', 'wpsss'),
-                'control_html' => '<input type="password" name="wpsss_net[access_key_secret]" autocomplete="new-password" value="" placeholder="' . esc_attr($net['access_key_secret'] !== '' ? __('已加密保存', 'wpsss') : '') . '" />',
+            echo Wenpai_Admin_UI::field_row_html([
+                'id' => 'wpsss_net_access_key_secret',
+                'label' => __('访问密钥 Secret', 'wpsss'),
+                'desc' => __('留空保存时保持不变。', 'wpsss'),
+                'control_html' => Wenpai_Admin_UI::secret_input_html([
+                    'id' => 'wpsss_net_access_key_secret',
+                    'name' => 'wpsss_net[access_key_secret]',
+                    'saved' => $net['access_key_secret'] !== '',
+                    'placeholder' => $net['access_key_secret'] !== '' ? __('已加密保存', 'wpsss') : '',
+                ]),
             ]);
 
             Wenpai_Admin_UI::card_close();
 
-            if (method_exists('Wenpai_Admin_UI', 'savebar')) {
-                Wenpai_Admin_UI::savebar([
-                    'message' => __('有未保存的文派多站点策略更改', 'wpsss'),
-                    'submit_label' => __('保存网络设置', 'wpsss'),
-                ]);
-            } else {
-                echo '<div class="wpsss-savebar"><button type="submit" class="btn btn-primary">' . esc_html__('保存网络设置', 'wpsss') . '</button></div>';
-            }
+            Wenpai_Admin_UI::savebar([
+                'message' => __('有未保存的多站点策略更改', 'wpsss'),
+                'submit_label' => __('保存设置', 'wpsss'),
+            ]);
 
             echo '</form></div>';
             Wenpai_Admin_Shell::close($shell);

@@ -77,7 +77,7 @@ $s3_preset = $driver === Wpsss_Options::DRIVER_GCS ? 'gcs' : ($driver === Wpsss_
 
   <?php if ($step === 1) : ?>
     <h1><?php echo esc_html__('选择站点场景', 'wpsss'); ?></h1>
-    <p class="lede"><?php echo esc_html__('用于调整推荐云厂商顺序；不会自动创建或绑定存储桶。', 'wpsss'); ?></p>
+    <p class="lede"><?php echo esc_html__('调整推荐云厂商顺序，不会自动绑定存储桶。', 'wpsss'); ?></p>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
       <input type="hidden" name="action" value="wpsss_setup" />
       <input type="hidden" name="wpsss_setup_action" value="step1" />
@@ -102,7 +102,7 @@ $s3_preset = $driver === Wpsss_Options::DRIVER_GCS ? 'gcs' : ($driver === Wpsss_
 
   <?php elseif ($step === 2) : ?>
     <h1><?php echo esc_html__('连接存储桶', 'wpsss'); ?></h1>
-    <p class="lede"><?php echo esc_html__('填写与存储桶对应的云厂商、区域与访问密钥。保存后可随时在高级设置调整。', 'wpsss'); ?></p>
+    <p class="lede"><?php echo esc_html__('填写云厂商、区域与密钥，稍后可随时调整。', 'wpsss'); ?></p>
     <?php if ($preview_driver !== '' && $preview_driver !== $saved_driver) : ?>
       <div class="notice info wpsss-setup-preview">
         <?php echo Wpsss_Icons::svg('info'); ?>
@@ -119,8 +119,7 @@ $s3_preset = $driver === Wpsss_Options::DRIVER_GCS ? 'gcs' : ($driver === Wpsss_
       <input type="hidden" name="s3_preset" value="<?php echo esc_attr($s3_preset); ?>" />
       <?php wp_nonce_field('wpsss_setup'); ?>
 
-      <section class="card wpsss-setup-block">
-        <h2 class="section-title"><?php echo Wpsss_Icons::svg('cloud'); ?> <?php echo esc_html__('云厂商', 'wpsss'); ?></h2>
+      <?php Wenpai_Admin_UI::card_open(['class' => 'wpsss-setup-block', 'title' => __('云厂商', 'wpsss'), 'icon' => 'cloud']); ?>
         <?php foreach ($groups as $gid => $items) : ?>
           <p class="choice-group"><?php echo esc_html($group_label[$gid] ?? $gid); ?></p>
           <div class="choice-cards is-vendors">
@@ -128,7 +127,7 @@ $s3_preset = $driver === Wpsss_Options::DRIVER_GCS ? 'gcs' : ($driver === Wpsss_
               <?php $active = $driver === $id; ?>
               <label class="choice<?php echo $active ? ' is-on' : ''; ?>">
                 <input type="radio" name="driver" value="<?php echo esc_attr($id); ?>" data-wpsss-setup-driver="1" <?php checked($active); ?> />
-                <span class="wpsss-tile vendor-tile<?php echo $active ? ' accent' : ''; ?>"><?php echo Wpsss_Icons::vendor($id); ?></span>
+                <span class="wpsss-vendor-badge<?php echo $active ? ' accent' : ''; ?>"><?php echo Wpsss_Icons::vendor($id); ?></span>
                 <span>
                   <div class="t"><?php echo esc_html($label); ?></div>
                   <div class="d"><?php echo esc_html($driver_help[$id] ?? ''); ?></div>
@@ -137,13 +136,12 @@ $s3_preset = $driver === Wpsss_Options::DRIVER_GCS ? 'gcs' : ($driver === Wpsss_
             <?php endforeach; ?>
           </div>
         <?php endforeach; ?>
-      </section>
+      <?php Wenpai_Admin_UI::card_close(); ?>
 
-      <section class="card wpsss-setup-block">
-        <h2 class="section-title"><?php echo esc_html__('桶与密钥', 'wpsss'); ?></h2>
-        <div class="field"><div><div class="field-label"><?php echo esc_html__('存储桶名称', 'wpsss'); ?></div><div class="field-help"><?php echo esc_html($bucket_help[$driver] ?? ''); ?></div></div><div class="field-ctl"><input class="js-wpsss-bucket" name="bucket" type="text" value="<?php echo esc_attr($opts['bucket']); ?>" autocomplete="off" required /></div></div>
-        <div class="field"><div><div class="field-label"><?php echo esc_html__('区域', 'wpsss'); ?></div></div><div class="field-ctl">
-          <select name="region">
+      <?php Wenpai_Admin_UI::card_open(['class' => 'wpsss-setup-block', 'title' => __('桶与密钥', 'wpsss')]); ?>
+        <div class="field"><div><label class="field-label" for="wpsss-setup-bucket"><?php echo esc_html__('存储桶名称', 'wpsss'); ?></label><div class="field-help"><?php echo esc_html($bucket_help[$driver] ?? ''); ?></div></div><div class="field-ctl"><input id="wpsss-setup-bucket" class="js-wpsss-bucket" name="bucket" type="text" value="<?php echo esc_attr($opts['bucket']); ?>" autocomplete="off" required /></div></div>
+        <div class="field"><div><label class="field-label" for="wpsss-setup-region"><?php echo esc_html__('区域', 'wpsss'); ?></label></div><div class="field-ctl">
+          <select id="wpsss-setup-region" name="region">
             <?php if ($opts['region'] !== '' && !$region_in_list) : ?>
               <option value="<?php echo esc_attr($opts['region']); ?>" selected><?php echo esc_html($opts['region'] . __('（当前保存）', 'wpsss')); ?></option>
             <?php endif; ?>
@@ -160,17 +158,17 @@ $s3_preset = $driver === Wpsss_Options::DRIVER_GCS ? 'gcs' : ($driver === Wpsss_
         <?php if ($show_app_id) : ?>
         <div class="field"><div><div class="field-label"><?php echo ($opts['s3_preset'] ?? '') === 'r2' ? esc_html__('R2 Account ID', 'wpsss') : esc_html__('APPID（COS）', 'wpsss'); ?></div><div class="field-help"><?php echo ($opts['s3_preset'] ?? '') === 'r2' ? esc_html__('用于拼接服务 Endpoint。', 'wpsss') : esc_html__('若桶名已含 APPID 可留空。', 'wpsss'); ?></div></div><div class="field-ctl"><input class="js-wpsss-app-id" name="app_id" type="text" value="<?php echo esc_attr($opts['app_id']); ?>" autocomplete="off" /></div></div>
         <?php endif; ?>
-        <div class="field"><div><div class="field-label"><?php echo esc_html__('访问密钥 ID', 'wpsss'); ?></div><div class="field-help"><?php echo $id_set ? esc_html(sprintf(__('已保存 · 末四位 %s', 'wpsss'), $id_tail)) : esc_html__('RAM 子用户 AccessKey ID', 'wpsss'); ?></div></div><div class="field-ctl"><input name="access_key_id" type="text" value="" autocomplete="off" placeholder="<?php echo $id_set ? esc_attr('••••' . $id_tail) : ''; ?>" <?php echo $id_set ? '' : 'required'; ?> /></div></div>
-        <div class="field"><div><div class="field-label"><?php echo esc_html__('访问密钥 Secret', 'wpsss'); ?></div><div class="field-help"><?php echo $view['secret_set'] ? esc_html__('已保存；留空保存时保持不变。', 'wpsss') : esc_html__('不会在页面中显示', 'wpsss'); ?></div></div><div class="field-ctl"><input name="access_key_secret" type="password" value="" autocomplete="new-password" <?php echo $view['secret_set'] ? '' : 'required'; ?> /></div></div>
-        <div class="field"><div><div class="field-label"><?php echo esc_html__('对象访问', 'wpsss'); ?></div><div class="field-help"><?php echo esc_html__('公开读适合静态资源；私有桶可选签名访问。', 'wpsss'); ?></div></div><div class="field-ctl">
-          <select name="url_access" class="js-wpsss-access">
+        <div class="field"><div><label class="field-label" for="wpsss-setup-ak"><?php echo esc_html__('访问密钥 ID', 'wpsss'); ?></label><div class="field-help"><?php echo $id_set ? esc_html(sprintf(__('已保存 · 末四位 %s', 'wpsss'), $id_tail)) : esc_html__('RAM 子用户 AccessKey ID', 'wpsss'); ?></div></div><div class="field-ctl"><input id="wpsss-setup-ak" name="access_key_id" type="text" value="" autocomplete="off" placeholder="<?php echo $id_set ? esc_attr('••••' . $id_tail) : ''; ?>" <?php echo $id_set ? '' : 'required'; ?> /></div></div>
+        <div class="field"><div><label class="field-label" for="wpsss-setup-secret"><?php echo esc_html__('访问密钥 Secret', 'wpsss'); ?></label><div class="field-help"><?php echo $view['secret_set'] ? esc_html__('已保存；留空保存时保持不变。', 'wpsss') : esc_html__('不会在页面中显示', 'wpsss'); ?></div></div><div class="field-ctl"><?php echo Wenpai_Admin_UI::secret_input_html(['id' => 'wpsss-setup-secret', 'name' => 'access_key_secret', 'saved' => !empty($view['secret_set']), 'attrs' => !empty($view['secret_set']) ? [] : ['required' => true]]); ?></div></div>
+        <div class="field"><div><label class="field-label" for="wpsss-setup-access"><?php echo esc_html__('对象访问', 'wpsss'); ?></label><div class="field-help"><?php echo esc_html__('公开读适合静态资源；私有桶可选签名访问。', 'wpsss'); ?></div></div><div class="field-ctl">
+          <select id="wpsss-setup-access" name="url_access" class="js-wpsss-access">
             <option value="public"<?php selected($url_access, 'public'); ?>><?php echo esc_html__('公开读', 'wpsss'); ?></option>
             <?php if (Wpsss_Options::supports_signed_get($driver)) : ?>
             <option value="signed"<?php selected($url_access, 'signed'); ?>><?php echo esc_html__('签名访问', 'wpsss'); ?></option>
             <?php endif; ?>
           </select>
         </div></div>
-      </section>
+      <?php Wenpai_Admin_UI::card_close(); ?>
 
       <div class="actions">
         <button class="btn btn-primary" type="submit"><?php echo esc_html__('保存并继续', 'wpsss'); ?></button>
@@ -208,7 +206,7 @@ $s3_preset = $driver === Wpsss_Options::DRIVER_GCS ? 'gcs' : ($driver === Wpsss_
   <?php else : ?>
     <h1><?php echo esc_html__('可以开始用了', 'wpsss'); ?></h1>
     <p class="lede"><?php echo esc_html__('建议先测试连通，再上传媒体或补传历史附件。', 'wpsss'); ?></p>
-    <section class="card wpsss-setup-summary">
+    <?php Wenpai_Admin_UI::card_open(['class' => 'wpsss-setup-summary']); ?>
       <?php
       echo Wenpai_Admin_UI::row_html([
           'icon_html' => Wpsss_Icons::vendor($saved_driver, 'wenpai-ico'),
@@ -223,7 +221,7 @@ $s3_preset = $driver === Wpsss_Options::DRIVER_GCS ? 'gcs' : ($driver === Wpsss_
           'desc' => (string) ($site_modes[$site_mode]['label'] ?? $site_mode),
       ]);
       ?>
-    </section>
+    <?php Wenpai_Admin_UI::card_close(); ?>
     <div class="actions wpsss-setup-finish-actions">
       <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="wpsss_setup" />
